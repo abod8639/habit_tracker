@@ -2,15 +2,18 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/contracts/habit_facade_contract.dart';
+import 'package:habit_tracker/core/database/database_provider.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
 import 'package:habit_tracker/core/services/gemini_service.dart';
 import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_local_datasource.dart';
 import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_remote_datasource.dart';
+import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_tools.dart';
 import 'package:habit_tracker/features/ai_chat/data/repositories/ai_chat_repository_impl.dart';
 import 'package:habit_tracker/features/ai_chat/domain/entities/chat_message_entity.dart';
 import 'package:habit_tracker/features/ai_chat/domain/repositories/ai_chat_repository.dart';
+import 'package:habit_tracker/features/ai_chat/domain/services/chat_context_optimizer.dart';
 import 'package:habit_tracker/features/ai_chat/domain/usecases/clear_chat_history_usecase.dart';
 import 'package:habit_tracker/features/ai_chat/domain/usecases/get_chat_history_usecase.dart';
 import 'package:habit_tracker/features/ai_chat/domain/usecases/save_chat_history_usecase.dart';
@@ -19,8 +22,9 @@ import 'package:habit_tracker/generated/l10n.dart';
 
 // Data Sources
 final aiChatLocalDataSourceProvider = Provider<AiChatLocalDataSource>((ref) {
-  final storage = ref.watch(keyValueStorageProvider);
-  return AiChatLocalDataSourceImpl(storage: storage);
+  final dao = ref.watch(aiChatDaoProvider);
+  final legacyStorage = ref.watch(keyValueStorageProvider);
+  return AiChatLocalDataSourceImpl(dao: dao, legacyStorage: legacyStorage);
 });
 
 final aiChatRemoteDataSourceProvider = Provider<AiChatRemoteDataSource>((ref) {
@@ -127,15 +131,15 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
     final result = await _getChatHistoryUseCase();
 
     return result.fold(
-      (failure) {
+      (failure) async {
         debugPrint(
           '[AiChatNotifier] Failed to load chat history: ${failure.toMessage()}',
         );
-        _initSession(habitContext, const []);
+        await _initSession(habitContext, const []);
         return AiChatState(activeFailure: failure);
       },
-      (entities) {
-        _initSession(habitContext, entities);
+      (entities) async {
+        await _initSession(habitContext, entities);
         if (entities.isEmpty) {
           Future.microtask(() => _generateInitialGreeting());
         }
@@ -144,14 +148,122 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
     );
   }
 
-  void _initSession(
+  Future<void> _initSession(
     HabitContextDto? habitContext,
     List<ChatMessageEntity> history,
-  ) {
-    _chatRepository.initChatSession(
-      systemInstruction: _buildSystemInstruction(habitContext),
-      history: history,
+  ) async {
+    // 1. Fetch persistent long-term memories
+    final memoriesResult = await _chatRepository.getUserMemories();
+    final memories = memoriesResult.getOrElse(() => []);
+
+    // 2. Fetch session cumulative summary
+    final summaryResult = await _chatRepository.getSessionSummary();
+    final summary = summaryResult.getOrElse(() => null);
+
+    // 3. Optimize conversation history via sliding window & token pruning
+    final optimized = ChatContextOptimizer.optimize(
+      fullHistory: history,
+      existingSummary: summary,
     );
+
+    // 4. Trigger asynchronous background summarization for older messages
+    if (optimized.needsSummarization &&
+        optimized.messagesToSummarize.isNotEmpty) {
+      _summarizeOlderMessagesInBackground(
+        optimized.messagesToSummarize,
+        summary,
+      );
+    }
+
+    // 5. Construct enriched system instruction with long-term memory & past summary
+    final isArabic = ref.read(langNotifierProvider).isArabic;
+    final basePrompt = _buildSystemInstruction(habitContext);
+    final enrichedPrompt = ChatContextOptimizer.enrichSystemPrompt(
+      baseSystemPrompt: basePrompt,
+      conversationSummary: optimized.activeSummary,
+      userMemories: memories,
+      isArabic: isArabic,
+    );
+
+    _chatRepository.initChatSession(
+      systemInstruction: enrichedPrompt,
+      history: optimized.windowMessages,
+      toolHandler: _handleToolCall,
+    );
+  }
+
+  void _summarizeOlderMessagesInBackground(
+    List<ChatMessageEntity> messages,
+    String? currentSummary,
+  ) {
+    Future.microtask(() async {
+      try {
+        final buffer = StringBuffer();
+        if (currentSummary != null && currentSummary.trim().isNotEmpty) {
+          buffer.writeln('Previous Context:\n$currentSummary\n');
+        }
+        for (final m in messages) {
+          buffer.writeln('${m.isUser ? "User" : "Coach"}: ${m.text}');
+        }
+
+        final newSummary = await ref
+            .read(geminiServiceProvider)
+            .summarizeConversation(buffer.toString());
+        if (newSummary != null && newSummary.trim().isNotEmpty) {
+          await _chatRepository.updateSessionSummary(newSummary);
+        }
+      } catch (_) {}
+    });
+  }
+
+  Future<Map<String, Object?>> _handleToolCall(
+    String functionName,
+    Map<String, Object?> args,
+  ) async {
+    switch (functionName) {
+      case AiChatTools.fnGetHabitDetailedStats:
+        final context = await _getHabitContextSafe();
+        final habits = context?.habits ?? [];
+        final nameArg = args['habitName']?.toString().toLowerCase().trim();
+        final filtered = nameArg == null || nameArg.isEmpty
+            ? habits
+            : habits
+                .where((h) => h.name.toLowerCase().contains(nameArg))
+                .toList();
+        return {
+          'streak': context?.streak ?? 0,
+          'bestStreak': context?.bestStreak ?? 0,
+          'matchingHabits': filtered
+              .map((h) => {
+                    'name': h.name,
+                    'isCompleted': h.isCompleted,
+                  })
+              .toList(),
+        };
+
+      case AiChatTools.fnSaveUserMemoryFact:
+        final category = args['category']?.toString() ?? 'note';
+        final fact = args['fact']?.toString() ?? '';
+        if (fact.trim().isNotEmpty) {
+          await _chatRepository.saveUserMemory(category, fact);
+        }
+        return {'status': 'saved', 'category': category, 'fact': fact};
+
+      case AiChatTools.fnSearchPastDiscussions:
+        final query = args['query']?.toString() ?? '';
+        final searchResult = await _chatRepository.searchPastDiscussions(query);
+        final pastMatches = searchResult.fold(
+          (f) => <String>[],
+          (msgs) => msgs
+              .take(5)
+              .map((m) => '${m.isUser ? "User" : "Coach"}: ${m.text}')
+              .toList(),
+        );
+        return {'query': query, 'matches': pastMatches};
+
+      default:
+        return {'error': 'Unknown tool function: $functionName'};
+    }
   }
 
   Future<void> _generateInitialGreeting() async {
@@ -401,7 +513,7 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
         final switched = await GeminiService.trySwitchToWorkingModel();
         if (switched != null) {
           final habitContext = await _getHabitContextSafe();
-          _initSession(habitContext, state.value?.messages ?? []);
+          await _initSession(habitContext, state.value?.messages ?? []);
           continue;
         }
       }
@@ -476,7 +588,7 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
     );
 
     final habitContext = await _getHabitContextSafe();
-    _initSession(habitContext, const []);
+    await _initSession(habitContext, const []);
     _generateInitialGreeting();
   }
 
