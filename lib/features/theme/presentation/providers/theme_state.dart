@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 
 class ThemeState extends Equatable {

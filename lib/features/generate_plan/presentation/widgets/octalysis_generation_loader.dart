@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import '../../domain/entities/category_entity.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/animated_setting_tile.dart';
 import 'package:habit_tracker/features/setting/presentation/providers/lang_providers.dart';

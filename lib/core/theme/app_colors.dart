@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centralized color palette and constant design tokens.
 /// Holds specific fixed semantic accents and Neumorphic reference tones.

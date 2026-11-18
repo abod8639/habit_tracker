@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'ai_send_button.dart';
 import 'ai_text_input_field.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/utils/responsive_utils.dart';
 import 'package:habit_tracker/features/habitstats/presentation/widget/build_bar_chart.dart';
 import 'package:habit_tracker/features/habitstats/presentation/widget/build_pie_chart.dart';

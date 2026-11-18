@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:habit_tracker/features/home/domain/entities/habit_entity.dart';
@@ -146,9 +146,7 @@ class HomeWidgetService {
                 locale: effectiveLocale,
                 delegates: const [
                   S.delegate,
-                  GlobalMaterialLocalizations.delegate,
                   GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
                 ],
                 child: HomeAppWidgetView(
                   habits: habits,

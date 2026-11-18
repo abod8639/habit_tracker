@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/features/home/presentation/pages/phone.dart';
 import 'package:habit_tracker/features/home/presentation/pages/tablet.dart';
 import 'package:habit_tracker/core/utils/responsive_utils.dart';

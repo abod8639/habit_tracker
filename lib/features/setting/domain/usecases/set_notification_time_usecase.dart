@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dartz/dartz.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import '../repositories/setting_repository.dart';

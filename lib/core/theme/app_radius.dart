@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centralized border radius & corner curvature design tokens for the application.
 /// Provides consistent radii scales and pre-instantiated [BorderRadius] objects.
