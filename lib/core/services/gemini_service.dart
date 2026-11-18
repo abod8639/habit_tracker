@@ -456,8 +456,12 @@ class GeminiService {
     }
   }
 
-  /// Starts a new chat session with an optional system instruction and history.
-  ChatSession startChat({String? systemInstruction, List<Content>? history}) {
+  /// Starts a new chat session with an optional system instruction, history, and tools.
+  ChatSession startChat({
+    String? systemInstruction,
+    List<Content>? history,
+    List<Tool>? tools,
+  }) {
     try {
       final apiKey = _apiKey;
       if (apiKey.isEmpty) {
@@ -473,11 +477,33 @@ class GeminiService {
         systemInstruction: systemInstruction != null
             ? Content.system(systemInstruction)
             : null,
+        tools: tools,
       );
 
       return chatModel.startChat(history: history);
     } catch (e) {
       _handleException(e, 'starting chat session');
+    }
+  }
+
+  /// Summarizes older chat messages into a concise context paragraph.
+  Future<String?> summarizeConversation(String conversationText) async {
+    try {
+      final apiKey = _apiKey;
+      if (apiKey.isEmpty) return null;
+
+      final model = GenerativeModel(
+        model: effectiveModelName,
+        apiKey: apiKey,
+        generationConfig: GenerationConfig(temperature: 0.2),
+      );
+
+      final prompt =
+          'Summarize the following habit coaching conversation into a concise bullet-point summary (2-4 lines) capturing user goals, challenges, habit progress, and key advice. Maintain the user language (Arabic/English):\n\n$conversationText';
+      final response = await model.generateContent([Content.text(prompt)]);
+      return response.text?.trim();
+    } catch (_) {
+      return null;
     }
   }
 
