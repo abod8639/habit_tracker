@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/core/storage/key_value_storage.dart';
+import 'package:habit_tracker/features/ai_chat/domain/repositories/ai_chat_repository.dart';
 import 'package:habit_tracker/features/ai_chat/domain/entities/chat_message_entity.dart';
 import 'package:habit_tracker/features/ai_chat/data/models/chat_message_model.dart';
 import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_local_datasource.dart';
@@ -16,14 +17,17 @@ import 'package:habit_tracker/features/generate_plan/data/datasources/plan_remot
 class FakeAiChatRemoteDataSource implements AiChatRemoteDataSource {
   String? lastSystemInstruction;
   List<ChatMessageEntity>? lastHistory;
+  ToolHandler? lastToolHandler;
 
   @override
   void startChatSession({
     required String systemInstruction,
     required List<ChatMessageEntity> history,
+    ToolHandler? toolHandler,
   }) {
     lastSystemInstruction = systemInstruction;
     lastHistory = history;
+    lastToolHandler = toolHandler;
   }
 
   @override
@@ -50,7 +54,10 @@ void main() {
     storage = KeyValueStorage(db);
     await storage.init();
 
-    localDataSource = AiChatLocalDataSourceImpl(storage: storage);
+    localDataSource = AiChatLocalDataSourceImpl(
+      dao: db.aiChatDao,
+      legacyStorage: storage,
+    );
     remoteDataSource = FakeAiChatRemoteDataSource();
     repository = AiChatRepositoryImpl(
       localDataSource: localDataSource,
@@ -145,7 +152,10 @@ void main() {
         final streamChunks = await repository
             .sendMessageStream('Ping')
             .toList();
-        expect(streamChunks, ['Chunk 1', 'Chunk 2']);
+        expect(
+          streamChunks.map((e) => e.getOrElse(() => '')).toList(),
+          ['Chunk 1', 'Chunk 2'],
+        );
 
         final clearResult = await clearChatHistoryUseCase();
         expect(clearResult.isRight(), isTrue);
