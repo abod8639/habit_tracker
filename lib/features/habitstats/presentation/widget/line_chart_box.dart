@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/habitstats_providers.dart';
 import 'my_line_chart_bar_data.dart';
@@ -24,6 +24,14 @@ class LineChartBox extends ConsumerWidget {
       state: state,
       progression: progression,
     );
+
+    final bool isAllHabitsSelected =
+        state.showAllHabits && state.selectedHabitName == null;
+    final int habitsCount = state.habitNames.length;
+    final double maxShift = (isAllHabitsSelected && habitsCount > 1)
+        ? ((habitsCount - 1) / 2.0) *
+              (0.12 / (habitsCount - 1)).clamp(0.012, 0.028)
+        : 0.0;
 
     return SizedBox(
       height: 240,
@@ -58,7 +66,9 @@ class LineChartBox extends ConsumerWidget {
                       state.selectedHabitName ??
                       (barIndex < state.habitNames.length
                           ? state.habitNames[barIndex]
-                          : 'Habit');
+                          : (barIndex < state.todaySummary.length
+                                ? state.todaySummary[barIndex].name
+                                : 'Habit'));
                   final isCompleted = barSpot.y >= 0.5;
                   final isArabic =
                       Localizations.localeOf(context).languageCode == 'ar';
@@ -177,8 +187,8 @@ class LineChartBox extends ConsumerWidget {
           ),
           minX: 0,
           maxX: (state.daysPeriod - 1).toDouble(),
-          minY: -0.05,
-          maxY: 1.10,
+          minY: -0.05 - (maxShift > 0 ? maxShift + 0.02 : 0.0),
+          maxY: 1.10 + (maxShift > 0 ? maxShift + 0.02 : 0.0),
           lineBarsData: lineBars,
         ),
         duration: const Duration(milliseconds: 450),
@@ -213,10 +223,18 @@ class LineChartBox extends ConsumerWidget {
           : habitNames;
       final isSingleHabit = selectedName != null || activeList.length == 1;
 
+      final int totalHabits = activeList.length;
+      final double step = (!isSingleHabit && totalHabits > 1)
+          ? (0.12 / (totalHabits - 1)).clamp(0.012, 0.028)
+          : 0.0;
+
       for (int i = 0; i < activeList.length; i++) {
         final habitName = activeList[i];
         final originalIndex = habitNames.indexOf(habitName);
         final effectiveIndex = originalIndex >= 0 ? originalIndex : i;
+        final double yOffset = (!isSingleHabit && totalHabits > 1)
+            ? (effectiveIndex - (totalHabits - 1) / 2.0) * step
+            : 0.0;
 
         List<FlSpot>? rawSpots = progression[habitName];
 
@@ -262,14 +280,19 @@ class LineChartBox extends ConsumerWidget {
           }
         }
 
+        final List<FlSpot> displaySpots = yOffset == 0.0
+            ? rawSpots
+            : rawSpots.map((spot) => FlSpot(spot.x, spot.y + yOffset)).toList();
+
         final habitColor = resolveHabitColor(habitName, effectiveIndex, habits);
 
         lineBars.add(
           myLineChartBarData(
             color: habitColor,
-            spots: rawSpots,
-            color1: habitColor.withValues(alpha: isSingleHabit ? 0.35 : 0.12),
-            color2: habitColor.withValues(alpha: 0.02),
+            spots: displaySpots,
+            color1: habitColor.withValues(alpha: isSingleHabit ? 0.35 : 0.06),
+            color2: habitColor.withValues(alpha: isSingleHabit ? 0.02 : 0.0),
+            showBelowBar: isSingleHabit,
             label: _getHabitLabel(habitName, state.isWeeklyView),
           ),
         );
