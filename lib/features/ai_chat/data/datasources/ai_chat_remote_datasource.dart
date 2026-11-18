@@ -4,25 +4,29 @@ import 'package:google_generative_ai/google_generative_ai.dart'
 import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/core/services/gemini_service.dart';
 import '../../domain/entities/chat_message_entity.dart';
+import '../../domain/repositories/ai_chat_repository.dart';
 import 'ai_chat_payload_processor.dart';
+import 'ai_chat_tools.dart';
 
 abstract class AiChatRemoteDataSource {
-  /// Starts or resets the active chat session with system instruction and history.
+  /// Starts or resets the active chat session with system instruction, history, and tools.
   void startChatSession({
     required String systemInstruction,
     required List<ChatMessageEntity> history,
+    ToolHandler? toolHandler,
   });
 
   /// Streams chunks of the AI's response for a given user message with timeout protection.
   Stream<String> sendMessageStream(String message);
 }
 
-/// Dedicated remote AI service for AI Chat utilizing Gemini with timeout guards.
+/// Dedicated remote AI service for AI Chat utilizing Gemini with timeout guards and tool calling support.
 class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
   final GeminiService geminiService;
   ChatSession? _chatSession;
   String? _lastSystemInstruction;
   List<ChatMessageEntity> _lastHistory = const [];
+  ToolHandler? _toolHandler;
 
   /// Explicit timeout duration for streaming operations to prevent infinite UI freezing.
   static const Duration streamTimeout = Duration(seconds: 30);
@@ -33,9 +37,12 @@ class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
   void startChatSession({
     required String systemInstruction,
     required List<ChatMessageEntity> history,
+    ToolHandler? toolHandler,
   }) {
     _lastSystemInstruction = systemInstruction;
     _lastHistory = List.from(history);
+    _toolHandler = toolHandler;
+
     final validHistory = history.where((msg) => !msg.hasError).map((msg) {
       if (msg.isUser) {
         return Content.text(msg.text);
@@ -47,6 +54,7 @@ class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
     _chatSession = geminiService.startChat(
       systemInstruction: systemInstruction,
       history: validHistory,
+      tools: [AiChatTools.buildTools()],
     );
   }
 
@@ -56,6 +64,7 @@ class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
       startChatSession(
         systemInstruction: _lastSystemInstruction!,
         history: _lastHistory,
+        toolHandler: _toolHandler,
       );
     }
 
@@ -66,30 +75,7 @@ class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
     }
 
     try {
-      final responseStream = _chatSession!
-          .sendMessageStream(Content.text(message))
-          .timeout(
-            streamTimeout,
-            onTimeout: (sink) {
-              sink.addError(
-                const TimeoutAppException(
-                  'Streaming response timed out. Please check your connection.',
-                ),
-              );
-            },
-          );
-
-      await for (final chunk in responseStream) {
-        final chunkText = chunk.text;
-        if (chunkText != null && chunkText.isNotEmpty) {
-          final processed = await AiChatPayloadProcessor.processMarkdown(
-            chunkText,
-          );
-          if (processed.isNotEmpty) {
-            yield processed;
-          }
-        }
-      }
+      yield* _streamWithToolHandling(Content.text(message));
     } catch (e) {
       if (GeminiService.isModelUnavailableError(e)) {
         final newModel = await GeminiService.trySwitchToWorkingModel();
@@ -97,35 +83,73 @@ class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
           startChatSession(
             systemInstruction: _lastSystemInstruction!,
             history: _lastHistory,
+            toolHandler: _toolHandler,
           );
-          final retryStream = _chatSession!
-              .sendMessageStream(Content.text(message))
-              .timeout(
-                streamTimeout,
-                onTimeout: (sink) {
-                  sink.addError(
-                    const TimeoutAppException(
-                      'Retry streaming timed out. Please check your connection.',
-                    ),
-                  );
-                },
-              );
-
-          await for (final chunk in retryStream) {
-            final chunkText = chunk.text;
-            if (chunkText != null && chunkText.isNotEmpty) {
-              final processed = await AiChatPayloadProcessor.processMarkdown(
-                chunkText,
-              );
-              if (processed.isNotEmpty) {
-                yield processed;
-              }
-            }
-          }
+          yield* _streamWithToolHandling(Content.text(message));
           return;
         }
       }
       rethrow;
+    }
+  }
+
+  Stream<String> _streamWithToolHandling(
+    Content content, {
+    int depth = 0,
+  }) async* {
+    if (depth > 3) return; // Prevent infinite tool recursion loops
+
+    final responseStream = _chatSession!
+        .sendMessageStream(content)
+        .timeout(
+          streamTimeout,
+          onTimeout: (sink) {
+            sink.addError(
+              const TimeoutAppException(
+                'Streaming response timed out. Please check your connection.',
+              ),
+            );
+          },
+        );
+
+    final accumulatedCalls = <FunctionCall>[];
+
+    await for (final chunk in responseStream) {
+      if (chunk.functionCalls.isNotEmpty) {
+        accumulatedCalls.addAll(chunk.functionCalls);
+      }
+
+      final chunkText = chunk.text;
+      if (chunkText != null && chunkText.isNotEmpty) {
+        final processed = await AiChatPayloadProcessor.processMarkdown(
+          chunkText,
+        );
+        if (processed.isNotEmpty) {
+          yield processed;
+        }
+      }
+    }
+
+    // Execute functions if requested by model and stream continuation
+    if (accumulatedCalls.isNotEmpty && _toolHandler != null) {
+      final functionResponses = <FunctionResponse>[];
+      for (final call in accumulatedCalls) {
+        try {
+          final result = await _toolHandler!(call.name, call.args);
+          functionResponses.add(FunctionResponse(call.name, result));
+        } catch (err) {
+          functionResponses.add(
+            FunctionResponse(call.name, {'error': err.toString()}),
+          );
+        }
+      }
+
+      if (functionResponses.isNotEmpty) {
+        yield* _streamWithToolHandling(
+          Content.functionResponses(functionResponses),
+          depth: depth + 1,
+        );
+      }
     }
   }
 }
