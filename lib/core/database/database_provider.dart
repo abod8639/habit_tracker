@@ -8,6 +8,7 @@ import 'package:habit_tracker/core/init/app_initializer.dart';
 import 'app_database.dart';
 import 'daos/habit_dao.dart';
 import 'daos/habit_history_dao.dart';
+import 'daos/ai_chat_dao.dart';
 
 /// Primary Drift SQLite Database Provider with safe in-memory fallback
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -30,6 +31,11 @@ final habitDaoProvider = Provider<HabitDao>((ref) {
 /// Direct Provider for HabitHistoryDao
 final habitHistoryDaoProvider = Provider<HabitHistoryDao>((ref) {
   return ref.watch(appDatabaseProvider).habitHistoryDao;
+});
+
+/// Direct Provider for AiChatDao
+final aiChatDaoProvider = Provider<AiChatDao>((ref) {
+  return ref.watch(appDatabaseProvider).aiChatDao;
 });
 
 /// Reactive StreamProvider for watching all habits with auto-managed lifecycle
