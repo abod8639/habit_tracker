@@ -239,7 +239,11 @@ class _MonthlySummaryState extends ConsumerState<MonthlySummary>
         currentWeekSunday.month,
         currentWeekSunday.day + index,
       );
-      return DateFormat.E(locale).format(dayDate);
+      try {
+        return DateFormat.E(locale).format(dayDate);
+      } catch (_) {
+        return DateFormat.E().format(dayDate);
+      }
     });
 
     // Month headers for each column (e.g. Mar, Apr, May)
@@ -255,9 +259,15 @@ class _MonthlySummaryState extends ConsumerState<MonthlySummary>
           showMonth = true;
         }
       }
-      monthLabels.add(
-        showMonth ? DateFormat.MMM(locale).format(weekSunday) : '',
-      );
+      String formattedMonth = '';
+      if (showMonth) {
+        try {
+          formattedMonth = DateFormat.MMM(locale).format(weekSunday);
+        } catch (_) {
+          formattedMonth = DateFormat.MMM().format(weekSunday);
+        }
+      }
+      monthLabels.add(formattedMonth);
     }
 
     final Color labelColor = theme.colorScheme.onSurface.withValues(
