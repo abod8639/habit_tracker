@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:habit_tracker/core/init/app_initializer.dart';
+import '../utils/app_logger.dart';
 
 // ── CUSTOM GEMINI EXCEPTIONS ──────────────────────────────────────────────────
 abstract class GeminiException implements Exception {
@@ -90,7 +91,9 @@ class GeminiService {
         _resolvedModelName = savedModel.trim();
         return _resolvedModelName!;
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.warning('Failed to read customGeminiModel from settings: $e', tag: 'GeminiService');
+    }
     return defaultModelName;
   }
 
@@ -114,7 +117,9 @@ class GeminiService {
       if (customKey != null && customKey.trim().isNotEmpty) {
         return sanitizeApiKey(customKey);
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.warning('Failed to read customGeminiApiKey from settings: $e', tag: 'GeminiService');
+    }
 
     // 2. Fallback to compile-time environment variable
     const envKey = String.fromEnvironment('GEMINI_API_KEY');
@@ -133,7 +138,9 @@ class GeminiService {
     try {
       final customKey = AppInitializer.settingsStorage.customGeminiApiKey;
       return customKey != null && customKey.trim().isNotEmpty;
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.warning('Failed to check hasCustomApiKey from settings: $e', tag: 'GeminiService');
+    }
     return false;
   }
 
@@ -143,7 +150,9 @@ class GeminiService {
   static void _saveResolvedModel(String model) {
     try {
       AppInitializer.settingsStorage.setCustomGeminiModel(model);
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.warning('Failed to persist resolved model $model: $e', tag: 'GeminiService');
+    }
   }
 
   /// Resets in-memory cached model instance without wiping persistent storage
@@ -156,7 +165,9 @@ class GeminiService {
     _resolvedModelName = null;
     try {
       AppInitializer.settingsStorage.setCustomGeminiModel(null);
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.warning('Failed to clear custom model from settings: $e', tag: 'GeminiService');
+    }
   }
 
   /// Sets user-selected custom model and persists it to storage
@@ -210,8 +221,8 @@ class GeminiService {
         // Explicit invalid key or API blocked
         return false;
       }
-    } catch (_) {
-      // Network hiccup or test environment, fallback to direct candidate probing
+    } catch (e, stack) {
+      AppLogger.warning('Model discovery API request failed, falling back to direct candidate probing', tag: 'GeminiService', error: e, stackTrace: stack);
     }
 
     // 2. Prepare ordered probe candidates: prioritize modern models verified by the API
@@ -502,7 +513,8 @@ class GeminiService {
           'Summarize the following habit coaching conversation into a concise bullet-point summary (2-4 lines) capturing user goals, challenges, habit progress, and key advice. Maintain the user language (Arabic/English):\n\n$conversationText';
       final response = await model.generateContent([Content.text(prompt)]);
       return response.text?.trim();
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Conversation summarization failed', tag: 'GeminiService', error: e, stackTrace: stack);
       return null;
     }
   }

@@ -9,6 +9,7 @@ import 'package:habit_tracker/core/services/gemini_service.dart';
 import 'package:habit_tracker/core/services/home_widget_service.dart';
 import 'package:habit_tracker/core/services/notification_service.dart';
 import 'package:habit_tracker/core/storage/key_value_storage.dart';
+import '../utils/app_logger.dart';
 import 'package:habit_tracker/features/setting/data/datasources/lang_storage.dart';
 import 'package:habit_tracker/features/setting/data/datasources/settings_storage.dart';
 import 'package:habit_tracker/features/theme/data/datasources/theme_storage.dart';
@@ -37,7 +38,8 @@ final geminiServiceProvider = Provider<GeminiService>((ref) {
 final keyValueStorageProvider = Provider<KeyValueStorage>((ref) {
   try {
     return AppInitializer.keyValueStorage;
-  } catch (_) {
+  } catch (e, stack) {
+    AppLogger.warning('AppInitializer.keyValueStorage not ready, creating fallback instance', tag: 'CoreProviders', error: e, stackTrace: stack);
     final db = ref.watch(appDatabaseProvider);
     return KeyValueStorage(db);
   }
@@ -47,7 +49,8 @@ final keyValueStorageProvider = Provider<KeyValueStorage>((ref) {
 final themeStorageServiceProvider = Provider<ThemeStorageService>((ref) {
   try {
     return AppInitializer.themeStorage;
-  } catch (_) {
+  } catch (e, stack) {
+    AppLogger.warning('AppInitializer.themeStorage not ready, creating fallback instance', tag: 'CoreProviders', error: e, stackTrace: stack);
     final storage = ref.watch(keyValueStorageProvider);
     return ThemeStorageService(storage);
   }
@@ -57,7 +60,8 @@ final themeStorageServiceProvider = Provider<ThemeStorageService>((ref) {
 final settingsStorageServiceProvider = Provider<SettingsStorage>((ref) {
   try {
     return AppInitializer.settingsStorage;
-  } catch (_) {
+  } catch (e, stack) {
+    AppLogger.warning('AppInitializer.settingsStorage not ready, creating fallback instance', tag: 'CoreProviders', error: e, stackTrace: stack);
     final storage = ref.watch(keyValueStorageProvider);
     return SettingsStorage(storage);
   }
@@ -67,7 +71,8 @@ final settingsStorageServiceProvider = Provider<SettingsStorage>((ref) {
 final langStorageServiceProvider = Provider<LangStorage>((ref) {
   try {
     return AppInitializer.langStorage;
-  } catch (_) {
+  } catch (e, stack) {
+    AppLogger.warning('AppInitializer.langStorage not ready, creating fallback instance', tag: 'CoreProviders', error: e, stackTrace: stack);
     final storage = ref.watch(keyValueStorageProvider);
     return LangStorage(storage);
   }

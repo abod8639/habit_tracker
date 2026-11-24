@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
+import '../utils/app_logger.dart';
 import 'package:habit_tracker/core/services/fcm_service.dart';
 import 'package:habit_tracker/core/services/firestore_service.dart';
 import 'package:habit_tracker/core/services/notification_service.dart';
@@ -12,6 +13,7 @@ import 'package:habit_tracker/features/setting/data/datasources/lang_storage.dar
 import 'package:habit_tracker/features/setting/data/datasources/settings_storage.dart';
 import 'package:habit_tracker/features/theme/data/datasources/theme_storage.dart';
 import 'package:habit_tracker/generated/l10n.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 /// Centralized application bootstrap and infrastructure initializer.
 class AppInitializer {
@@ -48,8 +50,8 @@ class AppInitializer {
       // 5. Load Environment variables
       try {
         await dotenv.load(fileName: '.env');
-      } catch (_) {
-        // .env is optional
+      } catch (e) {
+        AppLogger.info('.env file not found or failed to load; using system environment variables: $e', tag: 'AppInitializer');
       }
 
       // 6. Initialize independent infrastructure services immediately as singletons
@@ -62,6 +64,7 @@ class AppInitializer {
 
       // 7. Initialize Localization so S.current is never null on startup or hot restart
       try {
+        await initializeDateFormatting();
         final langCode = langStorage.getCurrentLanguage();
         Locale initialLocale;
         if (langCode == 'ar') {

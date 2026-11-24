@@ -29,6 +29,35 @@ class AppRouter {
   static GoRouter? _router;
   static GoRouter get router => _router ??= _createRouter();
 
+  static Page<dynamic> _buildPageWithTransition({
+    required GoRouterState state,
+    required Widget child,
+  }) {
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 320),
+      reverseTransitionDuration: const Duration(milliseconds: 280),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final curve = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curve,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.04, 0),
+              end: Offset.zero,
+            ).animate(curve),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
   static GoRouter _createRouter() {
     return GoRouter(
       navigatorKey: navigatorKey,
@@ -41,62 +70,98 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.root,
           name: AppRoutes.root,
-          builder: (context, state) => const AuthWrapper(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const AuthWrapper(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.home,
           name: AppRoutes.home,
-          builder: (context, state) => const HomeScreen(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const HomeScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.login,
           name: AppRoutes.login,
-          builder: (context, state) => const LoginPage(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const LoginPage(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.forgotPassword,
           name: AppRoutes.forgotPassword,
-          builder: (context, state) => const ForgotPasswordPage(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const ForgotPasswordPage(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.stats,
           name: AppRoutes.stats,
-          builder: (context, state) => const HabitStatsPage(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const HabitStatsPage(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.theme,
           name: AppRoutes.theme,
-          builder: (context, state) => const ThemePage(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const ThemePage(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.aiCoach,
           name: AppRoutes.aiCoach,
-          builder: (context, state) => const AiChatPage(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const AiChatPage(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.settings,
           name: AppRoutes.settings,
-          builder: (context, state) => const SettingsPage(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const SettingsPage(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.categorySelection,
           name: AppRoutes.categorySelection,
-          builder: (context, state) => const CategorySelectionScreen(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const CategorySelectionScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.questionnaire,
           name: AppRoutes.questionnaire,
-          builder: (context, state) => const QuestionnaireScreen(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const QuestionnaireScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.result,
           name: AppRoutes.result,
-          builder: (context, state) => const PlanResultScreen(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const PlanResultScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.about,
           name: AppRoutes.about,
-          builder: (context, state) => const AboutPage(),
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const AboutPage(),
+          ),
         ),
       ],
     );

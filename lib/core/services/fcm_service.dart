@@ -3,6 +3,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:habit_tracker/core/init/app_initializer.dart';
 import 'package:habit_tracker/core/services/notification_service.dart';
+import '../utils/app_logger.dart';
 
 /// Top-level background message handler required by Firebase Messaging.
 /// Must be annotated with @pragma('vm:entry-point') to prevent tree shaking.
@@ -10,8 +11,8 @@ import 'package:habit_tracker/core/services/notification_service.dart';
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
     await Firebase.initializeApp();
-  } catch (_) {
-    // Firebase already initialized
+  } catch (e) {
+    AppLogger.info('Firebase already initialized or background init skipped: $e', tag: 'FcmService');
   }
   debugPrint('Handling background FCM message: ${message.messageId}');
 }
