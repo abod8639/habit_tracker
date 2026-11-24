@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../models/plan_suggestion_model.dart';
 
 /// Top-level worker function executed in an isolated background thread via [compute]
@@ -31,8 +32,8 @@ List<PlanSuggestionModel> _parsePlanPayloadWorker(String rawJson) {
         if (suggestion.name.trim().isNotEmpty) {
           list.add(suggestion);
         }
-      } catch (_) {
-        // Skip corrupted individual suggestions without failing the entire plan
+      } catch (e) {
+        AppLogger.warning('Skipping corrupted individual plan suggestion: $e', tag: 'PlanPayloadProcessor');
       }
     }
   }

@@ -1,12 +1,15 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/data/datasources/habit_offline_vault_datasource.dart';
 import 'package:habit_tracker/features/home/data/datasources/habit_storage.dart';
 import 'package:habit_tracker/features/home/data/datasources/i_habit_local_data_source.dart';
 import 'package:habit_tracker/features/home/data/models/date_time.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
 import 'package:habit_tracker/features/home/data/models/habit_vault_data.dart';
+import 'package:habit_tracker/features/home/domain/utils/habit_date_utils.dart';
 
 class HabitSqlLocalDataSource implements IHabitLocalDataSource {
   static const String _persistentTombstonesKey = 'PERSISTENT_HABIT_TOMBSTONES';
@@ -51,34 +54,83 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
           _tombstones.addAll(decoded.map((e) => e.toString()));
         }
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to load persistent tombstones from database', tag: 'HabitSqlLocalDataSource', error: e, stackTrace: stack);
+    }
     _isInitialized = true;
   }
 
   @override
   Future<List<HabitModel>> fetchHabitsFromDb() async {
     final records = await db.habitDao.getAllHabits();
-    _cachedHabits = records.map((r) => _recordToModel(r)).toList();
+    final now = DateTime.now();
+    final List<HabitModel> models = [];
+    final List<String> staleHabitIdsToFix = [];
+
+    for (final r in records) {
+      bool isCompleted = r.isCompleted;
+      DateTime? completedAt = r.completedAt;
+
+      if (isCompleted) {
+        final wasCompletedToday = (completedAt != null &&
+                HabitDateUtils.isSameDay(completedAt, now)) ||
+            (completedAt == null &&
+                r.updatedAt != null &&
+                HabitDateUtils.isSameDay(r.updatedAt!, now));
+        if (!wasCompletedToday) {
+          isCompleted = false;
+          completedAt = null;
+          staleHabitIdsToFix.add(r.id);
+        }
+      }
+
+      models.add(
+        HabitModel(
+          id: r.id,
+          name: r.name,
+          isCompleted: isCompleted,
+          createdAt: r.createdAt,
+          completedAt: completedAt,
+          colorValue: r.colorValue,
+          index: r.sortOrder,
+          updatedAt: r.updatedAt,
+        ),
+      );
+    }
+
+    _cachedHabits = models;
     _isInitialized = true;
+
+    // Background self-healing of SQLite database rows for stale completions
+    if (staleHabitIdsToFix.isNotEmpty) {
+      unawaited(_selfHealStaleRecords(staleHabitIdsToFix));
+    }
+
     return List<HabitModel>.from(_cachedHabits);
+  }
+
+  Future<void> _selfHealStaleRecords(List<String> staleIds) async {
+    try {
+      await db.batch((b) {
+        for (final id in staleIds) {
+          b.update(
+            db.habits,
+            const HabitsCompanion(
+              isCompleted: Value(false),
+              completedAt: Value(null),
+            ),
+            where: (t) => t.id.equals(id),
+          );
+        }
+      });
+    } catch (e, stack) {
+      AppLogger.warning('Failed to self-heal stale habit records in DB', tag: 'HabitSqlLocalDataSource', error: e, stackTrace: stack);
+    }
   }
 
   @override
   List<HabitModel> loadHabits() {
     return List<HabitModel>.from(_cachedHabits);
-  }
-
-  HabitModel _recordToModel(HabitRecord r) {
-    return HabitModel(
-      id: r.id,
-      name: r.name,
-      isCompleted: r.isCompleted,
-      createdAt: r.createdAt,
-      completedAt: r.completedAt,
-      colorValue: r.colorValue,
-      index: r.sortOrder,
-      updatedAt: r.updatedAt,
-    );
   }
 
   HabitsCompanion _modelToCompanion(HabitModel m, int sortOrder) {
@@ -96,16 +148,18 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
 
   @override
   Future<void> saveHabits(List<HabitModel> habits) async {
+    if (habits.isEmpty) {
+      await db.habitDao.clearAllHabits();
+      _cachedHabits = [];
+      return;
+    }
+
     final companions = habits.asMap().entries.map((e) {
       return _modelToCompanion(e.value, e.key);
     }).toList();
 
     await db.habitDao.syncHabits(companions);
     _cachedHabits = List.from(habits);
-
-    final String today = todaysDateFormatted();
-    final completions = {for (var h in habits) h.id: h.isCompleted};
-    await db.habitHistoryDao.recordCompletionsForDate(today, completions);
   }
 
   @override
@@ -164,7 +218,9 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
               (heatmap[date] == 0 && strength > 0)) {
             heatmap[date] = strength;
           }
-        } catch (_) {}
+        } catch (e) {
+          AppLogger.warning('Skipping malformed heatmap date entry: ${entry.key}', tag: 'HabitSqlLocalDataSource', error: e);
+        }
       }
     }
     return heatmap;
@@ -298,7 +354,9 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
         _persistentTombstonesKey,
         jsonEncode(_tombstones),
       );
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to persist tombstones to database', tag: 'HabitSqlLocalDataSource', error: e, stackTrace: stack);
+    }
   }
 
   @override

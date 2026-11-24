@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/core/storage/key_value_storage.dart';
+import '../utils/app_logger.dart';
 
 /// Represents the result of date & time validation.
 class TimeValidationResult {
@@ -221,7 +222,8 @@ class TimeValidationService {
             final parsed = HttpDate.parse(dateHeader);
             return parsed.toUtc();
           }
-        } catch (_) {
+        } catch (e) {
+          AppLogger.warning('Network time sync request failed for $uri: $e', tag: 'TimeValidationService');
           // Attempt next fallback endpoint
         }
       }

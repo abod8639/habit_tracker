@@ -4,6 +4,7 @@ import 'package:google_generative_ai/google_generative_ai.dart'
 import 'package:intl/intl.dart';
 import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/core/services/gemini_service.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../../domain/entities/category_entity.dart';
 import '../models/plan_suggestion_model.dart';
 import 'plan_payload_processor.dart';
@@ -129,7 +130,9 @@ class PlanRemoteDataSourceImpl implements PlanRemoteDataSource {
                 );
             final text = response.text ?? '';
             return await PlanPayloadProcessor.parsePlanResponse(text);
-          } catch (_) {}
+          } catch (fallbackError, fallbackStack) {
+            AppLogger.warning('Fallback plan generation attempt failed', tag: 'PlanRemoteDataSource', error: fallbackError, stackTrace: fallbackStack);
+          }
         }
       }
       if (e is TimeoutAppException || e is TimeoutException) {
