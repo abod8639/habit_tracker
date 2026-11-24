@@ -89,4 +89,6 @@ app.*.map.json
 lib/firebase_options.dart
 firebase_options.dart
 .env
+assets/env
+assets/.env
 TODO.md

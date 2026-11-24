@@ -3,6 +3,8 @@ import 'package:google_generative_ai/google_generative_ai.dart'
     hide ServerException;
 import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/core/services/gemini_service.dart';
+import 'package:habit_tracker/core/services/gemini_thought_signature_client.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../../domain/entities/chat_message_entity.dart';
 import '../../domain/repositories/ai_chat_repository.dart';
 import 'ai_chat_payload_processor.dart';
@@ -43,6 +45,11 @@ class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
     _lastHistory = List.from(history);
     _toolHandler = toolHandler;
 
+    final client = geminiService.httpClient;
+    if (client is GeminiThoughtSignaturePreservingClient) {
+      client.clearSignatures();
+    }
+
     final validHistory = history.where((msg) => !msg.hasError).map((msg) {
       if (msg.isUser) {
         return Content.text(msg.text);
@@ -77,9 +84,18 @@ class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
     try {
       yield* _streamWithToolHandling(Content.text(message));
     } catch (e) {
-      if (GeminiService.isModelUnavailableError(e)) {
+      if (GeminiService.isModelUnavailableError(e) ||
+          GeminiService.isThoughtSignatureError(e)) {
+        if (GeminiService.isHighDemandError(e)) {
+          await Future<void>.delayed(const Duration(milliseconds: 600));
+        }
+
         final newModel = await GeminiService.trySwitchToWorkingModel();
         if (newModel != null && _lastSystemInstruction != null) {
+          AppLogger.info(
+            'Model high-demand or error detected. Switched active model to "$newModel" and retrying...',
+            tag: 'AiChatRemoteDataSource',
+          );
           startChatSession(
             systemInstruction: _lastSystemInstruction!,
             history: _lastHistory,

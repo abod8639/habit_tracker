@@ -100,16 +100,20 @@ class AppInitializer {
       // 4. Register cross-feature contracts
       HabitFacadeImpl.register();
 
-      // 5. Load Environment variables
+      // 5. Load Environment variables (checks .env then fallback assets/env)
       try {
         await dotenv.load(fileName: '.env');
-      } catch (e, st) {
-        AppLogger.info(
-          '.env file not found or failed to load; using system environment variables: $e',
-          tag: 'AppInitializer',
-          error: e,
-          stackTrace: st,
-        );
+      } catch (_) {
+        try {
+          await dotenv.load(fileName: 'assets/env');
+        } catch (e, st) {
+          AppLogger.info(
+            '.env file not found or failed to load; using system environment variables: $e',
+            tag: 'AppInitializer',
+            error: e,
+            stackTrace: st,
+          );
+        }
       }
 
       // 6. Initialize independent infrastructure services safely

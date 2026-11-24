@@ -197,6 +197,19 @@ class NetworkErrorHandler {
       );
     }
 
+    if (GeminiService.isHighDemandError(error) ||
+        errorStr.contains('high demand') ||
+        errorStr.contains('spikes in demand') ||
+        errorStr.contains('overloaded') ||
+        errorStr.contains('503') ||
+        errorStr.contains('temporarily unavailable')) {
+      return ServerFailure(
+        'The AI model is currently experiencing high demand. Please try again in a moment.',
+        cause: error,
+        stackTrace: stackTrace,
+      );
+    }
+
     if (errorStr.contains('quota') ||
         errorStr.contains('limit') ||
         errorStr.contains('429') ||

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:habit_tracker/core/init/app_initializer.dart';
 import '../utils/app_logger.dart';
+import 'gemini_thought_signature_client.dart';
 
 // ── CUSTOM GEMINI EXCEPTIONS ──────────────────────────────────────────────────
 abstract class GeminiException implements Exception {
@@ -68,9 +69,17 @@ class GeminiUnknownException extends GeminiException {
 
 // ── GEMINI SERVICE ────────────────────────────────────────────────────────────
 class GeminiService {
+  final http.Client httpClient;
   GenerativeModel? _modelInstance;
   String? _lastApiKey;
   String? _lastModelName;
+
+  static http.Client? _sharedHttpClient;
+  static http.Client get sharedHttpClient =>
+      _sharedHttpClient ??= GeminiThoughtSignaturePreservingClient();
+
+  GeminiService({http.Client? httpClient})
+      : httpClient = httpClient ?? sharedHttpClient;
 
   static const String defaultModelName = 'gemini-3.5-flash-lite';
 
@@ -296,6 +305,7 @@ class GeminiService {
         final model = GenerativeModel(
           model: candidate,
           apiKey: cleaned,
+          httpClient: sharedHttpClient,
         );
         final countResult = await model
             .countTokens([
@@ -354,6 +364,7 @@ class GeminiService {
     return GenerativeModel(
       model: model ?? effectiveModelName,
       apiKey: apiKey,
+      httpClient: httpClient,
       generationConfig: generationConfig,
       systemInstruction: systemInstruction,
     );
@@ -379,6 +390,7 @@ class GeminiService {
     _modelInstance = GenerativeModel(
       model: targetModel,
       apiKey: apiKey,
+      httpClient: httpClient,
       generationConfig: GenerationConfig(
         responseMimeType: 'application/json',
       ),
@@ -386,7 +398,26 @@ class GeminiService {
     return _modelInstance!;
   }
 
-  /// Checks whether an exception indicates the model is unavailable, deprecated, or not found.
+  /// Checks whether an exception indicates a missing or invalid thought_signature error.
+  static bool isThoughtSignatureError(Object e) {
+    final msg = e.toString().toLowerCase();
+    return msg.contains('thought_signature') ||
+        msg.contains('thoughtsignature') ||
+        msg.contains('thought signature');
+  }
+
+  /// Checks whether an exception indicates a temporary high-demand / overload condition.
+  static bool isHighDemandError(Object e) {
+    final msg = e.toString().toLowerCase();
+    return msg.contains('high demand') ||
+        msg.contains('spikes in demand') ||
+        msg.contains('overloaded') ||
+        msg.contains('503') ||
+        msg.contains('temporarily unavailable') ||
+        msg.contains('service unavailable');
+  }
+
+  /// Checks whether an exception indicates the model is unavailable, deprecated, or experiencing high demand.
   static bool isModelUnavailableError(Object e) {
     final msg = e.toString().toLowerCase();
     return msg.contains('not found') ||
@@ -396,6 +427,15 @@ class GeminiService {
         msg.contains('no longer available') ||
         msg.contains('not available to new users') ||
         msg.contains('not available') ||
+        msg.contains('high demand') ||
+        msg.contains('spikes in demand') ||
+        msg.contains('overloaded') ||
+        msg.contains('503') ||
+        msg.contains('service unavailable') ||
+        msg.contains('temporarily unavailable') ||
+        msg.contains('resource exhausted') ||
+        msg.contains('resource_exhausted') ||
+        msg.contains('rate limit') ||
         msg.contains('deprecated');
   }
 
@@ -410,6 +450,7 @@ class GeminiService {
         final testModel = GenerativeModel(
           model: candidate,
           apiKey: currentKey,
+          httpClient: sharedHttpClient,
         );
         final result = await testModel
             .countTokens([
@@ -526,6 +567,7 @@ class GeminiService {
       final chatModel = GenerativeModel(
         model: effectiveModelName,
         apiKey: apiKey,
+        httpClient: httpClient,
         generationConfig: GenerationConfig(
           temperature: 0.7,
         ),
@@ -550,6 +592,7 @@ class GeminiService {
       final model = GenerativeModel(
         model: effectiveModelName,
         apiKey: apiKey,
+        httpClient: httpClient,
         generationConfig: GenerationConfig(temperature: 0.2),
       );
 
@@ -594,8 +637,20 @@ class GeminiService {
     if (e is GeminiException) {
       return e.message;
     }
+    if (isHighDemandError(e)) {
+      return 'The AI service is currently experiencing high demand. Please try again in a moment.';
+    }
+    if (isThoughtSignatureError(e)) {
+      return 'AI reasoning synchronization failed during tool execution. Please retry.';
+    }
     if (e is GenerativeAIException) {
       final msg = e.message.toLowerCase();
+      if (isHighDemandError(e)) {
+      return 'The AI service is currently experiencing high demand. Please try again in a moment.';
+    }
+    if (isThoughtSignatureError(e)) {
+        return 'AI reasoning synchronization failed during tool execution. Please retry.';
+      }
       if (msg.contains('quota') ||
           msg.contains('limit') ||
           msg.contains('429')) {
@@ -648,7 +703,27 @@ class GeminiService {
 
     if (e is GenerativeAIException) {
       final errorMsg = e.message.toLowerCase();
-      if (errorMsg.contains('quota') ||
+      if (isHighDemandError(e)) {
+        Error.throwWithStackTrace(
+          GeminiServerException(
+            'The AI service is currently experiencing high demand during $action. Please retry.',
+            details: e.message,
+            cause: e,
+            stackTrace: st,
+          ),
+          st,
+        );
+      } else if (isThoughtSignatureError(e)) {
+        Error.throwWithStackTrace(
+          GeminiServerException(
+            'Missing thought_signature in tool call during $action.',
+            details: e.message,
+            cause: e,
+            stackTrace: st,
+          ),
+          st,
+        );
+      } else if (errorMsg.contains('quota') ||
           errorMsg.contains('limit') ||
           errorMsg.contains('429')) {
         Error.throwWithStackTrace(

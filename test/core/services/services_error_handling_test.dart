@@ -37,6 +37,37 @@ void main() {
       expect(GeminiService.getErrorMessage(server), isNotEmpty);
     });
 
+    test('isThoughtSignatureError detects missing thought_signature errors', () {
+      expect(
+        GeminiService.isThoughtSignatureError(
+          Exception('Function call is missing a thought_signature in functionCall parts'),
+        ),
+        isTrue,
+      );
+      expect(
+        GeminiService.isThoughtSignatureError(
+          Exception('Missing thoughtSignature parameter'),
+        ),
+        isTrue,
+      );
+      expect(
+        GeminiService.isThoughtSignatureError(Exception('Timeout occurred')),
+        isFalse,
+      );
+    });
+
+    test('isHighDemandError and isModelUnavailableError detect high demand / overloaded model errors', () {
+      final highDemandError = Exception(
+        'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.',
+      );
+      expect(GeminiService.isHighDemandError(highDemandError), isTrue);
+      expect(GeminiService.isModelUnavailableError(highDemandError), isTrue);
+
+      expect(GeminiService.isHighDemandError(Exception('503 Service Unavailable')), isTrue);
+      expect(GeminiService.isHighDemandError(Exception('Model is overloaded')), isTrue);
+      expect(GeminiService.isHighDemandError(Exception('Network connection failed')), isFalse);
+    });
+
     test('isModelUnavailableError detects not found and deprecated models', () {
       expect(
         GeminiService.isModelUnavailableError(Exception('models/gemini-1.5-flash is not found')),
