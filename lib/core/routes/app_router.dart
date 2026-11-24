@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:habit_tracker/core/components/build_error_screen.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/core/services/analytics_service.dart';
+import '../utils/app_logger.dart';
 import 'package:habit_tracker/features/about/presentation/page/about_page.dart';
 import 'package:habit_tracker/features/ai_chat/presentation/pages/ai_chat_page.dart';
 import 'package:habit_tracker/features/auth/presentation/pages/forgot_password_page.dart';
@@ -28,6 +31,12 @@ class AppRouter {
 
   static GoRouter? _router;
   static GoRouter get router => _router ??= _createRouter();
+
+  /// Clears cached router instance for test isolation.
+  @visibleForTesting
+  static void resetRouterForTesting() {
+    _router = null;
+  }
 
   static Page<dynamic> _buildPageWithTransition({
     required GoRouterState state,
@@ -62,8 +71,31 @@ class AppRouter {
     return GoRouter(
       navigatorKey: navigatorKey,
       initialLocation: AppRoutes.root,
+      errorPageBuilder: (context, state) {
+        AppLogger.warning(
+          'Routing navigation error for uri: ${state.uri}',
+          tag: 'AppRouter',
+          error: state.error,
+        );
+        return _buildPageWithTransition(
+          state: state,
+          child: Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: ErrorView(
+                  title: 'Page Not Found',
+                  errorMessage: kReleaseMode
+                      ? 'The requested page could not be found.'
+                      : (state.error?.toString() ?? 'Route not found: ${state.uri}'),
+                  onRetry: () => context.go(AppRoutes.home),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
       observers: [
-        _analytics.getObserver(),
+        ?_analytics.getObserver(),
         _analytics.getTimeTrackerObserver(),
       ],
       routes: [
