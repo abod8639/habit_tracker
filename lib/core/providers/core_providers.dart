@@ -16,7 +16,7 @@ import 'package:habit_tracker/features/theme/data/datasources/theme_storage.dart
 
 /// Firestore infrastructure service provider
 final firestoreServiceProvider = Provider<FirestoreService>((ref) {
-  return FirestoreService();
+  return AppInitializer.firestoreService ?? FirestoreService();
 });
 
 /// Analytics service provider
