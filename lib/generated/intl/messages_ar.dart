@@ -74,6 +74,38 @@ class MessageLookup extends MessageLookupByLibrary {
     "addedSelectedHabitsSuccess": MessageLookupByLibrary.simpleMessage(
       "تمت إضافة العادات المحددة بنجاح.",
     ),
+    "aiActionCelebrationTitle": MessageLookupByLibrary.simpleMessage(
+      "إنجاز رائع! خطوة جديدة نحو هويتك 🔥",
+    ),
+    "aiActionHabitCompleted": MessageLookupByLibrary.simpleMessage(
+      "تم إنجاز العادة بنجاح!",
+    ),
+    "aiActionHabitCreated": MessageLookupByLibrary.simpleMessage(
+      "تمت إضافة العادة",
+    ),
+    "aiActionHabitDeleted": MessageLookupByLibrary.simpleMessage(
+      "تم حذف العادة",
+    ),
+    "aiActionHabitUpdated": MessageLookupByLibrary.simpleMessage(
+      "تم تعديل العادة",
+    ),
+    "aiActionPerformanceAnalyzed": MessageLookupByLibrary.simpleMessage(
+      "تم تحليل الأداء السلوكي",
+    ),
+    "aiActionReminderScheduled": MessageLookupByLibrary.simpleMessage(
+      "تم ضبط التذكير اليومي",
+    ),
+    "aiActionRoutineCreated": MessageLookupByLibrary.simpleMessage(
+      "تم إنشاء الروتين بنجاح",
+    ),
+    "aiActionUndo": MessageLookupByLibrary.simpleMessage("تراجع"),
+    "aiActionUndone": MessageLookupByLibrary.simpleMessage("تم التراجع"),
+    "aiActionUndoneSuccess": MessageLookupByLibrary.simpleMessage(
+      "تم التراجع عن الإجراء بنجاح",
+    ),
+    "aiActionViewInHome": MessageLookupByLibrary.simpleMessage(
+      "عرض في الرئيسية",
+    ),
     "aiApiKeySubtitle": MessageLookupByLibrary.simpleMessage(
       "مفتاح Gemini مخصص لميزات الذكاء الاصطناعي",
     ),

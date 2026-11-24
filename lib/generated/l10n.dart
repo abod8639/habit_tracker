@@ -2476,6 +2476,116 @@ class S {
       args: [time],
     );
   }
+
+  /// `Undo`
+  String get aiActionUndo {
+    return Intl.message('Undo', name: 'aiActionUndo', desc: '', args: []);
+  }
+
+  /// `Undone`
+  String get aiActionUndone {
+    return Intl.message('Undone', name: 'aiActionUndone', desc: '', args: []);
+  }
+
+  /// `View in Home`
+  String get aiActionViewInHome {
+    return Intl.message(
+      'View in Home',
+      name: 'aiActionViewInHome',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Habit Added`
+  String get aiActionHabitCreated {
+    return Intl.message(
+      'Habit Added',
+      name: 'aiActionHabitCreated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Routine Created Successfully`
+  String get aiActionRoutineCreated {
+    return Intl.message(
+      'Routine Created Successfully',
+      name: 'aiActionRoutineCreated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Habit Completed Successfully!`
+  String get aiActionHabitCompleted {
+    return Intl.message(
+      'Habit Completed Successfully!',
+      name: 'aiActionHabitCompleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Habit Updated`
+  String get aiActionHabitUpdated {
+    return Intl.message(
+      'Habit Updated',
+      name: 'aiActionHabitUpdated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Habit Deleted`
+  String get aiActionHabitDeleted {
+    return Intl.message(
+      'Habit Deleted',
+      name: 'aiActionHabitDeleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Daily Reminder Scheduled`
+  String get aiActionReminderScheduled {
+    return Intl.message(
+      'Daily Reminder Scheduled',
+      name: 'aiActionReminderScheduled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Performance Analyzed`
+  String get aiActionPerformanceAnalyzed {
+    return Intl.message(
+      'Performance Analyzed',
+      name: 'aiActionPerformanceAnalyzed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Great Win! A step toward your identity 🔥`
+  String get aiActionCelebrationTitle {
+    return Intl.message(
+      'Great Win! A step toward your identity 🔥',
+      name: 'aiActionCelebrationTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Action undone successfully`
+  String get aiActionUndoneSuccess {
+    return Intl.message(
+      'Action undone successfully',
+      name: 'aiActionUndoneSuccess',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

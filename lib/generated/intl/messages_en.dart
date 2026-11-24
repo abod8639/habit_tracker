@@ -74,6 +74,34 @@ class MessageLookup extends MessageLookupByLibrary {
     "addedSelectedHabitsSuccess": MessageLookupByLibrary.simpleMessage(
       "Added the selected habits successfully.",
     ),
+    "aiActionCelebrationTitle": MessageLookupByLibrary.simpleMessage(
+      "Great Win! A step toward your identity 🔥",
+    ),
+    "aiActionHabitCompleted": MessageLookupByLibrary.simpleMessage(
+      "Habit Completed Successfully!",
+    ),
+    "aiActionHabitCreated": MessageLookupByLibrary.simpleMessage("Habit Added"),
+    "aiActionHabitDeleted": MessageLookupByLibrary.simpleMessage(
+      "Habit Deleted",
+    ),
+    "aiActionHabitUpdated": MessageLookupByLibrary.simpleMessage(
+      "Habit Updated",
+    ),
+    "aiActionPerformanceAnalyzed": MessageLookupByLibrary.simpleMessage(
+      "Performance Analyzed",
+    ),
+    "aiActionReminderScheduled": MessageLookupByLibrary.simpleMessage(
+      "Daily Reminder Scheduled",
+    ),
+    "aiActionRoutineCreated": MessageLookupByLibrary.simpleMessage(
+      "Routine Created Successfully",
+    ),
+    "aiActionUndo": MessageLookupByLibrary.simpleMessage("Undo"),
+    "aiActionUndone": MessageLookupByLibrary.simpleMessage("Undone"),
+    "aiActionUndoneSuccess": MessageLookupByLibrary.simpleMessage(
+      "Action undone successfully",
+    ),
+    "aiActionViewInHome": MessageLookupByLibrary.simpleMessage("View in Home"),
     "aiApiKeySubtitle": MessageLookupByLibrary.simpleMessage(
       "Custom Gemini API key for AI features",
     ),

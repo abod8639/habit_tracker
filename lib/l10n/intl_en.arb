@@ -412,5 +412,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aiActionUndo": "Undo",
+  "aiActionUndone": "Undone",
+  "aiActionViewInHome": "View in Home",
+  "aiActionHabitCreated": "Habit Added",
+  "aiActionRoutineCreated": "Routine Created Successfully",
+  "aiActionHabitCompleted": "Habit Completed Successfully!",
+  "aiActionHabitUpdated": "Habit Updated",
+  "aiActionHabitDeleted": "Habit Deleted",
+  "aiActionReminderScheduled": "Daily Reminder Scheduled",
+  "aiActionPerformanceAnalyzed": "Performance Analyzed",
+  "aiActionCelebrationTitle": "Great Win! A step toward your identity 🔥",
+  "aiActionUndoneSuccess": "Action undone successfully"
 }

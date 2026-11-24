@@ -328,5 +328,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aiActionUndo": "تراجع",
+  "aiActionUndone": "تم التراجع",
+  "aiActionViewInHome": "عرض في الرئيسية",
+  "aiActionHabitCreated": "تمت إضافة العادة",
+  "aiActionRoutineCreated": "تم إنشاء الروتين بنجاح",
+  "aiActionHabitCompleted": "تم إنجاز العادة بنجاح!",
+  "aiActionHabitUpdated": "تم تعديل العادة",
+  "aiActionHabitDeleted": "تم حذف العادة",
+  "aiActionReminderScheduled": "تم ضبط التذكير اليومي",
+  "aiActionPerformanceAnalyzed": "تم تحليل الأداء السلوكي",
+  "aiActionCelebrationTitle": "إنجاز رائع! خطوة جديدة نحو هويتك 🔥",
+  "aiActionUndoneSuccess": "تم التراجع عن الإجراء بنجاح"
 }
