@@ -15,4 +15,9 @@ class HabitDateUtils {
 
     return today.isAfter(lastDay);
   }
+
+  /// Checks if two [DateTime] instances occur on the exact same calendar day.
+  static bool isSameDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
 }

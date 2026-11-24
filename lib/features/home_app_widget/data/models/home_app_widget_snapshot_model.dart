@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:habit_tracker/core/error/exceptions.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
 import '../../domain/entities/home_app_widget_data_entity.dart';
 
@@ -78,8 +79,8 @@ class HomeAppWidgetSnapshotModel {
           } else if (item is List) {
             parsedHabits.add(HabitModel.fromLocalFormat(item));
           }
-        } catch (_) {
-          // Gracefully skip corrupted habit items without failing the entire snapshot
+        } catch (e) {
+          AppLogger.warning('Skipping corrupted habit item in HomeAppWidgetSnapshot: $e', tag: 'HomeAppWidgetSnapshotModel');
         }
       }
 
@@ -97,8 +98,8 @@ class HomeAppWidgetSnapshotModel {
               parsedHeatmap[parsedDate] = value;
             }
           }
-        } catch (_) {
-          // Gracefully skip corrupted heatmap entries
+        } catch (e) {
+          AppLogger.warning('Skipping corrupted heatmap entry in HomeAppWidgetSnapshot: $e', tag: 'HomeAppWidgetSnapshotModel');
         }
       }
 
@@ -141,7 +142,8 @@ class HomeAppWidgetSnapshotModel {
     if (jsonStr == null || jsonStr.trim().isEmpty) return null;
     try {
       return HomeAppWidgetSnapshotModel.fromJson(jsonStr);
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to parse HomeAppWidgetSnapshotModel JSON', tag: 'HomeAppWidgetSnapshotModel', error: e, stackTrace: stack);
       return null;
     }
   }

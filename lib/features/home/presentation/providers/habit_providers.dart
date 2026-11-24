@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/data/datasources/habit_offline_vault_datasource.dart';
 import 'package:habit_tracker/features/home/data/models/date_time.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
@@ -158,7 +159,7 @@ class HabitNotifier extends Notifier<HabitState> {
   Timer? _midnightTimer;
   Timer? _periodicCheckTimer;
   AppLifecycleListener? _lifecycleListener;
-  bool _isResetting = false;
+  Future<bool>? _resettingFuture;
 
   @override
   HabitState build() {
@@ -222,8 +223,7 @@ class HabitNotifier extends Notifier<HabitState> {
         errorMessage: '',
         clearActiveFailure: true,
       );
-      final resetDaily = ref.read(resetDailyHabitsUseCaseProvider);
-      await resetDaily();
+      await _executeDailyReset();
       if (!ref.mounted) return;
 
       await _loadHabits();
@@ -312,26 +312,37 @@ class HabitNotifier extends Notifier<HabitState> {
       }
       if (!ref.mounted) return;
       state = state.copyWith(remoteHeatmapDateSet: parsed);
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to sync remote heatmap into state', tag: 'HabitNotifier', error: e, stackTrace: stack);
+    }
   }
 
-  Future<void> checkAndResetDailyHabits() async {
-    if (_isResetting) return;
-    _isResetting = true;
+  Future<bool> _executeDailyReset() async {
+    if (_resettingFuture != null) {
+      return await _resettingFuture!;
+    }
+
+    final completer = Completer<bool>();
+    _resettingFuture = completer.future;
+
     try {
       final resetUseCase = ref.read(resetDailyHabitsUseCaseProvider);
       final result = await resetUseCase();
-      if (!ref.mounted) return;
-      result.fold(
-        (_) => null,
-        (didReset) {
-          if (didReset && ref.mounted) {
-            refreshData();
-          }
-        },
-      );
+      final didReset = result.fold((_) => false, (v) => v);
+      if (!completer.isCompleted) completer.complete(didReset);
+      return didReset;
+    } catch (e) {
+      if (!completer.isCompleted) completer.complete(false);
+      return false;
     } finally {
-      _isResetting = false;
+      _resettingFuture = null;
+    }
+  }
+
+  Future<void> checkAndResetDailyHabits() async {
+    final didReset = await _executeDailyReset();
+    if (didReset && ref.mounted) {
+      await refreshData();
     }
   }
 
@@ -348,12 +359,12 @@ class HabitNotifier extends Notifier<HabitState> {
     final addUseCase = ref.read(addHabitUseCaseProvider);
     final result = await addUseCase(name);
     if (!ref.mounted) return;
-    result.fold(
-      (failure) => state = state.copyWith(
+    await result.fold(
+      (failure) async => state = state.copyWith(
         activeFailure: failure,
         errorMessage: failure.toMessage(),
       ),
-      (_) => refreshData(),
+      (_) async => await refreshData(),
     );
   }
 
@@ -422,8 +433,8 @@ class HabitNotifier extends Notifier<HabitState> {
     final result = await deleteUseCase(id);
     if (!ref.mounted) return;
 
-    result.fold(
-      (failure) {
+    await result.fold(
+      (failure) async {
         currentHabits.insert(index, oldHabit);
         state = state.copyWith(
           habits: currentHabits,
@@ -432,7 +443,7 @@ class HabitNotifier extends Notifier<HabitState> {
         );
         _updateOptimisticHeatmap();
       },
-      (_) => refreshData(),
+      (_) async => await refreshData(),
     );
   }
 
@@ -451,8 +462,8 @@ class HabitNotifier extends Notifier<HabitState> {
     final result = await toggleUseCase(id, value);
     if (!ref.mounted) return;
 
-    result.fold(
-      (failure) {
+    await result.fold(
+      (failure) async {
         currentHabits[index] = oldHabit;
         state = state.copyWith(
           habits: currentHabits,
@@ -462,7 +473,7 @@ class HabitNotifier extends Notifier<HabitState> {
         _updateOptimisticHeatmap();
         _updateHomeWidget();
       },
-      (_) => refreshData(),
+      (_) async => await refreshData(),
     );
   }
 

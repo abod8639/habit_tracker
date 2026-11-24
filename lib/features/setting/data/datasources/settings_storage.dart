@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:habit_tracker/core/storage/key_value_storage.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 
 class SettingsStorage {
   static const String boxName = 'settings_box';
@@ -27,7 +28,8 @@ class SettingsStorage {
 
   Future<void> _initSecureStorage() async {
     try {
-      _cachedApiKey = await _secureStorage.read(key: _customGeminiApiKeyKey);
+      final secureKey = await _secureStorage.read(key: _customGeminiApiKeyKey);
+      _cachedApiKey ??= secureKey;
       // Migration: If not found in secure storage, check legacy storage and migrate
       if (_cachedApiKey == null) {
         final legacyKey = _storage.getString(_customGeminiApiKeyKey);
@@ -40,8 +42,9 @@ class SettingsStorage {
           await _storage.remove(_customGeminiApiKeyKey);
         }
       }
-    } catch (_) {
-      _cachedApiKey = _storage.getString(_customGeminiApiKeyKey);
+    } catch (e, stack) {
+      AppLogger.warning('Secure storage read failed during initialization, falling back to SQLite: $e', tag: 'SettingsStorage', error: e, stackTrace: stack);
+      _cachedApiKey ??= _storage.getString(_customGeminiApiKeyKey);
     }
   }
 
@@ -86,7 +89,9 @@ class SettingsStorage {
       _cachedApiKey = null;
       try {
         await _secureStorage.delete(key: _customGeminiApiKeyKey);
-      } catch (_) {}
+      } catch (e, stack) {
+        AppLogger.warning('Failed to delete custom API key from secure storage', tag: 'SettingsStorage', error: e, stackTrace: stack);
+      }
       await _storage.remove(_customGeminiApiKeyKey);
       await _storage.remove(_customGeminiModelKey);
     } else {
@@ -94,7 +99,9 @@ class SettingsStorage {
       _cachedApiKey = trimmed;
       try {
         await _secureStorage.write(key: _customGeminiApiKeyKey, value: trimmed);
-      } catch (_) {}
+      } catch (e, stack) {
+        AppLogger.warning('Failed to write custom API key to secure storage', tag: 'SettingsStorage', error: e, stackTrace: stack);
+      }
       // Remove from unencrypted storage to protect privacy
       await _storage.remove(_customGeminiApiKeyKey);
     }
@@ -104,7 +111,9 @@ class SettingsStorage {
     _cachedApiKey = null;
     try {
       await _secureStorage.delete(key: _customGeminiApiKeyKey);
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to clear custom API key from secure storage', tag: 'SettingsStorage', error: e, stackTrace: stack);
+    }
     await _storage.remove(_customGeminiApiKeyKey);
     await _storage.remove(_customGeminiModelKey);
   }

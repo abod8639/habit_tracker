@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/guards/ai_guard.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/ai_chat/presentation/pages/ai_chat_page.dart';
 import 'package:habit_tracker/features/habitstats/presentation/pages/habit_stats_page.dart';
 import 'package:habit_tracker/features/setting/presentation/pages/settings_page.dart';
@@ -37,7 +38,8 @@ class CurvedBottomNavBar extends StatelessWidget {
     HapticFeedback.lightImpact();
     try {
       context.push(AppRoutes.stats);
-    } catch (_) {
+    } catch (e) {
+      AppLogger.warning('GoRouter push stats failed, falling back to MaterialPageRoute: $e', tag: 'CurvedBottomNavBar');
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const HabitStatsPage()),
       );
@@ -51,7 +53,8 @@ class CurvedBottomNavBar extends StatelessWidget {
       onValid: () {
         try {
           context.push(AppRoutes.aiCoach);
-        } catch (_) {
+        } catch (e) {
+          AppLogger.warning('GoRouter push aiCoach failed, falling back to MaterialPageRoute: $e', tag: 'CurvedBottomNavBar');
           Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const AiChatPage()),
           );

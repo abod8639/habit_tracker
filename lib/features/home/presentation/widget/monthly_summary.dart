@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:intl/intl.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/domain/entities/habit_entity.dart';
 import 'package:habit_tracker/features/home/presentation/providers/habit_providers.dart';
 import 'package:habit_tracker/features/home/data/models/date_time.dart';
@@ -204,7 +205,8 @@ class _MonthlySummaryState extends ConsumerState<MonthlySummary>
       startDateTime = createDateTimeObject(
         ref.watch(habitStartDayProvider),
       );
-    } catch (_) {
+    } catch (e) {
+      AppLogger.warning('Failed to parse habit start day, using 49-day fallback window', tag: 'MonthlySummary', error: e);
       startDateTime = DateTime(today.year, today.month, today.day - 49);
     }
 
@@ -241,7 +243,8 @@ class _MonthlySummaryState extends ConsumerState<MonthlySummary>
       );
       try {
         return DateFormat.E(locale).format(dayDate);
-      } catch (_) {
+      } catch (e) {
+        AppLogger.warning('Weekday formatting failed for locale $locale, using default: $e', tag: 'MonthlySummary');
         return DateFormat.E().format(dayDate);
       }
     });
@@ -263,7 +266,8 @@ class _MonthlySummaryState extends ConsumerState<MonthlySummary>
       if (showMonth) {
         try {
           formattedMonth = DateFormat.MMM(locale).format(weekSunday);
-        } catch (_) {
+        } catch (e) {
+          AppLogger.warning('Month formatting failed for locale $locale, using default: $e', tag: 'MonthlySummary');
           formattedMonth = DateFormat.MMM().format(weekSunday);
         }
       }

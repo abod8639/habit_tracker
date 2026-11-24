@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/error/exceptions.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../../domain/entities/setting_entity.dart';
 
 class SettingModel extends SettingEntity {
@@ -103,7 +104,8 @@ class SettingModel extends SettingEntity {
     if (jsonStr == null || jsonStr.trim().isEmpty) return null;
     try {
       return SettingModel.fromJsonString(jsonStr);
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to parse SettingModel JSON', tag: 'SettingModel', error: e, stackTrace: stack);
       return null;
     }
   }

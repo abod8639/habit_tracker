@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:habit_tracker/core/config/app_config.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/setting/data/datasources/app_update_remote_datasource.dart';
 import 'package:habit_tracker/features/setting/domain/entities/app_update_info.dart';
 import 'package:habit_tracker/features/setting/domain/repositories/app_update_repository.dart';
@@ -38,8 +39,8 @@ class AppUpdateRepositoryImpl implements AppUpdateRepository {
                 break;
               }
             }
-          } catch (_) {
-            // Skip corrupted asset entries
+          } catch (e) {
+            AppLogger.warning('Skipping malformed release asset entry: $e', tag: 'AppUpdateRepository');
           }
         }
       }
