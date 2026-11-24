@@ -15,6 +15,10 @@
 * **Extract Compound Widgets & Dialogs:** Decompose complex compound widgets and modal dialogs (e.g., `ThemeCard`, `AiApiKeyDialog`) into dedicated files in `presentation/widgets/`.
 
 ## 4. Error Handling, Resilience & Resource Safety
+* **Zero Silent Error Swallowing (Strict Invariant):** Never write empty catch blocks (`catch (_) {}`) or swallow exceptions without diagnostic logging. Every single `catch` block in the project must:
+  1. Log the failure context with `AppLogger.warning` or `AppLogger.error` attaching tag, error object, and stack trace.
+  2. If it is a graceful fallback (e.g. FTS5 failing over to LIKE, or skipping a corrupt record), document and log the fallback explicitly.
+* **Centralized Structured Logging (`AppLogger`):** Never use arbitrary `print()` or un-tagged `debugPrint()`. Always use `AppLogger.debug(...)`, `AppLogger.info(...)`, `AppLogger.warning(...)`, or `AppLogger.error(...)` located at `lib/core/utils/app_logger.dart`.
 * **Central Error Fallback (`ErrorView`):** Never implement ad-hoc full-screen or card-level error views inside features. Always delegate to or reuse `ErrorView` from `lib/core/components/build_error_screen.dart` with localized message extraction (`failure.toMessage()`).
 * **Resilient `AsyncValue.when` Handling:** Never assume errors are plain strings. Always handle error boundaries safely: `error is Failure ? error.toMessage() : error.toString()`.
 * **Explicit Timeouts & Cancellation:** All network, WebSocket, and SSE streaming calls MUST declare explicit `.timeout(...)` guards to prevent permanent UI freezes. In Riverpod Notifiers, always bind cancellations to `ref.onDispose` with `_isDisposed` guards.
