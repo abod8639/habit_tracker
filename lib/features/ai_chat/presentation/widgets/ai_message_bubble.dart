@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/features/ai_chat/domain/entities/ai_action_entity.dart';
 import 'package:habit_tracker/features/ai_chat/domain/entities/chat_message_entity.dart';
 import 'package:habit_tracker/generated/l10n.dart';
+import 'ai_action_card.dart';
 import 'ai_avatar.dart';
 
 /// Neumorphic styled message bubble supporting user and AI responses with
@@ -11,12 +13,18 @@ class AiMessageBubble extends StatelessWidget {
   final ChatMessageEntity message;
   final bool isLast;
   final VoidCallback onRetry;
+  final Function(AiActionEntity action)? onUndoAction;
+  final Function(AiActionEntity action)? onRetryAction;
+  final VoidCallback? onViewInHome;
 
   const AiMessageBubble({
     super.key,
     required this.message,
     required this.isLast,
     required this.onRetry,
+    this.onUndoAction,
+    this.onRetryAction,
+    this.onViewInHome,
   });
 
   void _copyToClipboard(BuildContext context, String text) {
@@ -90,7 +98,7 @@ class AiMessageBubble extends StatelessWidget {
               onLongPress: () => _copyToClipboard(context, message.text),
               child: Container(
                 constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width * 0.76,
+                  maxWidth: MediaQuery.of(context).size.width * 0.84,
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,
@@ -184,19 +192,30 @@ class AiMessageBubble extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                     ],
-                    Text(
-                      message.text,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        height: 1.5,
-
-                        letterSpacing: -0.1,
-                        color: isUser
-                            ? theme.colorScheme.onPrimary
-                            : theme.colorScheme.onSurface,
+                    if (message.text.isNotEmpty)
+                      Text(
+                        message.text,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          height: 1.5,
+                          letterSpacing: -0.1,
+                          color: isUser
+                              ? theme.colorScheme.onPrimary
+                              : theme.colorScheme.onSurface,
+                        ),
                       ),
-                    ),
+                    if (message.actions.isNotEmpty) ...[
+                      ...message.actions.map(
+                        (action) => AiActionCard(
+                          key: ValueKey(action.id),
+                          action: action,
+                          onUndo: () => onUndoAction?.call(action),
+                          onRetry: () => onRetryAction?.call(action),
+                          onViewInHome: onViewInHome,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

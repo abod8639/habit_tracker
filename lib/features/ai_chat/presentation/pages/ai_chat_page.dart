@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/components/app_confirmation_dialog.dart';
 import 'package:habit_tracker/core/components/page_entrance_transition.dart';
 import 'package:habit_tracker/core/error/failures.dart';
+import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import '../providers/ai_chat_providers.dart';
 import '../widgets/ai_chat_app_bar.dart';
@@ -180,6 +182,56 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
                               onRetry: () => ref
                                   .read(aiChatNotifierProvider.notifier)
                                   .retryMessage(message),
+                              onRetryAction: (action) async {
+                                await ref
+                                    .read(aiChatNotifierProvider.notifier)
+                                    .retryAction(action);
+                              },
+                              onUndoAction: (action) async {
+                                await ref
+                                    .read(aiChatNotifierProvider.notifier)
+                                    .undoAction(action);
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.undo_rounded,
+                                            color: Colors.greenAccent,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            S.of(context).aiActionUndoneSuccess,
+                                          ),
+                                        ],
+                                      ),
+                                      duration: const Duration(seconds: 2),
+                                      behavior: SnackBarBehavior.floating,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 24,
+                                        vertical: 16,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .inverseSurface
+                                          .withValues(alpha: 0.9),
+                                    ),
+                                  );
+                                }
+                              },
+                              onViewInHome: () {
+                                if (Navigator.of(context).canPop()) {
+                                  Navigator.of(context).pop();
+                                } else {
+                                  context.go(AppRoutes.home);
+                                }
+                              },
                             );
                           },
                         ),
