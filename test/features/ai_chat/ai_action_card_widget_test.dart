@@ -1,0 +1,211 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/features/ai_chat/domain/entities/ai_action_entity.dart';
+import 'package:habit_tracker/features/ai_chat/presentation/widgets/ai_action_card.dart';
+import 'package:habit_tracker/generated/l10n.dart';
+
+Widget createTestWidget({
+  required AiActionEntity action,
+  VoidCallback? onUndo,
+  VoidCallback? onViewInHome,
+}) {
+  return MaterialApp(
+    localizationsDelegates: const [
+      S.delegate,
+    ],
+    supportedLocales: const [Locale('en')],
+    home: Scaffold(
+      body: Center(
+        child: AiActionCard(
+          action: action,
+          onUndo: onUndo,
+          onViewInHome: onViewInHome,
+        ),
+      ),
+    ),
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    await S.load(const Locale('en'));
+  });
+
+  group('AiActionCard Widget Tests', () {
+    testWidgets('Renders completeHabit card with celebration title and habit name',
+        (tester) async {
+      bool undoPressed = false;
+      bool viewInHomePressed = false;
+
+      final action = AiActionEntity(
+        id: 'act-1',
+        type: AiActionType.completeHabit,
+        title: 'Completed Habit',
+        habitName: 'Drink Water',
+        status: AiActionStatus.completed,
+        timestamp: DateTime.now(),
+        payload: {'habitName': 'Drink Water', 'previousCompleted': false},
+      );
+
+      await tester.pumpWidget(
+        createTestWidget(
+          action: action,
+          onUndo: () => undoPressed = true,
+          onViewInHome: () => viewInHomePressed = true,
+        ),
+      );
+
+      // Pump animations to completion
+      await tester.pumpAndSettle();
+
+      // Verify habit name and celebration texts are present
+      expect(find.text('Drink Water'), findsOneWidget);
+      expect(find.text(S.current.aiActionCelebrationTitle), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
+
+      // Verify Undo button works
+      expect(find.text(S.current.aiActionUndo), findsOneWidget);
+      await tester.tap(find.text(S.current.aiActionUndo));
+      expect(undoPressed, isTrue);
+
+      // Verify View in Home button works
+      expect(find.text(S.current.aiActionViewInHome), findsOneWidget);
+      await tester.tap(find.text(S.current.aiActionViewInHome));
+      expect(viewInHomePressed, isTrue);
+    });
+
+    testWidgets('Renders createRoutine card with all routine habit chips',
+        (tester) async {
+      final action = AiActionEntity(
+        id: 'act-2',
+        type: AiActionType.createRoutine,
+        title: 'Morning Routine',
+        habitNames: const ['Meditation', 'Reading', 'Pushups'],
+        status: AiActionStatus.completed,
+        timestamp: DateTime.now(),
+        payload: {
+          'routineName': 'Morning Miracle',
+          'habitNames': ['Meditation', 'Reading', 'Pushups'],
+        },
+      );
+
+      await tester.pumpWidget(createTestWidget(action: action));
+      await tester.pumpAndSettle();
+
+      expect(find.text('• Meditation'), findsOneWidget);
+      expect(find.text('• Reading'), findsOneWidget);
+      expect(find.text('• Pushups'), findsOneWidget);
+      expect(find.byIcon(Icons.playlist_add_check_circle_rounded), findsWidgets);
+    });
+
+    testWidgets('Renders scheduleReminder card with time badge',
+        (tester) async {
+      final action = AiActionEntity(
+        id: 'act-3',
+        type: AiActionType.scheduleReminder,
+        title: 'Reminder Scheduled',
+        habitName: 'Evening Reading',
+        status: AiActionStatus.completed,
+        timestamp: DateTime.now(),
+        payload: {
+          'habitName': 'Evening Reading',
+          'time': '21:30',
+        },
+      );
+
+      await tester.pumpWidget(createTestWidget(action: action));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Evening Reading'), findsOneWidget);
+      expect(find.text('21:30'), findsOneWidget);
+      expect(find.byIcon(Icons.alarm_on_rounded), findsWidgets);
+    });
+
+    testWidgets('Renders updateHabit card with old and new names',
+        (tester) async {
+      final action = AiActionEntity(
+        id: 'act-4',
+        type: AiActionType.updateHabit,
+        title: 'Habit Updated',
+        habitName: 'New Polished Name',
+        status: AiActionStatus.completed,
+        timestamp: DateTime.now(),
+        payload: {
+          'oldName': 'Old Habit Name',
+          'newName': 'New Polished Name',
+        },
+      );
+
+      await tester.pumpWidget(createTestWidget(action: action));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Old Habit Name'), findsOneWidget);
+      expect(find.text('New Polished Name'), findsOneWidget);
+      expect(find.byIcon(Icons.edit_note_rounded), findsWidgets);
+    });
+
+    testWidgets('Renders deleteHabit card with habit name',
+        (tester) async {
+      final action = AiActionEntity(
+        id: 'act-5',
+        type: AiActionType.deleteHabit,
+        title: 'Habit Deleted',
+        habitName: 'Discarded Routine',
+        status: AiActionStatus.completed,
+        timestamp: DateTime.now(),
+        payload: {
+          'habitName': 'Discarded Routine',
+        },
+      );
+
+      await tester.pumpWidget(createTestWidget(action: action));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Discarded Routine'), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline_rounded), findsWidgets);
+    });
+
+    testWidgets('Renders incomplete habit card without celebration title or sparkles',
+        (tester) async {
+      final action = AiActionEntity(
+        id: 'act-6',
+        type: AiActionType.completeHabit,
+        title: 'Incomplete',
+        habitName: 'Missed Habit',
+        status: AiActionStatus.completed,
+        timestamp: DateTime.now(),
+        payload: {
+          'habitName': 'Missed Habit',
+          'isCompleted': false,
+        },
+      );
+
+      await tester.pumpWidget(createTestWidget(action: action));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Missed Habit'), findsOneWidget);
+      expect(find.text(S.current.incomplete), findsOneWidget);
+      expect(find.text(S.current.aiActionCelebrationTitle), findsNothing);
+      expect(find.byIcon(Icons.auto_awesome), findsNothing);
+      expect(find.byIcon(Icons.remove_circle_outline_rounded), findsOneWidget);
+    });
+
+    test('Arabic localization strings match expected translations', () async {
+      await S.load(const Locale('ar'));
+
+      expect(S.current.aiActionCelebrationTitle, 'إنجاز رائع! خطوة جديدة نحو هويتك 🔥');
+      expect(S.current.aiActionUndo, 'تراجع');
+      expect(S.current.aiActionUndone, 'تم التراجع');
+      expect(S.current.aiActionViewInHome, 'عرض في الرئيسية');
+      expect(S.current.aiActionHabitCompleted, 'تم إنجاز العادة بنجاح!');
+      expect(S.current.aiActionHabitCreated, 'تمت إضافة العادة');
+      expect(S.current.aiActionRoutineCreated, 'تم إنشاء الروتين بنجاح');
+      expect(S.current.aiActionHabitUpdated, 'تم تعديل العادة');
+      expect(S.current.aiActionHabitDeleted, 'تم حذف العادة');
+      expect(S.current.aiActionReminderScheduled, 'تم ضبط التذكير اليومي');
+      expect(S.current.aiActionPerformanceAnalyzed, 'تم تحليل الأداء السلوكي');
+    });
+  });
+}

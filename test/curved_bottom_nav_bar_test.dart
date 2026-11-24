@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/features/home/presentation/widget/curved_bottom_nav_bar.dart';
@@ -11,9 +11,7 @@ void main() {
     return MaterialApp(
       localizationsDelegates: const [
         S.delegate,
-        GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: S.delegate.supportedLocales,
       home: Scaffold(
@@ -25,7 +23,7 @@ void main() {
   }
 
   testWidgets(
-    'CurvedBottomNavBar renders 3 items: Settings, Add Habit FAB, AI Chat',
+    'CurvedBottomNavBar renders 3 items: Stats, Add Habit FAB, AI Coach',
     (WidgetTester tester) async {
       bool addHabitCalled = false;
 
@@ -38,14 +36,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify Settings button exists on left
-      expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+      // Verify Stats button exists on left
+      expect(find.byIcon(Icons.auto_graph_sharp), findsOneWidget);
 
       // Verify Add button exists in center with add icon
       expect(find.byIcon(Icons.add_rounded), findsOneWidget);
 
-      // Verify AI Chat button exists on right
-      expect(find.byIcon(Icons.chat_bubble_outline_rounded), findsOneWidget);
+      // Verify AI Coach button exists on right
+      expect(find.byIcon(Icons.psychology), findsOneWidget);
 
       // Tap Center FAB and verify callback
       await tester.tap(find.byIcon(Icons.add_rounded));
