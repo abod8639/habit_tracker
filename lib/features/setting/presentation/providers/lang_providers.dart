@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/presentation/providers/habit_providers.dart';
 import 'package:habit_tracker/features/setting/presentation/providers/setting_providers.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -76,7 +77,9 @@ class LangNotifier extends Notifier<LangState> {
         habits: habitState.habits,
         heatmapData: habitState.heatmapDateSet,
       );
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to update home widget on language change', tag: 'LangNotifier', error: e, stackTrace: stack);
+    }
   }
 }
 

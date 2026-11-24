@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/core/theme/theme_list.dart';
 import 'package:habit_tracker/features/theme/data/datasources/theme_local_datasource.dart';
 import 'package:habit_tracker/features/theme/data/datasources/theme_remote_datasource.dart';
@@ -109,7 +110,8 @@ class ThemeNotifier extends Notifier<ThemeState> {
         lightTheme: _buildThemeData(themeKey, false, customBg),
         darkTheme: _buildThemeData(themeKey, true, customBg),
       );
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to load cached theme settings, falling back to default theme', tag: 'ThemeNotifier', error: e, stackTrace: stack);
       final themeData = themeColors[defaultTheme]!;
       final isDark = ThemeUtils.isDarkTheme(themeData);
       initialState = ThemeState(

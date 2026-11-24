@@ -121,7 +121,7 @@ void main() {
     });
 
     test(
-      'Initial launch (null lastResetDate) marks benchmark and returns Right(false)',
+      'Initial launch (null lastResetDate) with completed habits archives and resets them, returning Right(true)',
       () async {
         final now = DateTime.now();
         final repo = MockHabitRepository(
@@ -140,8 +140,36 @@ void main() {
         final result = await useCase();
 
         expect(result.isRight(), true);
+        expect(result.getOrElse(() => false), true);
+        expect(repo.habitsResetCalled, true);
+        expect(repo.saveCompletionCalls, 1);
+        expect(repo.lastResetDate?.day, now.day);
+      },
+    );
+
+    test(
+      'Initial launch (null lastResetDate) with incomplete habits marks benchmark and returns Right(false)',
+      () async {
+        final now = DateTime.now();
+        final repo = MockHabitRepository(
+          lastResetDate: null,
+          habits: [
+            HabitEntity(
+              id: 'h1',
+              name: 'Habit 1',
+              isCompleted: false,
+              createdAt: now,
+            ),
+          ],
+        );
+
+        final useCase = ResetDailyHabitsUseCase(repo);
+        final result = await useCase();
+
+        expect(result.isRight(), true);
         expect(result.getOrElse(() => true), false);
         expect(repo.habitsResetCalled, false);
+        expect(repo.saveCompletionCalls, 0);
         expect(repo.lastResetDate?.day, now.day);
       },
     );

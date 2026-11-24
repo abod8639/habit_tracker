@@ -74,7 +74,7 @@ void main() {
       // Controller should enforce maximum 100 grapheme clusters
       expect(controller.text.characters.length, lessThanOrEqualTo(100));
 
-      final saveButton = find.text('Edit');
+      final saveButton = find.byIcon(Icons.check_rounded);
       await tester.tap(saveButton);
       await tester.pumpAndSettle();
 

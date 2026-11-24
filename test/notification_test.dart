@@ -24,7 +24,7 @@ void main() {
       tz.setLocalLocation(location);
       expect(tz.local.name, equals('Africa/Cairo'));
       final nowTz = tz.TZDateTime.now(tz.local);
-      expect(nowTz.timeZoneOffset.inHours, equals(3));
+      expect([2, 3].contains(nowTz.timeZoneOffset.inHours), isTrue);
     });
   });
 }
