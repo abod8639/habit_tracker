@@ -38,13 +38,13 @@ class NotificationService {
       final timeZoneInfo = await FlutterTimezone.getLocalTimezone();
       final identifier = timeZoneInfo.identifier;
       tz.setLocalLocation(tz.getLocation(identifier));
-      debugPrint('NotificationService: Timezone initialized to $identifier');
-    } catch (e) {
-      debugPrint('NotificationService: Error getting timezone: $e');
+      AppLogger.debug('NotificationService: Timezone initialized to $identifier', tag: 'NotificationService');
+    } catch (e, stack) {
+      AppLogger.warning('NotificationService: Error getting timezone: $e', tag: 'NotificationService', error: e, stackTrace: stack);
       try {
         tz.setLocalLocation(tz.getLocation('UTC'));
-      } catch (err, stack) {
-        AppLogger.error('Failed to set UTC timezone fallback', tag: 'NotificationService', error: err, stackTrace: stack);
+      } catch (err, errStack) {
+        AppLogger.error('Failed to set UTC timezone fallback', tag: 'NotificationService', error: err, stackTrace: errStack);
       }
     }
 
@@ -74,7 +74,7 @@ class NotificationService {
     await flutterLocalNotificationsPlugin.initialize(
       settings: initializationSettings,
       onDidReceiveNotificationResponse: (fln.NotificationResponse response) {
-        debugPrint('Notification clicked with payload: ${response.payload}');
+        AppLogger.debug('Notification clicked with payload: ${response.payload}', tag: 'NotificationService');
       },
     );
 
@@ -123,7 +123,6 @@ class NotificationService {
   }
 
   /// Checks if the application is exempted from battery optimizations on Android.
-  /// On other platforms, returns true.
   Future<bool> isIgnoringBatteryOptimizations() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       return true;
@@ -133,15 +132,18 @@ class NotificationService {
         'isIgnoringBatteryOptimizations',
       );
       return result ?? true;
-    } catch (e) {
-      debugPrint(
+    } catch (e, stack) {
+      AppLogger.warning(
         'NotificationService: Failed to check battery optimizations: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
       );
       return true;
     }
   }
 
-  /// Requests direct battery optimization exemption dialog (ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).
+  /// Requests direct battery optimization exemption dialog.
   Future<bool> requestIgnoreBatteryOptimizations() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       return true;
@@ -151,9 +153,12 @@ class NotificationService {
         'requestIgnoreBatteryOptimizations',
       );
       return result ?? false;
-    } catch (e) {
-      debugPrint(
+    } catch (e, stack) {
+      AppLogger.warning(
         'NotificationService: Failed to request battery optimization exemption: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
       );
       return false;
     }
@@ -169,13 +174,18 @@ class NotificationService {
         'openBatteryOptimizationSettings',
       );
       return result ?? false;
-    } catch (e) {
-      debugPrint('NotificationService: Failed to open battery settings: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'NotificationService: Failed to open battery settings: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
+      );
       return false;
     }
   }
 
-  /// Opens application details settings in Android OS (useful for HyperOS Autostart/Battery).
+  /// Opens application details settings in Android OS.
   Future<bool> openAppSettings() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       return true;
@@ -183,8 +193,13 @@ class NotificationService {
     try {
       final result = await batteryChannel.invokeMethod<bool>('openAppSettings');
       return result ?? false;
-    } catch (e) {
-      debugPrint('NotificationService: Failed to open app settings: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'NotificationService: Failed to open app settings: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
+      );
       return false;
     }
   }
@@ -206,9 +221,12 @@ class NotificationService {
         if (!canExact) {
           await androidPlugin.requestExactAlarmsPermission();
         }
-      } catch (e) {
-        debugPrint(
+      } catch (e, stack) {
+        AppLogger.warning(
           'NotificationService: Could not check/request exact alarm permission: $e',
+          tag: 'NotificationService',
+          error: e,
+          stackTrace: stack,
         );
       }
 
@@ -272,8 +290,13 @@ class NotificationService {
           linux: const fln.LinuxNotificationDetails(),
         ),
       );
-    } catch (e) {
-      debugPrint('Failed to show notification: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to show notification: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -297,9 +320,9 @@ class NotificationService {
         final timeZoneInfo = await FlutterTimezone.getLocalTimezone();
         final identifier = timeZoneInfo.identifier;
         tz.setLocalLocation(tz.getLocation(identifier));
-        debugPrint('NotificationService: Refreshed timezone to $identifier');
-      } catch (e) {
-        debugPrint('NotificationService: Could not refresh timezone: $e');
+        AppLogger.debug('NotificationService: Refreshed timezone to $identifier', tag: 'NotificationService');
+      } catch (e, stack) {
+        AppLogger.warning('NotificationService: Could not refresh timezone: $e', tag: 'NotificationService', error: e, stackTrace: stack);
       }
     }
   }
@@ -312,15 +335,17 @@ class NotificationService {
   }) async {
     await _ensureTimezoneInitialized();
     final scheduledDate = _nextInstanceOfTime(time.hour, time.minute);
-    debugPrint(
+    AppLogger.debug(
       'NotificationService: Scheduling alarm for $scheduledDate (tz: ${tz.local.name})',
+      tag: 'NotificationService',
     );
 
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       final isIgnoring = await isIgnoringBatteryOptimizations();
       if (!isIgnoring) {
-        debugPrint(
-          'NotificationService: Battery optimization is active. Exact alarms may be suppressed by OEM systems (Samsung OneUI/Xiaomi HyperOS).',
+        AppLogger.warning(
+          'NotificationService: Battery optimization is active. Exact alarms may be suppressed by OEM systems.',
+          tag: 'NotificationService',
         );
       }
     }
@@ -355,7 +380,12 @@ class NotificationService {
       try {
         canExact = await androidPlugin.canScheduleExactNotifications() ?? false;
       } catch (e, stack) {
-        AppLogger.warning('Failed to query exact notification scheduling permission', tag: 'NotificationService', error: e, stackTrace: stack);
+        AppLogger.warning(
+          'Failed to query exact notification scheduling permission',
+          tag: 'NotificationService',
+          error: e,
+          stackTrace: stack,
+        );
         canExact = false;
       }
     }
@@ -375,12 +405,16 @@ class NotificationService {
         matchDateTimeComponents: fln.DateTimeComponents.time,
         payload: 'habit_notification_payload',
       );
-      debugPrint(
+      AppLogger.debug(
         'NotificationService: Scheduled successfully with mode $preferredMode',
+        tag: 'NotificationService',
       );
-    } catch (e) {
-      debugPrint(
+    } catch (e, stack) {
+      AppLogger.warning(
         'Failed with exactAllowWhileIdle, falling back to inexact: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
       );
       try {
         await flutterLocalNotificationsPlugin.zonedSchedule(
@@ -393,9 +427,14 @@ class NotificationService {
           matchDateTimeComponents: fln.DateTimeComponents.time,
           payload: 'habit_notification_payload',
         );
-        debugPrint('NotificationService: Fallback scheduled successfully.');
-      } catch (fallbackError) {
-        debugPrint('Failed to schedule notification: $fallbackError');
+        AppLogger.debug('NotificationService: Fallback scheduled successfully.', tag: 'NotificationService');
+      } catch (fallbackError, fallbackStack) {
+        AppLogger.error(
+          'Failed to schedule notification: $fallbackError',
+          tag: 'NotificationService',
+          error: fallbackError,
+          stackTrace: fallbackStack,
+        );
       }
     }
   }
@@ -421,16 +460,16 @@ class NotificationService {
   Future<void> cancelNotification(int id) async {
     try {
       await flutterLocalNotificationsPlugin.cancel(id: id);
-    } catch (e) {
-      debugPrint('Failed to cancel notification: $e');
+    } catch (e, stack) {
+      AppLogger.warning('Failed to cancel notification $id: $e', tag: 'NotificationService', error: e, stackTrace: stack);
     }
   }
 
   Future<void> cancelAllNotifications() async {
     try {
       await flutterLocalNotificationsPlugin.cancelAll();
-    } catch (e) {
-      debugPrint('Failed to cancel all notifications: $e');
+    } catch (e, stack) {
+      AppLogger.warning('Failed to cancel all notifications: $e', tag: 'NotificationService', error: e, stackTrace: stack);
     }
   }
 }

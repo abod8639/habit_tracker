@@ -1,11 +1,39 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 
 class AnalyticsService {
-  final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
+  FirebaseAnalytics? _analyticsInstance;
 
-  FirebaseAnalyticsObserver getObserver() {
-    return FirebaseAnalyticsObserver(analytics: analytics);
+  AnalyticsService({FirebaseAnalytics? analytics})
+      : _analyticsInstance = analytics;
+
+  FirebaseAnalytics get analytics {
+    try {
+      return _analyticsInstance ??= FirebaseAnalytics.instance;
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to get FirebaseAnalytics instance',
+        tag: 'AnalyticsService',
+        error: e,
+        stackTrace: stack,
+      );
+      rethrow;
+    }
+  }
+
+  FirebaseAnalyticsObserver? getObserver() {
+    try {
+      return FirebaseAnalyticsObserver(analytics: analytics);
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to create FirebaseAnalyticsObserver',
+        tag: 'AnalyticsService',
+        error: e,
+        stackTrace: stack,
+      );
+      return null;
+    }
   }
 
   TimeTrackerObserver getTimeTrackerObserver() {
@@ -13,7 +41,16 @@ class AnalyticsService {
   }
 
   Future<void> logEvent(String name, {Map<String, Object>? parameters}) async {
-    await analytics.logEvent(name: name, parameters: parameters);
+    try {
+      await analytics.logEvent(name: name, parameters: parameters);
+    } catch (e, stack) {
+      AppLogger.debug(
+        'Failed to log event "$name": $e',
+        tag: 'AnalyticsService',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   Future<void> logTap(double x, double y, String currentRoute) async {
@@ -38,26 +75,71 @@ class AnalyticsService {
   }
 
   Future<void> logScreenView(String screenName, {String? screenClass}) async {
-    await analytics.logScreenView(
-      screenName: screenName,
-      screenClass: screenClass,
-    );
+    try {
+      await analytics.logScreenView(
+        screenName: screenName,
+        screenClass: screenClass,
+      );
+    } catch (e, stack) {
+      AppLogger.debug(
+        'Failed to log screen view for "$screenName": $e',
+        tag: 'AnalyticsService',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   Future<void> logLogin(String loginMethod) async {
-    await analytics.logLogin(loginMethod: loginMethod);
+    try {
+      await analytics.logLogin(loginMethod: loginMethod);
+    } catch (e, stack) {
+      AppLogger.debug(
+        'Failed to log login: $e',
+        tag: 'AnalyticsService',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   Future<void> logSignUp(String signUpMethod) async {
-    await analytics.logSignUp(signUpMethod: signUpMethod);
+    try {
+      await analytics.logSignUp(signUpMethod: signUpMethod);
+    } catch (e, stack) {
+      AppLogger.debug(
+        'Failed to log signUp: $e',
+        tag: 'AnalyticsService',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   Future<void> setUserId(String id) async {
-    await analytics.setUserId(id: id);
+    try {
+      await analytics.setUserId(id: id);
+    } catch (e, stack) {
+      AppLogger.debug(
+        'Failed to set user ID: $e',
+        tag: 'AnalyticsService',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   Future<void> setUserProperty(String name, String value) async {
-    await analytics.setUserProperty(name: name, value: value);
+    try {
+      await analytics.setUserProperty(name: name, value: value);
+    } catch (e, stack) {
+      AppLogger.debug(
+        'Failed to set user property "$name": $e',
+        tag: 'AnalyticsService',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 }
 
@@ -98,7 +180,6 @@ class TimeTrackerObserver extends RouteObserver<PageRoute<dynamic>> {
       final startTime = _routeStartTime[route.settings.name]!;
       final duration = DateTime.now().difference(startTime).inSeconds;
 
-      // Only log if the duration is significant (e.g. > 0 seconds)
       if (duration > 0) {
         analyticsService.logTimeSpent(route.settings.name!, duration);
       }

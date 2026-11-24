@@ -11,10 +11,18 @@ import '../utils/app_logger.dart';
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
     await Firebase.initializeApp();
-  } catch (e) {
-    AppLogger.info('Firebase already initialized or background init skipped: $e', tag: 'FcmService');
+  } catch (e, stack) {
+    AppLogger.info(
+      'Firebase already initialized or background init skipped: $e',
+      tag: 'FcmService',
+      error: e,
+      stackTrace: stack,
+    );
   }
-  debugPrint('Handling background FCM message: ${message.messageId}');
+  AppLogger.debug(
+    'Handling background FCM message: ${message.messageId}',
+    tag: 'FcmService',
+  );
 }
 
 class FcmService {
@@ -64,18 +72,23 @@ class FcmService {
             .timeout(const Duration(seconds: 4));
         if (token != null) {
           fcmToken = token;
-          debugPrint('FCM Token: $token');
+          AppLogger.debug('FCM Token: $token', tag: 'FcmService');
           await syncTokenToFirestore(token);
         }
-      } catch (e) {
-        debugPrint('FCM Token retrieval skipped or timed out: $e');
+      } catch (e, stack) {
+        AppLogger.warning(
+          'FCM Token retrieval skipped or timed out: $e',
+          tag: 'FcmService',
+          error: e,
+          stackTrace: stack,
+        );
       }
 
       // 4. Listen for token refresh
       // ignore: deprecated_member_use
       _messaging.onTokenRefresh.listen((newToken) async {
         fcmToken = newToken;
-        debugPrint('FCM Token refreshed: $newToken');
+        AppLogger.debug('FCM Token refreshed: $newToken', tag: 'FcmService');
         await syncTokenToFirestore(newToken);
       });
 
@@ -89,13 +102,21 @@ class FcmService {
               .subscribeToTopic('habits')
               .timeout(const Duration(seconds: 4)),
         ]);
-      } catch (e) {
-        debugPrint('Failed to subscribe to topics: $e');
+      } catch (e, stack) {
+        AppLogger.warning(
+          'Failed to subscribe to topics: $e',
+          tag: 'FcmService',
+          error: e,
+          stackTrace: stack,
+        );
       }
 
       // 6. Foreground message listener (Show in-app local notification)
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-        debugPrint('FCM Foreground message received: ${message.messageId}');
+        AppLogger.debug(
+          'FCM Foreground message received: ${message.messageId}',
+          tag: 'FcmService',
+        );
         final notification = message.notification;
         if (notification != null) {
           NotificationService().showNotification(
@@ -111,20 +132,27 @@ class FcmService {
 
       // 7. Notification tap handling when app is in background
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        debugPrint(
+        AppLogger.debug(
           'App opened from background via notification: ${message.data}',
+          tag: 'FcmService',
         );
       });
 
       // 8. Notification tap handling when app was terminated
       final initialMessage = await _messaging.getInitialMessage();
       if (initialMessage != null) {
-        debugPrint(
+        AppLogger.debug(
           'App opened from terminated state via notification: ${initialMessage.data}',
+          tag: 'FcmService',
         );
       }
-    } catch (e) {
-      debugPrint('Error setting up FCM: $e');
+    } catch (e, stack) {
+      AppLogger.error(
+        'Error setting up FCM: $e',
+        tag: 'FcmService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -135,11 +163,16 @@ class FcmService {
 
     try {
       final firestoreService = AppInitializer.firestoreService;
-      if (firestoreService.isUserLoggedIn) {
+      if (firestoreService != null && firestoreService.isUserLoggedIn) {
         await firestoreService.saveFcmToken(token);
       }
-    } catch (e) {
-      debugPrint('Failed to sync FCM token to Firestore: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to sync FCM token to Firestore: $e',
+        tag: 'FcmService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -147,11 +180,16 @@ class FcmService {
   Future<void> clearTokenFromFirestore() async {
     try {
       final firestoreService = AppInitializer.firestoreService;
-      if (firestoreService.isUserLoggedIn) {
+      if (firestoreService != null && firestoreService.isUserLoggedIn) {
         await firestoreService.removeFcmToken();
       }
-    } catch (e) {
-      debugPrint('Failed to clear FCM token from Firestore: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to clear FCM token from Firestore: $e',
+        tag: 'FcmService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 }

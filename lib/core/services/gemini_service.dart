@@ -11,8 +11,15 @@ import '../utils/app_logger.dart';
 abstract class GeminiException implements Exception {
   final String message;
   final String? details;
+  final Object? cause;
+  final StackTrace? stackTrace;
 
-  GeminiException(this.message, {this.details});
+  GeminiException(
+    this.message, {
+    this.details,
+    this.cause,
+    this.stackTrace,
+  });
 
   @override
   String toString() => message;
@@ -20,24 +27,43 @@ abstract class GeminiException implements Exception {
 
 class ApiKeyMissingException extends GeminiException {
   ApiKeyMissingException()
-    : super('GEMINI_API_KEY is not defined in your environment (.env file).');
+      : super('GEMINI_API_KEY is not defined in your environment (.env file).');
 }
 
 class GeminiInvalidResponseException extends GeminiException {
-  GeminiInvalidResponseException(super.message, {super.details});
+  GeminiInvalidResponseException(
+    super.message, {
+    super.details,
+    super.cause,
+    super.stackTrace,
+  });
 }
 
 class GeminiQuotaException extends GeminiException {
-  GeminiQuotaException(super.message, {super.details});
+  GeminiQuotaException(
+    super.message, {
+    super.details,
+    super.cause,
+    super.stackTrace,
+  });
 }
 
 class GeminiServerException extends GeminiException {
-  GeminiServerException(super.message, {super.details});
+  GeminiServerException(
+    super.message, {
+    super.details,
+    super.cause,
+    super.stackTrace,
+  });
 }
 
 class GeminiUnknownException extends GeminiException {
-  GeminiUnknownException(super.message, {Object? originalError})
-    : super(details: originalError?.toString());
+  GeminiUnknownException(
+    super.message, {
+    super.details,
+    super.cause,
+    super.stackTrace,
+  });
 }
 
 // ── GEMINI SERVICE ────────────────────────────────────────────────────────────
@@ -91,8 +117,13 @@ class GeminiService {
         _resolvedModelName = savedModel.trim();
         return _resolvedModelName!;
       }
-    } catch (e) {
-      AppLogger.warning('Failed to read customGeminiModel from settings: $e', tag: 'GeminiService');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to read customGeminiModel from settings: $e',
+        tag: 'GeminiService',
+        error: e,
+        stackTrace: stack,
+      );
     }
     return defaultModelName;
   }
@@ -111,21 +142,23 @@ class GeminiService {
   }
 
   static String get _apiKey {
-    // 1. Check custom user-defined API key first
     try {
       final customKey = AppInitializer.settingsStorage.customGeminiApiKey;
       if (customKey != null && customKey.trim().isNotEmpty) {
         return sanitizeApiKey(customKey);
       }
-    } catch (e) {
-      AppLogger.warning('Failed to read customGeminiApiKey from settings: $e', tag: 'GeminiService');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to read customGeminiApiKey from settings: $e',
+        tag: 'GeminiService',
+        error: e,
+        stackTrace: stack,
+      );
     }
 
-    // 2. Fallback to compile-time environment variable
     const envKey = String.fromEnvironment('GEMINI_API_KEY');
     if (envKey.isNotEmpty) return sanitizeApiKey(envKey);
 
-    // 3. Fallback to .env file
     if (dotenv.isInitialized) {
       final key = dotenv.env['GEMINI_API_KEY'] ?? '';
       return sanitizeApiKey(key);
@@ -138,8 +171,13 @@ class GeminiService {
     try {
       final customKey = AppInitializer.settingsStorage.customGeminiApiKey;
       return customKey != null && customKey.trim().isNotEmpty;
-    } catch (e) {
-      AppLogger.warning('Failed to check hasCustomApiKey from settings: $e', tag: 'GeminiService');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to check hasCustomApiKey from settings: $e',
+        tag: 'GeminiService',
+        error: e,
+        stackTrace: stack,
+      );
     }
     return false;
   }
@@ -150,8 +188,13 @@ class GeminiService {
   static void _saveResolvedModel(String model) {
     try {
       AppInitializer.settingsStorage.setCustomGeminiModel(model);
-    } catch (e) {
-      AppLogger.warning('Failed to persist resolved model $model: $e', tag: 'GeminiService');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to persist resolved model $model: $e',
+        tag: 'GeminiService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -165,8 +208,13 @@ class GeminiService {
     _resolvedModelName = null;
     try {
       AppInitializer.settingsStorage.setCustomGeminiModel(null);
-    } catch (e) {
-      AppLogger.warning('Failed to clear custom model from settings: $e', tag: 'GeminiService');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to clear custom model from settings: $e',
+        tag: 'GeminiService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -186,7 +234,6 @@ class GeminiService {
     final cleaned = sanitizeApiKey(apiKey);
     if (cleaned.isEmpty) return false;
 
-    // 1. Fast check against Google AI models endpoint (discovers all accessible models)
     final supportedFromApi = <String>[];
     try {
       final url = Uri.parse(
@@ -218,14 +265,17 @@ class GeminiService {
           }
         }
       } else if (response.statusCode == 400 || response.statusCode == 403) {
-        // Explicit invalid key or API blocked
         return false;
       }
     } catch (e, stack) {
-      AppLogger.warning('Model discovery API request failed, falling back to direct candidate probing', tag: 'GeminiService', error: e, stackTrace: stack);
+      AppLogger.warning(
+        'Model discovery API request failed, falling back to direct candidate probing',
+        tag: 'GeminiService',
+        error: e,
+        stackTrace: stack,
+      );
     }
 
-    // 2. Prepare ordered probe candidates: prioritize modern models verified by the API
     final probeList = <String>[];
     for (final candidate in supportedCandidateModels) {
       if (supportedFromApi.isEmpty || supportedFromApi.contains(candidate)) {
@@ -241,7 +291,6 @@ class GeminiService {
       probeList.addAll(supportedCandidateModels);
     }
 
-    // 3. Direct candidate probing: try each candidate model with countTokens
     for (final candidate in probeList) {
       try {
         final model = GenerativeModel(
@@ -265,11 +314,9 @@ class GeminiService {
             errStr.contains('api_key_invalid')) {
           return false;
         }
-        // If candidate is unavailable or experiencing spike, try next candidate
       }
     }
 
-    // 4. Fallback if countTokens timed out but endpoint returned valid models
     if (supportedFromApi.isNotEmpty) {
       final selected = supportedFromApi.firstWhere(
         (m) => supportedCandidateModels.contains(m),
@@ -287,7 +334,6 @@ class GeminiService {
   static bool get hasValidKey => currentApiKey.isNotEmpty;
 
   /// Checks if the current active API key is valid and operational.
-  /// If [forceValidate] is false, performs a fast check (presence) without blocking the UI.
   static Future<bool> isCurrentKeyValid({bool forceValidate = false}) async {
     final key = currentApiKey;
     if (key.isEmpty) return false;
@@ -378,12 +424,11 @@ class GeminiService {
         }
       } catch (e) {
         if (!isModelUnavailableError(e)) {
-          // If not explicit unavailable (e.g. temporary timeout), candidate might still work
+          // Fallback probe
         }
       }
     }
 
-    // If probing had temporary timeouts, switch to the next candidate model
     for (final candidate in supportedCandidateModels) {
       if (candidate != effectiveModelName) {
         _resolvedModelName = candidate;
@@ -444,7 +489,6 @@ class GeminiService {
       }
 
       String cleanedText = response.text!.trim();
-      // Enforce clean JSON boundary if markdown wraps it
       if (cleanedText.startsWith('```json')) {
         cleanedText = cleanedText.replaceFirst('```json\n', '');
       } else if (cleanedText.startsWith('```')) {
@@ -462,8 +506,8 @@ class GeminiService {
       }
 
       return decoded.map((e) => e.toString()).toList();
-    } catch (e) {
-      _handleException(e, 'extracting habits from image');
+    } catch (e, stack) {
+      _handleException(e, 'extracting habits from image', stack);
     }
   }
 
@@ -492,8 +536,8 @@ class GeminiService {
       );
 
       return chatModel.startChat(history: history);
-    } catch (e) {
-      _handleException(e, 'starting chat session');
+    } catch (e, stack) {
+      _handleException(e, 'starting chat session', stack);
     }
   }
 
@@ -514,7 +558,12 @@ class GeminiService {
       final response = await model.generateContent([Content.text(prompt)]);
       return response.text?.trim();
     } catch (e, stack) {
-      AppLogger.warning('Conversation summarization failed', tag: 'GeminiService', error: e, stackTrace: stack);
+      AppLogger.warning(
+        'Conversation summarization failed',
+        tag: 'GeminiService',
+        error: e,
+        stackTrace: stack,
+      );
       return null;
     }
   }
@@ -522,13 +571,25 @@ class GeminiService {
   /// Converts any exception into a user-friendly localized error message.
   static String getErrorMessage(Object e) {
     if (e is ApiKeyMissingException) {
-      return S.current.geminiApiKeyError;
+      try {
+        return S.current.geminiApiKeyError;
+      } catch (_) {
+        return 'GEMINI_API_KEY is not defined. Please configure it in settings.';
+      }
     }
     if (e is GeminiQuotaException) {
-      return S.current.geminiQuotaExceeded;
+      try {
+        return S.current.geminiQuotaExceeded;
+      } catch (_) {
+        return 'AI service rate limit exceeded. Please try again shortly.';
+      }
     }
     if (e is GeminiServerException) {
-      return S.current.geminiServerError;
+      try {
+        return S.current.geminiServerError;
+      } catch (_) {
+        return 'AI server encountered an error. Please try again.';
+      }
     }
     if (e is GeminiException) {
       return e.message;
@@ -538,28 +599,50 @@ class GeminiService {
       if (msg.contains('quota') ||
           msg.contains('limit') ||
           msg.contains('429')) {
-        return S.current.geminiQuotaExceeded;
+        try {
+          return S.current.geminiQuotaExceeded;
+        } catch (_) {
+          return 'AI service rate limit exceeded. Please try again shortly.';
+        }
       }
       if (msg.contains('api key') ||
           msg.contains('invalid') ||
           msg.contains('400')) {
-        return S.current.geminiApiKeyError;
+        try {
+          return S.current.geminiApiKeyError;
+        } catch (_) {
+          return 'Invalid or missing API key configuration.';
+        }
       }
-      return S.current.geminiServerError;
+      try {
+        return S.current.geminiServerError;
+      } catch (_) {
+        return 'AI server encountered an error. Please try again.';
+      }
     }
-    return S.current.unexpectedError;
+    try {
+      return S.current.unexpectedError;
+    } catch (_) {
+      return 'An unexpected error occurred.';
+    }
   }
 
   /// Centralized exception analyzer mapping errors to custom GeminiExceptions.
-  static Never handleException(Object e, String action) {
+  static Never handleException(Object e, String action, [StackTrace? stackTrace]) {
+    final st = stackTrace ?? StackTrace.current;
     if (e is GeminiException) {
-      throw e;
+      Error.throwWithStackTrace(e, st);
     }
 
     if (e is FormatException) {
-      throw GeminiInvalidResponseException(
-        'Failed to parse the AI response format during $action.',
-        details: e.toString(),
+      Error.throwWithStackTrace(
+        GeminiInvalidResponseException(
+          'Failed to parse the AI response format during $action.',
+          details: e.toString(),
+          cause: e,
+          stackTrace: st,
+        ),
+        st,
       );
     }
 
@@ -568,30 +651,51 @@ class GeminiService {
       if (errorMsg.contains('quota') ||
           errorMsg.contains('limit') ||
           errorMsg.contains('429')) {
-        throw GeminiQuotaException(
-          'API rate limit exceeded. Please try again later.',
-          details: e.message,
+        Error.throwWithStackTrace(
+          GeminiQuotaException(
+            'API rate limit exceeded. Please try again later.',
+            details: e.message,
+            cause: e,
+            stackTrace: st,
+          ),
+          st,
         );
       } else if (errorMsg.contains('api key') ||
           errorMsg.contains('invalid') ||
           errorMsg.contains('400')) {
-        throw GeminiServerException(
-          'Invalid or missing API key configuration.',
-          details: e.message,
+        Error.throwWithStackTrace(
+          GeminiServerException(
+            'Invalid or missing API key configuration.',
+            details: e.message,
+            cause: e,
+            stackTrace: st,
+          ),
+          st,
         );
       } else {
-        throw GeminiServerException(
-          'Gemini server returned an error during $action.',
-          details: e.message,
+        Error.throwWithStackTrace(
+          GeminiServerException(
+            'Gemini server returned an error during $action.',
+            details: e.message,
+            cause: e,
+            stackTrace: st,
+          ),
+          st,
         );
       }
     }
 
-    throw GeminiUnknownException(
-      'An unexpected error occurred while $action.',
-      originalError: e,
+    Error.throwWithStackTrace(
+      GeminiUnknownException(
+        'An unexpected error occurred while $action.',
+        details: e.toString(),
+        cause: e,
+        stackTrace: st,
+      ),
+      st,
     );
   }
 
-  Never _handleException(Object e, String action) => handleException(e, action);
+  Never _handleException(Object e, String action, [StackTrace? stackTrace]) =>
+      handleException(e, action, stackTrace);
 }

@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/core/storage/key_value_storage.dart';
@@ -90,8 +89,9 @@ class TimeValidationService {
     if (networkUtc != null) {
       final diff = (nowDeviceUtc.difference(networkUtc)).abs();
       if (diff > networkTolerance) {
-        debugPrint(
-          'TimeValidationService: Network time mismatch. Diff: ${diff.inMinutes}m, Device: $nowDeviceUtc, Network: $networkUtc',
+        AppLogger.warning(
+          'Network time mismatch. Diff: ${diff.inMinutes}m, Device: $nowDeviceUtc, Network: $networkUtc',
+          tag: 'TimeValidationService',
         );
         return TimeValidationResult.tampered(
           reason: 'Device clock does not match network time',
@@ -111,9 +111,12 @@ class TimeValidationService {
       try {
         final currentDateStr = _formatDateStr(networkUtc.toLocal());
         await _cleanupFutureCompletions(currentDateStr);
-      } catch (e) {
-        debugPrint(
-          'TimeValidationService: Error cleaning up future records: $e',
+      } catch (e, stack) {
+        AppLogger.warning(
+          'Error cleaning up future records: $e',
+          tag: 'TimeValidationService',
+          error: e,
+          stackTrace: stack,
         );
       }
 
@@ -131,8 +134,9 @@ class TimeValidationService {
     // Check A: Has the device clock been rolled back before previously verified time?
     if (lastValidMs != null &&
         currentDeviceMs < (lastValidMs - rollbackTolerance.inMilliseconds)) {
-      debugPrint(
-        'TimeValidationService: Offline rollback detected. Current: $currentDeviceMs < LastValid: $lastValidMs',
+      AppLogger.warning(
+        'Offline rollback detected. Current: $currentDeviceMs < LastValid: $lastValidMs',
+        tag: 'TimeValidationService',
       );
       return TimeValidationResult.tampered(
         reason: 'Device clock rolled back before previously recorded session',
@@ -146,8 +150,9 @@ class TimeValidationService {
       if (maxDateStr != null && maxDateStr.length == 8) {
         final currentDateStr = _formatDateStr(nowDevice);
         if (currentDateStr.compareTo(maxDateStr) < 0) {
-          debugPrint(
-            'TimeValidationService: Date is earlier than recorded completions ($currentDateStr < $maxDateStr)',
+          AppLogger.warning(
+            'Date is earlier than recorded completions ($currentDateStr < $maxDateStr)',
+            tag: 'TimeValidationService',
           );
           return TimeValidationResult.tampered(
             reason: 'Device date is earlier than existing habit completions',
@@ -155,13 +160,17 @@ class TimeValidationService {
           );
         }
       }
-    } catch (e) {
-      debugPrint('TimeValidationService: Error checking completion dates: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Error checking completion dates: $e',
+        tag: 'TimeValidationService',
+        error: e,
+        stackTrace: stack,
+      );
     }
 
     // Offline progress tracking:
     // Only incrementally advance lastValidMs if the jump is within normal human session limits (<= 24 hours).
-    // Never blindly store unverified extreme future dates when offline!
     if (lastValidMs == null) {
       await _storage.setInt(keyLastValidTimestampMs, currentDeviceMs);
     } else if (currentDeviceMs >= lastValidMs) {
@@ -169,8 +178,9 @@ class TimeValidationService {
       if (forwardDelta <= const Duration(hours: 24).inMilliseconds) {
         await _storage.setInt(keyLastValidTimestampMs, currentDeviceMs);
       } else {
-        debugPrint(
-          'TimeValidationService: Suspicious offline forward jump ($forwardDelta ms). Ignoring.',
+        AppLogger.warning(
+          'Suspicious offline forward jump ($forwardDelta ms). Ignoring.',
+          tag: 'TimeValidationService',
         );
       }
     }
@@ -222,9 +232,13 @@ class TimeValidationService {
             final parsed = HttpDate.parse(dateHeader);
             return parsed.toUtc();
           }
-        } catch (e) {
-          AppLogger.warning('Network time sync request failed for $uri: $e', tag: 'TimeValidationService');
-          // Attempt next fallback endpoint
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Network time sync request failed for $uri: $e',
+            tag: 'TimeValidationService',
+            error: e,
+            stackTrace: stack,
+          );
         }
       }
     } finally {

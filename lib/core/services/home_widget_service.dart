@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/domain/entities/habit_entity.dart';
 import 'package:habit_tracker/features/home_app_widget/home_app_widget_view.dart';
 import 'package:habit_tracker/core/init/app_initializer.dart';
@@ -127,7 +128,16 @@ class HomeWidgetService {
                       : const Locale('en')));
 
       // Ensure active localization messages are fully loaded for effectiveLocale
-      await S.load(effectiveLocale);
+      try {
+        await S.load(effectiveLocale);
+      } catch (e, stack) {
+        AppLogger.warning(
+          'Failed to load locale $effectiveLocale in HomeWidgetService: $e',
+          tag: 'HomeWidgetService',
+          error: e,
+          stackTrace: stack,
+        );
+      }
 
       final widgetToRender = Directionality(
         textDirection: effectiveLocale.languageCode == 'en'
@@ -172,7 +182,12 @@ class HomeWidgetService {
         qualifiedAndroidName: androidQualifiedName,
       );
     } catch (e, stack) {
-      debugPrint('Error updating home_widget: $e\n$stack');
+      AppLogger.warning(
+        'Error updating home_widget: $e',
+        tag: 'HomeWidgetService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 }

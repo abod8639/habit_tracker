@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
 import 'package:habit_tracker/features/home/domain/utils/habit_date_utils.dart';
 import '../utils/app_logger.dart';
@@ -34,8 +35,13 @@ class FirestoreService {
   String? get _userId {
     try {
       return _auth.currentUser?.uid;
-    } catch (e) {
-      AppLogger.warning('Failed to retrieve currentUser from FirebaseAuth', tag: 'FirestoreService', error: e);
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to retrieve currentUser from FirebaseAuth',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
       return null;
     }
   }
@@ -44,8 +50,13 @@ class FirestoreService {
   bool get isUserLoggedIn {
     try {
       return _userId != null;
-    } catch (e) {
-      AppLogger.warning('Failed to check isUserLoggedIn', tag: 'FirestoreService', error: e);
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to check isUserLoggedIn',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
       return false;
     }
   }
@@ -58,7 +69,12 @@ class FirestoreService {
       final userData = userDoc.data() as Map<String, dynamic>?;
       return userData?['startDay'] as String?;
     } catch (e, stack) {
-      AppLogger.warning('Failed to fetch user startDay from Firestore', tag: 'FirestoreService', error: e, stackTrace: stack);
+      AppLogger.warning(
+        'Failed to fetch user startDay from Firestore',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
       return null;
     }
   }
@@ -94,11 +110,21 @@ class FirestoreService {
           .where('deletedAt', isGreaterThanOrEqualTo: cutoff)
           .get();
     } catch (e, stack) {
-      AppLogger.warning('Filtered tombstone query failed, falling back to full scan', tag: 'FirestoreService', error: e, stackTrace: stack);
+      AppLogger.warning(
+        'Filtered tombstone query failed, falling back to full scan',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
       try {
         return await _deletedHabitsCollection!.get();
       } catch (fallbackError, fallbackStack) {
-        AppLogger.error('Full tombstone collection scan also failed', tag: 'FirestoreService', error: fallbackError, stackTrace: fallbackStack);
+        AppLogger.error(
+          'Full tombstone collection scan also failed',
+          tag: 'FirestoreService',
+          error: fallbackError,
+          stackTrace: fallbackStack,
+        );
         return null;
       }
     }
@@ -124,8 +150,13 @@ class FirestoreService {
         }
         await batch.commit();
       }
-    } catch (e) {
-      debugPrint('Error cleaning up expired tombstones: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Error cleaning up expired tombstones: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -144,7 +175,7 @@ class FirestoreService {
         'lastSync': timestamp,
         'metadata': {
           'platform': 'flutter',
-          'lastAppVersion': '1.0.0', // Could be dynamic
+          'lastAppVersion': '1.0.0',
         },
       };
 
@@ -161,8 +192,17 @@ class FirestoreService {
       }
 
       await batch.commit();
-    } catch (e) {
-      rethrow;
+    } catch (e, stack) {
+      AppLogger.error(
+        'Failed to upload habits to Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
+      Error.throwWithStackTrace(
+        ServerException('Failed to upload habits to cloud', cause: e, stackTrace: stack),
+        stack,
+      );
     }
   }
 
@@ -197,11 +237,19 @@ class FirestoreService {
         return habit;
       }).toList();
 
-      // Sort by index for correct order across devices
       habits.sort((a, b) => (a.index ?? 0).compareTo(b.index ?? 0));
       return habits;
-    } catch (e) {
-      rethrow;
+    } catch (e, stack) {
+      AppLogger.error(
+        'Failed to download habits from Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
+      Error.throwWithStackTrace(
+        ServerException('Failed to download habits from cloud', cause: e, stackTrace: stack),
+        stack,
+      );
     }
   }
 
@@ -214,18 +262,15 @@ class FirestoreService {
     if (!isUserLoggedIn) return localHabits;
 
     try {
-      // 1. Fetch User Data (StartDay, etc.)
       final userDoc = await _userDoc!.get();
       final userData = userDoc.data() as Map<String, dynamic>?;
       final cloudStartDay = userData?['startDay'] as String?;
       final String? finalStartDay = cloudStartDay ?? localStartDay;
 
-      // 2. Process Deletions (Tombstones)
       if (localTombstones.isNotEmpty) {
         await deleteHabits(localTombstones);
       }
 
-      // 3. Parallel Download (Habits and Active Deleted Tombstones)
       final results = await Future.wait([
         downloadHabits(),
         _fetchActiveTombstones(),
@@ -241,7 +286,6 @@ class FirestoreService {
       final localMap = {for (var h in localHabits) h.id: h};
       final cloudMap = {for (var h in cloudHabits) h.id: h};
 
-      // 4. Merge Logic (Last Write Wins) with Date-Aware Sanitization
       final mergedHabits = <HabitModel>[];
       final allIds = {...localMap.keys, ...cloudMap.keys};
       final now = DateTime.now();
@@ -266,8 +310,6 @@ class FirestoreService {
           selected = localTime.isAfter(cloudTime) ? local : cloud;
         }
 
-        // Date-aware completion sanitization:
-        // Completions from yesterday or earlier MUST NOT be treated as completed today.
         if (selected.isCompleted) {
           final wasCompletedToday = (selected.completedAt != null &&
                   HabitDateUtils.isSameDay(selected.completedAt!, now)) ||
@@ -292,14 +334,17 @@ class FirestoreService {
         mergedHabits.add(selected);
       }
 
-      // 5. Final State Upload
       await uploadHabits(mergedHabits, startDay: finalStartDay);
-
-      // 6. Asynchronous Garbage Collection for expired tombstones (non-blocking)
       unawaited(cleanupExpiredTombstones());
 
       return mergedHabits;
-    } catch (e) {
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Cloud habit sync failed, falling back to local habits: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
       return localHabits;
     }
   }
@@ -317,8 +362,13 @@ class FirestoreService {
         });
       }
       await batch.commit();
-    } catch (e) {
-      // Ignored
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to batch delete habits from Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -349,8 +399,13 @@ class FirestoreService {
         updateData['completionRate'] = completionRate;
       }
       await docRef.set(updateData, SetOptions(merge: true));
-    } catch (e) {
-      debugPrint('Error uploading habit completion to Firestore: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Error uploading habit completion to Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -378,8 +433,13 @@ class FirestoreService {
             data,
             SetOptions(merge: true),
           );
-    } catch (e) {
-      // Ignored
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to upload habit history for date $date: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -415,8 +475,13 @@ class FirestoreService {
         rates: rates,
         completions: completions,
       );
-    } catch (e) {
-      debugPrint('Error downloading habit history bundle: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Error downloading habit history bundle: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
       return const HabitHistoryCloudBundle();
     }
   }
@@ -439,13 +504,18 @@ class FirestoreService {
     try {
       await _userDoc!.collection('settings').doc('theme').set({
         'themeName': themeName,
-        'themeMode': mode.index, // Store index for easier parsing
+        'themeMode': mode.index,
         'useCustomBg': useCustomBg,
-        'customBgColor': customBgColor?.toARGB32(), // Use modern method
+        'customBgColor': customBgColor?.toARGB32(),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (e) {
-      // Ignored
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to upload theme to Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -455,7 +525,13 @@ class FirestoreService {
     try {
       final doc = await _userDoc!.collection('settings').doc('theme').get();
       return doc.exists ? doc.data() as Map<String, dynamic> : null;
-    } catch (e) {
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to download theme from Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
       return null;
     }
   }
@@ -469,8 +545,13 @@ class FirestoreService {
         'apiKey': apiKey,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (e) {
-      debugPrint('Failed to upload custom API key to Firestore: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to upload custom API key to Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -483,8 +564,13 @@ class FirestoreService {
         final data = doc.data();
         return data?['apiKey'] as String?;
       }
-    } catch (e) {
-      debugPrint('Failed to download custom API key from Firestore: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to download custom API key from Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
     return null;
   }
@@ -494,8 +580,13 @@ class FirestoreService {
 
     try {
       await _userDoc!.collection('settings').doc('ai').delete();
-    } catch (e) {
-      debugPrint('Failed to delete custom API key from Firestore: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to delete custom API key from Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -524,13 +615,11 @@ class FirestoreService {
 
       // Merge per-habit completions
       final mergedCompletions = <String, Map<String, bool>>{};
-      // 1. Seed with cloud completions
       for (var dateEntry in cloudBundle.completions.entries) {
         mergedCompletions[dateEntry.key] = Map<String, bool>.from(
           dateEntry.value,
         );
       }
-      // 2. Merge local completions
       for (var dateEntry in localCompletions.entries) {
         final date = dateEntry.key;
         final localMap = dateEntry.value;
@@ -544,7 +633,6 @@ class FirestoreService {
         }
       }
 
-      // Collect items to upload to Cloud Firestore
       final allDates = {...mergedRates.keys, ...mergedCompletions.keys};
       final List<Map<String, dynamic>> updates = [];
 
@@ -576,7 +664,6 @@ class FirestoreService {
         }
       }
 
-      // Batch upload history updates to avoid sequential requests
       if (updates.isNotEmpty) {
         for (var i = 0; i < updates.length; i += 400) {
           final chunk = updates.sublist(
@@ -605,8 +692,13 @@ class FirestoreService {
         rates: mergedRates,
         completions: mergedCompletions,
       );
-    } catch (e) {
-      debugPrint('Error syncing full habit history: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Error syncing full habit history: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
       return HabitHistoryCloudBundle(
         rates: localRates,
         completions: localCompletions,
@@ -634,19 +726,32 @@ class FirestoreService {
         final timestamp = data?['lastSync'] as Timestamp?;
         return timestamp?.toDate();
       }
-    } catch (e) {
-      // Ignored
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to get last sync time: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
     return null;
   }
 
   Stream<List<HabitModel>> listenToHabits() {
-    if (!isUserLoggedIn) {
+    if (!isUserLoggedIn || _habitsCollection == null) {
       return Stream.value([]);
     }
 
     return _habitsCollection!.snapshots().map((snapshot) {
       return snapshot.docs.map((doc) => HabitModel.fromFirestore(doc)).toList();
+    }).handleError((error, stackTrace) {
+      AppLogger.warning(
+        'Error in Firestore listenToHabits stream: $error',
+        tag: 'FirestoreService',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return <HabitModel>[];
     });
   }
 
@@ -698,35 +803,50 @@ class FirestoreService {
 
       // 5. Delete root user document
       await _userDoc!.delete();
-    } catch (e) {
-      debugPrint('Error deleting all user data from Firestore: $e');
+    } catch (e, stack) {
+      AppLogger.error(
+        'Error deleting all user data from Firestore: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
   // Save FCM Token to user document
   Future<void> saveFcmToken(String token) async {
-    if (!isUserLoggedIn) return;
+    if (!isUserLoggedIn || _userDoc == null) return;
 
     try {
       await _userDoc!.set({
         'fcmToken': token,
         'fcmTokenUpdatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (e) {
-      debugPrint('Failed to save FCM token: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to save FCM token: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
   // Remove FCM Token from user document
   Future<void> removeFcmToken() async {
-    if (!isUserLoggedIn) return;
+    if (!isUserLoggedIn || _userDoc == null) return;
 
     try {
       await _userDoc!.set({
         'fcmToken': FieldValue.delete(),
       }, SetOptions(merge: true));
-    } catch (e) {
-      debugPrint('Failed to remove FCM token: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to remove FCM token: $e',
+        tag: 'FirestoreService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 }
