@@ -4,6 +4,8 @@ import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/core/database/daos/ai_chat_dao.dart';
 import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/core/storage/key_value_storage.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
+import '../../domain/entities/ai_action_entity.dart';
 import '../models/chat_message_model.dart';
 import 'ai_chat_payload_processor.dart';
 
@@ -37,6 +39,32 @@ class AiChatLocalDataSourceImpl implements AiChatLocalDataSource {
   })  : _dao = dao,
         _legacyStorage = legacyStorage;
 
+  ChatMessageModel _recordToMessageModel(ChatMessageRecord r) {
+    String text = r.content;
+    List<AiActionEntity> actions = [];
+    final actionRegex = RegExp(r'<!--AI_ACTIONS:(.*?)-->', dotAll: true);
+    final match = actionRegex.firstMatch(r.content);
+    if (match != null) {
+      text = r.content.replaceFirst(match.group(0)!, '').trimRight();
+      try {
+        final rawList = jsonDecode(match.group(1)!) as List<dynamic>;
+        actions = rawList
+            .whereType<Map<String, dynamic>>()
+            .map((m) => AiActionEntity.fromJson(m))
+            .toList();
+      } catch (e, stack) {
+        AppLogger.warning('Failed to parse actions markup in chat message', tag: 'AiChatLocalDataSource', error: e, stackTrace: stack);
+      }
+    }
+    return ChatMessageModel(
+      text: text,
+      isUser: r.role == 'user',
+      hasError: r.hasError,
+      timestamp: r.createdAt,
+      actions: actions,
+    );
+  }
+
   @override
   Future<List<ChatMessageModel>> getChatHistory({String? sessionId}) async {
     final session = sessionId ?? defaultSessionId;
@@ -44,14 +72,7 @@ class AiChatLocalDataSourceImpl implements AiChatLocalDataSource {
       final records = await _dao.getMessagesForSession(session);
 
       if (records.isNotEmpty) {
-        return records.map((r) {
-          return ChatMessageModel(
-            text: r.content,
-            isUser: r.role == 'user',
-            hasError: r.hasError,
-            timestamp: r.createdAt,
-          );
-        }).toList();
+        return records.map(_recordToMessageModel).toList();
       }
 
       final legacy = _legacyStorage;
@@ -66,7 +87,9 @@ class AiChatLocalDataSourceImpl implements AiChatLocalDataSource {
               await saveChatHistory(legacyMessages, sessionId: session);
               try {
                 await legacy.remove(legacyHistoryKey);
-              } catch (_) {}
+              } catch (e, stack) {
+                AppLogger.warning('Failed to remove legacy chat history key', tag: 'AiChatLocalDataSource', error: e, stackTrace: stack);
+              }
               return legacyMessages;
             }
           }
@@ -104,11 +127,18 @@ class AiChatLocalDataSourceImpl implements AiChatLocalDataSource {
             msg.timestamp ?? DateTime.now().add(Duration(milliseconds: index));
         final id = '${session}_${timestamp.millisecondsSinceEpoch}_$index';
 
+        String contentToStore = msg.text;
+        if (msg.actions.isNotEmpty) {
+          final actionsJson =
+              jsonEncode(msg.actions.map((a) => a.toJson()).toList());
+          contentToStore = '$contentToStore\n<!--AI_ACTIONS:$actionsJson-->';
+        }
+
         return ChatMessagesCompanion(
           id: Value(id),
           sessionId: Value(session),
           role: Value(msg.isUser ? 'user' : 'model'),
-          content: Value(msg.text),
+          content: Value(contentToStore),
           hasError: Value(msg.hasError),
           createdAt: Value(timestamp),
         );
@@ -137,7 +167,8 @@ class AiChatLocalDataSourceImpl implements AiChatLocalDataSource {
     try {
       final rec = await _dao.getSession(session);
       return rec?.summary;
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to retrieve session summary for $session', tag: 'AiChatLocalDataSource', error: e, stackTrace: stack);
       return null;
     }
   }
@@ -147,14 +178,17 @@ class AiChatLocalDataSourceImpl implements AiChatLocalDataSource {
     final session = sessionId ?? defaultSessionId;
     try {
       await _dao.updateSessionSummary(session, summary);
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to update session summary for $session', tag: 'AiChatLocalDataSource', error: e, stackTrace: stack);
+    }
   }
 
   @override
   Future<List<UserMemoryRecord>> getAllUserMemories() async {
     try {
       return await _dao.getAllUserMemories();
-    } catch (e) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to retrieve user memories', tag: 'AiChatLocalDataSource', error: e, stackTrace: stack);
       return [];
     }
   }
@@ -169,7 +203,9 @@ class AiChatLocalDataSourceImpl implements AiChatLocalDataSource {
           updatedAt: Value(DateTime.now()),
         ),
       );
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to insert user memory ($category)', tag: 'AiChatLocalDataSource', error: e, stackTrace: stack);
+    }
   }
 
   @override
@@ -179,17 +215,9 @@ class AiChatLocalDataSourceImpl implements AiChatLocalDataSource {
   }) async {
     try {
       final records = await _dao.searchMessages(query, limit: limit);
-      return records
-          .map(
-            (r) => ChatMessageModel(
-              text: r.content,
-              isUser: r.role == 'user',
-              hasError: r.hasError,
-              timestamp: r.createdAt,
-            ),
-          )
-          .toList();
-    } catch (_) {
+      return records.map(_recordToMessageModel).toList();
+    } catch (e, stack) {
+      AppLogger.warning('Failed to search past discussions for query "$query"', tag: 'AiChatLocalDataSource', error: e, stackTrace: stack);
       return [];
     }
   }

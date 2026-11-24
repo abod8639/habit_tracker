@@ -146,7 +146,7 @@ class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
 
       if (functionResponses.isNotEmpty) {
         yield* _streamWithToolHandling(
-          Content.functionResponses(functionResponses),
+          Content('user', functionResponses),
           depth: depth + 1,
         );
       }

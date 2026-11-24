@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../models/chat_message_model.dart';
 
 /// Top-level worker functions for background Isolate execution via [compute].
@@ -9,8 +10,8 @@ List<ChatMessageModel> _parseMessagesWorker(List<dynamic> rawList) {
       try {
         final map = Map<String, dynamic>.from(item);
         results.add(ChatMessageModel.fromJson(map));
-      } catch (_) {
-        // Skip corrupted individual records without failing the entire history
+      } catch (e) {
+        AppLogger.warning('Skipping corrupted individual chat record in isolate parser: $e', tag: 'AiChatPayloadProcessor');
       }
     }
   }
