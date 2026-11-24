@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
 import 'package:habit_tracker/core/init/app_initializer.dart';
@@ -16,7 +17,12 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   try {
     return AppInitializer.database;
   } catch (e, stack) {
-    AppLogger.warning('AppInitializer.database not accessible, initializing fallback in-memory database', tag: 'DatabaseProvider', error: e, stackTrace: stack);
+    AppLogger.warning(
+      'AppInitializer.database not accessible, initializing fallback in-memory database',
+      tag: 'DatabaseProvider',
+      error: e,
+      stackTrace: stack,
+    );
     final db = AppDatabase(NativeDatabase.memory());
     ref.onDispose(() {
       db.close();
@@ -63,7 +69,7 @@ class DatabaseStatusNotifier extends AsyncNotifier<bool> {
     final db = ref.read(appDatabaseProvider);
     final isAlive = await db.ping();
     if (!isAlive) {
-      throw const CacheFailure('Database health check failed');
+      throw const CacheException('Database health check failed');
     }
     return true;
   }
@@ -79,7 +85,10 @@ class DatabaseStatusNotifier extends AsyncNotifier<bool> {
     if (!_isDisposed) {
       result.fold(
         (failure) {
-          state = AsyncValue.error(failure.message, StackTrace.current);
+          state = AsyncValue.error(
+            failure,
+            failure.stackTrace ?? StackTrace.current,
+          );
         },
         (healthy) {
           state = AsyncValue.data(healthy);
