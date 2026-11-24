@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
 import 'package:habit_tracker/generated/l10n.dart';
+import '../utils/app_logger.dart';
 
 /// Reusable clean Neumorphic error view component for displaying errors with a retry action.
 class ErrorView extends StatelessWidget {
@@ -20,10 +22,22 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    debugPrint(errorMessage);
+    if (errorMessage != null && errorMessage!.isNotEmpty) {
+      AppLogger.warning('ErrorView displayed: $errorMessage', tag: 'ErrorView');
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
+    // In release mode, guard against exposing raw exception names or technical diagnostic strings
+    final displayMessage = kReleaseMode &&
+            ((errorMessage?.toLowerCase().contains('exception') ?? false) ||
+                (errorMessage?.toLowerCase().contains('stack') ?? false))
+        ? (isArabic
+            ? 'حدث خطأ ما. يرجى المحاولة مرة أخرى.'
+            : S.of(context).somethingWentWrong)
+        : errorMessage;
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -54,10 +68,10 @@ class ErrorView extends StatelessWidget {
           ),
           textAlign: TextAlign.center,
         ),
-        if (errorMessage != null && errorMessage!.isNotEmpty) ...[
+        if (displayMessage != null && displayMessage.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
-            errorMessage!,
+            displayMessage,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),

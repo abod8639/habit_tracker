@@ -7,6 +7,7 @@ import 'package:habit_tracker/core/providers/time_validation_provider.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/generated/l10n.dart';
+import '../utils/app_logger.dart';
 
 /// Full-screen blocking guard displayed when device date/time manipulation is detected.
 class InvalidTimeScreen extends ConsumerStatefulWidget {
@@ -67,6 +68,13 @@ class _InvalidTimeScreenState extends ConsumerState<InvalidTimeScreen> {
           ),
         );
       }
+    } catch (e, stackTrace) {
+      AppLogger.warning(
+        'Time validation retry failed in InvalidTimeScreen: $e',
+        tag: 'InvalidTimeScreen',
+        error: e,
+        stackTrace: stackTrace,
+      );
     } finally {
       if (mounted) {
         setState(() => _isRetrying = false);
@@ -82,10 +90,15 @@ class _InvalidTimeScreenState extends ConsumerState<InvalidTimeScreen> {
     final currentTime =
         validationState.deviceTime ?? widget.deviceTime ?? DateTime.now();
 
-    final formattedDeviceTime = DateFormat(
-      'yyyy-MM-dd • hh:mm a',
-      'en',
-    ).format(currentTime);
+    String formattedDeviceTime;
+    try {
+      formattedDeviceTime = DateFormat(
+        'yyyy-MM-dd • hh:mm a',
+        'en',
+      ).format(currentTime);
+    } catch (_) {
+      formattedDeviceTime = currentTime.toIso8601String().substring(0, 16).replaceAll('T', ' • ');
+    }
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
