@@ -102,6 +102,17 @@ class _HabitStatsPageState extends ConsumerState<HabitStatsPage>
       },
     );
 
+    // Re-trigger entrance animation when stats finish loading so cards don't pop in without animation
+    ref.listen(habitStatsNotifierProvider, (previous, next) {
+      final prevStats = previous?.value?.stats;
+      final nextStats = next.value?.stats;
+      if (prevStats == null && nextStats != null && mounted) {
+        if (_animationController.status != AnimationStatus.forward) {
+          _animationController.forward(from: 0.0);
+        }
+      }
+    });
+
     final bool isInitialLoading =
         state.stats == null && (asyncVal.isLoading || state.isLoading);
     final bool isFatalError =

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:habit_tracker/features/setting/presentation/providers/lang_providers.dart';
 import 'package:habit_tracker/features/theme/presentation/providers/theme_providers.dart';
@@ -15,6 +14,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/time_guard_wrapper.dart';
 import 'package:habit_tracker/core/services/fcm_service.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   runZonedGuarded(
@@ -72,9 +72,7 @@ class MyApp extends ConsumerWidget {
       locale: langState.effectiveLocale,
       localizationsDelegates: const [
         S.delegate,
-        GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: S.delegate.supportedLocales,
       debugShowCheckedModeBanner: false,
