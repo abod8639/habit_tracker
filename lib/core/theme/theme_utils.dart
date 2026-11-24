@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_theme_colors.dart';
+import '../utils/app_logger.dart';
 
 class ThemeUtils {
   static Color getContrastColor(Color backgroundColor) {
@@ -21,11 +22,8 @@ class ThemeUtils {
   }
 
   static Color adjustBrightness(Color color, double brightness) {
-    assert(
-      brightness >= 0 && brightness <= 1,
-      'Brightness must be between 0 and 1',
-    );
-    return HSLColor.fromColor(color).withLightness(brightness).toColor();
+    final safeBrightness = brightness.clamp(0.0, 1.0);
+    return HSLColor.fromColor(color).withLightness(safeBrightness).toColor();
   }
 
   static ThemeData buildThemeData({
@@ -34,26 +32,35 @@ class ThemeUtils {
     required bool isDarkTheme,
     Color? customBackground,
   }) {
-    final backgroundColor =
-        customBackground ??
+    final primary = colors['primary'] ?? const Color(0xFF0969DA);
+    final secondary = colors['secondary'] ?? const Color(0xFF54A0FF);
+    final error = colors['error'] ?? const Color(0xFFCF222E);
+
+    final rawBackground = colors['background'] ??
+        (isDarkTheme ? const Color(0xFF1E2228) : const Color(0xFFE8EEF5));
+    final rawSurface = colors['surface'] ?? rawBackground;
+
+    final backgroundColor = customBackground ??
         (forceDark && !isDarkTheme
-            ? adjustBrightness(colors['background']!, 0.2)
-            : colors['background']!);
+            ? adjustBrightness(rawBackground, 0.2)
+            : rawBackground);
 
     final surfaceColor = forceDark && !isDarkTheme
-        ? adjustBrightness(colors['surface']!, 0.2)
-        : colors['surface']!;
+        ? adjustBrightness(rawSurface, 0.2)
+        : rawSurface;
 
     final brightness = _shouldUseDarkText(backgroundColor)
         ? Brightness.light
         : Brightness.dark;
 
+    final onPrimary = colors['onPrimary'] ?? getContrastColor(primary);
+    final onSecondary = colors['onSecondary'] ?? getContrastColor(secondary);
     final onSurfaceColor = getContrastColor(surfaceColor);
     final onBackgroundColor = getContrastColor(backgroundColor);
 
     return ThemeData(
       brightness: brightness,
-      primaryColor: colors['primary'],
+      primaryColor: primary,
       scaffoldBackgroundColor: backgroundColor,
       cardColor: surfaceColor,
       dialogTheme: DialogThemeData(
@@ -62,12 +69,12 @@ class ThemeUtils {
       ),
       colorScheme: ColorScheme(
         brightness: brightness,
-        primary: colors['primary']!,
-        onPrimary: colors['onPrimary']!,
-        secondary: colors['secondary']!,
-        onSecondary: colors['onSecondary']!,
-        error: colors['error']!,
-        onError: getContrastColor(colors['error']!),
+        primary: primary,
+        onPrimary: onPrimary,
+        secondary: secondary,
+        onSecondary: onSecondary,
+        error: error,
+        onError: getContrastColor(error),
         surface: surfaceColor,
         onSurface: onSurfaceColor,
         surfaceContainerLowest: surfaceColor,
@@ -89,35 +96,35 @@ class ThemeUtils {
         ),
       ],
       appBarTheme: AppBarTheme(
-        backgroundColor: colors['primary'],
-        foregroundColor: colors['onPrimary'],
+        backgroundColor: primary,
+        foregroundColor: onPrimary,
         elevation: 0,
       ),
       cardTheme: CardThemeData(
         color: surfaceColor,
-        shadowColor: colors['primary']!.withValues(alpha: 0.15),
+        shadowColor: primary.withValues(alpha: 0.15),
         elevation: 2,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.cardRadius),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: colors['secondary'],
-        foregroundColor: colors['onSecondary'],
+        backgroundColor: secondary,
+        foregroundColor: onSecondary,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          foregroundColor: colors['onPrimary'],
-          backgroundColor: colors['primary'],
+          foregroundColor: onPrimary,
+          backgroundColor: primary,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.smRadius),
         ),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith<Color>((states) {
           if (states.contains(WidgetState.selected)) {
-            return colors['primary']!;
+            return primary;
           }
           return Colors.grey;
         }),
-        checkColor: WidgetStateProperty.all(colors['onPrimary']),
+        checkColor: WidgetStateProperty.all(onPrimary),
       ),
       textTheme: _createTextTheme(brightness, onBackgroundColor),
       inputDecorationTheme: InputDecorationTheme(
@@ -125,11 +132,11 @@ class ThemeUtils {
         filled: true,
         border: OutlineInputBorder(
           borderRadius: AppRadius.smRadius,
-          borderSide: BorderSide(color: colors['primary']!),
+          borderSide: BorderSide(color: primary),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.smRadius,
-          borderSide: BorderSide(color: colors['primary']!, width: 2),
+          borderSide: BorderSide(color: primary, width: 2),
         ),
       ),
     );
@@ -159,28 +166,59 @@ class ThemeUtils {
       return false;
     }
 
-    double r = colorToAnalyze.r;
-    double g = colorToAnalyze.g;
-    double b = colorToAnalyze.b;
+    try {
+      double r = colorToAnalyze.r;
+      double g = colorToAnalyze.g;
+      double b = colorToAnalyze.b;
 
-    double hsp = math.sqrt(0.299 * (r * r) + 0.587 * (g * g) + 0.114 * (b * b));
+      double hsp = math.sqrt(0.299 * (r * r) + 0.587 * (g * g) + 0.114 * (b * b));
 
-    return hsp < 0.5; // Scale is 0.0 to 1.0 in modern Flutter
+      return hsp < 0.5; // Scale is 0.0 to 1.0 in modern Flutter
+    } catch (_) {
+      return false;
+    }
   }
 
-  static Color parseColor(dynamic colorValue) {
+  static Color parseColor(dynamic colorValue, {Color fallback = Colors.grey}) {
     if (colorValue is Color) {
       return colorValue;
     } else if (colorValue is int) {
-      return Color(colorValue);
-    } else if (colorValue is String && colorValue.startsWith('#')) {
-      String hex = colorValue.replaceAll('#', '');
-      if (hex.length == 6) {
-        hex = 'FF$hex';
+      try {
+        return Color(colorValue);
+      } catch (_) {
+        return fallback;
       }
-      return Color(int.parse(hex, radix: 16));
+    } else if (colorValue is String) {
+      final trimmed = colorValue.trim();
+      if (trimmed.startsWith('#')) {
+        String hex = trimmed.replaceAll('#', '');
+        if (hex.length == 3) {
+          hex = 'FF${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}';
+        } else if (hex.length == 6) {
+          hex = 'FF$hex';
+        } else if (hex.length != 8) {
+          return fallback;
+        }
+        try {
+          return Color(int.parse(hex, radix: 16));
+        } catch (e, st) {
+          AppLogger.warning(
+            'Failed to parse hex color "$colorValue", using fallback',
+            tag: 'ThemeUtils',
+            error: e,
+            stackTrace: st,
+          );
+          return fallback;
+        }
+      } else if (trimmed.startsWith('0x') || trimmed.startsWith('0X')) {
+        try {
+          return Color(int.parse(trimmed));
+        } catch (_) {
+          return fallback;
+        }
+      }
     }
-    return Colors.grey;
+    return fallback;
   }
 
   // ── Unified Neumorphic Lighting & Surface Utilities ────────────────────────

@@ -59,17 +59,18 @@ abstract final class AppRadius {
   );
 
   // ── Helper Constructors ───────────────────────────────────────────────────
-  static BorderRadius circular(double radius) => BorderRadius.circular(radius);
+  static BorderRadius circular(double radius) =>
+      BorderRadius.circular(radius < 0 ? 0 : radius);
 
   static BorderRadius top(double radius) =>
-      BorderRadius.vertical(top: Radius.circular(radius));
+      BorderRadius.vertical(top: Radius.circular(radius < 0 ? 0 : radius));
 
   static BorderRadius bottom(double radius) =>
-      BorderRadius.vertical(bottom: Radius.circular(radius));
+      BorderRadius.vertical(bottom: Radius.circular(radius < 0 ? 0 : radius));
 
   static BorderRadius left(double radius) =>
-      BorderRadius.horizontal(left: Radius.circular(radius));
+      BorderRadius.horizontal(left: Radius.circular(radius < 0 ? 0 : radius));
 
   static BorderRadius right(double radius) =>
-      BorderRadius.horizontal(right: Radius.circular(radius));
+      BorderRadius.horizontal(right: Radius.circular(radius < 0 ? 0 : radius));
 }
