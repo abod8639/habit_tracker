@@ -56,42 +56,46 @@ class AppLogger {
     Object? error,
     StackTrace? stackTrace,
   }) {
-    if (!kDebugMode && level == AppLogLevel.debug) return;
+    try {
+      if (!kDebugMode && level == AppLogLevel.debug) return;
 
-    final name = tag != null ? 'HabitTracker.$tag' : 'HabitTracker';
-    final int developerLevel = switch (level) {
-      AppLogLevel.debug => 500,
-      AppLogLevel.info => 800,
-      AppLogLevel.warning => 900,
-      AppLogLevel.error => 1000,
-    };
+      final name = tag != null ? 'HabitTracker.$tag' : 'HabitTracker';
+      final int developerLevel = switch (level) {
+        AppLogLevel.debug => 500,
+        AppLogLevel.info => 800,
+        AppLogLevel.warning => 900,
+        AppLogLevel.error => 1000,
+      };
 
-    final prefix = switch (level) {
-      AppLogLevel.debug => '🔍 [DEBUG]',
-      AppLogLevel.info => 'ℹ️ [INFO]',
-      AppLogLevel.warning => '⚠️ [WARNING]',
-      AppLogLevel.error => '❌ [ERROR]',
-    };
+      final prefix = switch (level) {
+        AppLogLevel.debug => '🔍 [DEBUG]',
+        AppLogLevel.info => 'ℹ️ [INFO]',
+        AppLogLevel.warning => '⚠️ [WARNING]',
+        AppLogLevel.error => '❌ [ERROR]',
+      };
 
-    final formattedTag = tag != null ? '[$tag] ' : '';
-    final fullMessage = '$prefix $formattedTag$message';
+      final formattedTag = tag != null ? '[$tag] ' : '';
+      final fullMessage = '$prefix $formattedTag$message';
 
-    developer.log(
-      fullMessage,
-      name: name,
-      level: developerLevel,
-      error: error,
-      stackTrace: stackTrace,
-    );
+      developer.log(
+        fullMessage,
+        name: name,
+        level: developerLevel,
+        error: error,
+        stackTrace: stackTrace,
+      );
 
-    if (kDebugMode) {
-      debugPrint(fullMessage);
-      if (error != null) {
-        debugPrint('   ↳ Error: $error');
+      if (kDebugMode) {
+        debugPrint(fullMessage);
+        if (error != null) {
+          debugPrint('   ↳ Error: $error');
+        }
+        if (stackTrace != null && (level == AppLogLevel.error || level == AppLogLevel.warning)) {
+          debugPrint('   ↳ StackTrace: $stackTrace');
+        }
       }
-      if (stackTrace != null && (level == AppLogLevel.error || level == AppLogLevel.warning)) {
-        debugPrint('   ↳ StackTrace: $stackTrace');
-      }
+    } catch (_) {
+      // Diagnostic logging itself must never throw or disrupt application flow
     }
   }
 }

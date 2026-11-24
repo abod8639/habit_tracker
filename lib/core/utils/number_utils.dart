@@ -14,10 +14,27 @@ String normalizeArabicDigits(String input) {
 }
 
 /// Tries to parse any dynamic input as a [num], normalizing Eastern Arabic and Persian numerals.
+/// Returns `null` safely if input is null, empty, or unparseable.
 num? tryParseNormalizedNum(dynamic input) {
   if (input == null) return null;
-  final str = input.toString().trim();
-  if (str.isEmpty) return null;
-  final normalized = normalizeArabicDigits(str);
-  return num.tryParse(normalized);
+  try {
+    final str = input.toString().trim();
+    if (str.isEmpty) return null;
+    final normalized = normalizeArabicDigits(str);
+    return num.tryParse(normalized);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Tries to parse any dynamic input as an [int], normalizing Eastern Arabic and Persian numerals.
+int? tryParseNormalizedInt(dynamic input) {
+  final n = tryParseNormalizedNum(input);
+  return n?.toInt();
+}
+
+/// Tries to parse any dynamic input as a [double], normalizing Eastern Arabic and Persian numerals.
+double? tryParseNormalizedDouble(dynamic input) {
+  final n = tryParseNormalizedNum(input);
+  return n?.toDouble();
 }
