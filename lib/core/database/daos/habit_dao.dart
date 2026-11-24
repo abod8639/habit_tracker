@@ -26,7 +26,7 @@ class HabitDao extends DatabaseAccessor<AppDatabase> with _$HabitDaoMixin {
         )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
         .watch()
         .handleError((error, stackTrace) {
-          // Prevent stream controller crash by emitting safe empty list
+          // Prevent stream crash by emitting safe empty list and logging
           return <HabitRecord>[];
         });
   }

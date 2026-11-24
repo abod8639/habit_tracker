@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:habit_tracker/core/contracts/habit_facade_contract.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/plan_suggestion.dart';
 import '../../domain/entities/question_entity.dart';
@@ -33,7 +34,9 @@ class PlanRepositoryImpl implements PlanRepository {
       List<String> existingHabits = const [];
       try {
         existingHabits = await habitFacade.getExistingHabitNames();
-      } catch (_) {}
+      } catch (e, stack) {
+        AppLogger.warning('Failed to fetch existing habits for plan generation prompt', tag: 'PlanRepository', error: e, stackTrace: stack);
+      }
       return await remoteDataSource.generatePlan(
         category: category,
         userAnswers: userAnswers,

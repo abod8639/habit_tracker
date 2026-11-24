@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/setting/presentation/providers/lang_providers.dart';
 import 'package:habit_tracker/features/theme/presentation/providers/theme_providers.dart';
 import 'package:habit_tracker/firebase_options.dart';
 import 'package:habit_tracker/core/init/app_initializer.dart';
+import 'package:habit_tracker/core/providers/app_provider_observer.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:habit_tracker/core/utils/restart_widget.dart';
 import 'package:habit_tracker/core/error/error_app.dart';
@@ -39,6 +41,7 @@ Future<void> main() async {
 
       runApp(
         const ProviderScope(
+          observers: [AppProviderObserver()],
           child: RestartWidget(
             child: MyApp(),
           ),
@@ -46,6 +49,12 @@ Future<void> main() async {
       );
     },
     (error, stack) {
+      AppLogger.error(
+        'Uncaught root zone error in main(): $error',
+        tag: 'Main',
+        error: error,
+        stackTrace: stack,
+      );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         runApp(
           ErrorApp(

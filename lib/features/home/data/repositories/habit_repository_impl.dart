@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/data/datasources/habit_payload_processor.dart';
 import 'package:habit_tracker/features/home/data/datasources/i_habit_local_data_source.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
@@ -521,7 +522,9 @@ class HabitRepositoryImpl implements HabitRepository {
         if (firestoreService.isUserLoggedIn) {
           authUid = FirebaseAuth.instance.currentUser?.uid;
         }
-      } catch (_) {}
+      } catch (e, stack) {
+        AppLogger.warning('Failed to query current user UID for vault backup', tag: 'HabitRepositoryImpl', error: e, stackTrace: stack);
+      }
 
       final effectiveUid =
           userId ??
@@ -550,7 +553,9 @@ class HabitRepositoryImpl implements HabitRepository {
         if (firestoreService.isUserLoggedIn) {
           authUid = FirebaseAuth.instance.currentUser?.uid;
         }
-      } catch (_) {}
+      } catch (e, stack) {
+        AppLogger.warning('Failed to query current user UID for vault backup', tag: 'HabitRepositoryImpl', error: e, stackTrace: stack);
+      }
 
       final effectiveUid = userId ?? authUid;
 
@@ -586,7 +591,9 @@ class HabitRepositoryImpl implements HabitRepository {
           if (firestoreService.isUserLoggedIn) {
             authUid = FirebaseAuth.instance.currentUser?.uid;
           }
-        } catch (_) {}
+        } catch (e, stack) {
+          AppLogger.warning('Failed to query current user UID for vault sync', tag: 'HabitRepositoryImpl', error: e, stackTrace: stack);
+        }
 
         final effectiveUid =
             userId ??

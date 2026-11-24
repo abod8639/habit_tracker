@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/database/database_provider.dart';
+import 'package:habit_tracker/core/error/failures.dart';
 
 /// Presentation Fallback Widget that uses AsyncValue.when to render an elegant error UI
 /// with a retry mechanism if local database issues occur, avoiding screen crashes.
@@ -28,7 +30,15 @@ class DatabaseErrorCard extends ConsumerWidget {
         ),
       ),
       error: (error, _) {
-        final message = error.toString().replaceFirst('Exception: ', '');
+        final String message;
+        if (kReleaseMode) {
+          message = 'Local storage unavailable. Please tap retry.';
+        } else if (error is Failure) {
+          message = error.toMessage();
+        } else {
+          message = error.toString().replaceFirst('Exception: ', '');
+        }
+
         return Center(
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
