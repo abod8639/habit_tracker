@@ -150,6 +150,14 @@ class FakeHabitRepository implements HabitRepository {
   void invalidateHeatmapCache() {}
 
   @override
+  Future<Either<Failure, Map<DateTime, int>>> getHeatmapData() async =>
+      const Right({});
+
+  @override
+  Future<Either<Failure, Map<String, Map<DateTime, bool>>>> getHabitHistoryMap(int days) async =>
+      const Right({});
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -246,6 +254,7 @@ void main() {
       expect(fakeSettingRepo.syncCallCount, 0);
 
       final success = await authNotifier.signInWithGoogle();
+      await pumpEventQueue();
 
       expect(success, true);
       expect(fakeSettingRepo.syncCallCount, 1);
@@ -320,6 +329,7 @@ void main() {
       );
 
       final success = await authNotifier.signInWithGoogle();
+      await pumpEventQueue();
 
       expect(success, true);
       // Theme is immediately updated to the Google account's stored theme

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/error/exceptions.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../../domain/entities/theme_entity.dart';
 
 class ThemeModel extends ThemeEntity {
@@ -124,7 +125,8 @@ class ThemeModel extends ThemeEntity {
     if (jsonStr == null || jsonStr.trim().isEmpty) return null;
     try {
       return ThemeModel.fromJsonString(jsonStr);
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to parse ThemeModel JSON', tag: 'ThemeModel', error: e, stackTrace: stack);
       return null;
     }
   }

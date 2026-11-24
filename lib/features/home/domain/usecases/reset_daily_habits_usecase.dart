@@ -14,81 +14,114 @@ class ResetDailyHabitsUseCase {
     return dateResult.fold(
       (failure) async => Left(failure),
       (lastResetDate) async {
-        if (HabitDateUtils.shouldResetHabits(lastResetDate)) {
-          final now = DateTime.now();
-          final today = DateTime(now.year, now.month, now.day);
+        if (!HabitDateUtils.shouldResetHabits(lastResetDate)) {
+          return const Right(false);
+        }
 
-          // If this is the initial launch, just mark today as the reset benchmark
-          if (lastResetDate == null) {
-            final saveResult = await repository.saveLastResetDate(now);
-            return saveResult.fold(
-              (failure) => Left(failure),
-              (_) => const Right(false),
-            );
-          }
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
 
-          // 1. Get current habits to save to history
-          final habitsResult = await repository.getHabits();
+        // Fetch current habits
+        final habitsResult = await repository.getHabits();
 
-          return await habitsResult.fold(
-            (failure) async => Left(failure),
-            (habits) async {
-              final lastDay = DateTime(
-                lastResetDate.year,
-                lastResetDate.month,
-                lastResetDate.day,
-              );
+        return await habitsResult.fold(
+          (failure) async => Left(failure),
+          (habits) async {
+            if (lastResetDate == null) {
+              // If lastResetDate is null (e.g. fresh install, migration, or temporary storage lock),
+              // check if any existing habits are completed from a previous session.
+              final completedHabits =
+                  habits.where((h) => h.isCompleted).toList();
+              bool didReset = false;
 
-              final daysDiff = today.difference(lastDay).inDays;
-
-              if (habits.isNotEmpty) {
-                // 2. Save last active day's habit completion status
+              if (completedHabits.isNotEmpty) {
+                // Archive completions to history using completedAt or yesterday as fallback
+                final yesterday = today.subtract(const Duration(days: 1));
                 await Future.wait(
-                  habits.map(
+                  completedHabits.map(
                     (habit) => repository.saveHabitCompletionToHistory(
                       habit.id,
                       habit.isCompleted,
-                      lastDay,
+                      habit.completedAt ?? yesterday,
                       habitName: habit.name,
                     ),
                   ),
                 );
 
-                // 4. Reset completion status for today
+                // Reset completion status for today
                 final resetResult = await repository.resetHabitsCompletion();
                 if (resetResult.isLeft()) {
-                  return Left(
-                    resetResult.fold(
-                      (failure) => failure,
-                      (_) => throw StateError('Unreachable'),
-                    ),
+                  return resetResult.fold(
+                    (failure) => Left(failure),
+                    (_) => throw StateError('Unreachable'),
                   );
                 }
+                didReset = true;
               }
 
-              // 5. Increment day count by actual days elapsed
-              final incrementResult = await repository.incrementDayCount(
-                daysDiff > 0 ? daysDiff : 1,
+              // Benchmark today as the last reset date ONLY after successfully resetting
+              final saveResult = await repository.saveLastResetDate(now);
+              return saveResult.fold(
+                (failure) => Left(failure),
+                (_) => Right(didReset),
               );
-              if (incrementResult.isLeft()) {
+            }
+
+            // Normal flow when lastResetDate != null:
+            final lastDay = DateTime(
+              lastResetDate.year,
+              lastResetDate.month,
+              lastResetDate.day,
+            );
+
+            final daysDiff = today.difference(lastDay).inDays;
+
+            if (habits.isNotEmpty) {
+              // 1. Save last active day's habit completion status
+              await Future.wait(
+                habits.map(
+                  (habit) => repository.saveHabitCompletionToHistory(
+                    habit.id,
+                    habit.isCompleted,
+                    lastDay,
+                    habitName: habit.name,
+                  ),
+                ),
+              );
+
+              // 2. Reset completion status for today
+              final resetResult = await repository.resetHabitsCompletion();
+              if (resetResult.isLeft()) {
                 return Left(
-                  incrementResult.fold(
+                  resetResult.fold(
                     (failure) => failure,
                     (_) => throw StateError('Unreachable'),
                   ),
                 );
               }
+            }
 
-              // 6. Update last reset date
-              final saveDateResult = await repository.saveLastResetDate(now);
-              return saveDateResult.fold(
-                (failure) => Left(failure),
-                (_) => const Right(true),
+            // 3. Increment day count by actual days elapsed
+            final incrementResult = await repository.incrementDayCount(
+              daysDiff > 0 ? daysDiff : 1,
+            );
+            if (incrementResult.isLeft()) {
+              return Left(
+                incrementResult.fold(
+                  (failure) => failure,
+                  (_) => throw StateError('Unreachable'),
+                ),
               );
-            },
-          );
-        }
-        return const Right(false);
+            }
+
+            // 4. Update last reset date
+            final saveDateResult = await repository.saveLastResetDate(now);
+            return saveDateResult.fold(
+              (failure) => Left(failure),
+              (_) => const Right(true),
+            );
+          },
+        );
       },
     );
   }

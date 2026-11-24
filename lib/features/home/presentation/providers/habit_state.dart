@@ -1,4 +1,5 @@
 import 'package:habit_tracker/core/error/failures.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/data/models/date_time.dart';
 import 'package:habit_tracker/features/home/domain/entities/habit_entity.dart';
 
@@ -129,7 +130,8 @@ class HabitState {
       try {
         DateTime storedDate = createDateTimeObject(storedStartDay);
         return minDate.isBefore(storedDate) ? minDateStr : storedStartDay;
-      } catch (_) {
+      } catch (e) {
+        AppLogger.warning('Invalid storedStartDay date string ($storedStartDay), falling back to minDateStr: $e', tag: 'HabitState');
         return minDateStr;
       }
     }
