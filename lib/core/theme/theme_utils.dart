@@ -73,6 +73,15 @@ class ThemeUtils {
         surfaceContainerLowest: surfaceColor,
         surfaceContainerHighest: surfaceColor.withValues(alpha: 0.7),
       ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+        },
+      ),
       extensions: [
         AppThemeColors.fromTheme(
           isDark: brightness == Brightness.dark,

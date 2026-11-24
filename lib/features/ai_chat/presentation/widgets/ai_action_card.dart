@@ -11,12 +11,14 @@ import 'package:habit_tracker/generated/l10n.dart';
 class AiActionCard extends StatefulWidget {
   final AiActionEntity action;
   final VoidCallback? onUndo;
+  final VoidCallback? onRetry;
   final VoidCallback? onViewInHome;
 
   const AiActionCard({
     super.key,
     required this.action,
     this.onUndo,
+    this.onRetry,
     this.onViewInHome,
   });
 
@@ -32,6 +34,8 @@ class _AiActionCardState extends State<AiActionCard>
   late final Animation<double> _iconPopAnimation;
   late final Animation<double> _pulseRingAnimation;
   late final Animation<double> _checkScaleAnimation;
+
+  bool get _isFailed => widget.action.status == AiActionStatus.failed;
 
   bool get _isMarkedIncomplete =>
       widget.action.type == AiActionType.completeHabit &&
@@ -80,6 +84,10 @@ class _AiActionCardState extends State<AiActionCard>
   }
 
   Color _getActionColor(ColorScheme colorScheme) {
+    if (_isFailed) {
+      return colorScheme.error;
+    }
+
     switch (widget.action.type) {
       case AiActionType.completeHabit:
         return _isMarkedIncomplete
@@ -101,6 +109,10 @@ class _AiActionCardState extends State<AiActionCard>
   }
 
   IconData _getActionIcon() {
+    if (_isFailed) {
+      return Icons.error_outline_rounded;
+    }
+
     switch (widget.action.type) {
       case AiActionType.completeHabit:
         return _isMarkedIncomplete
@@ -122,6 +134,13 @@ class _AiActionCardState extends State<AiActionCard>
   }
 
   String _getActionHeader(BuildContext context) {
+    if (_isFailed) {
+      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+      return widget.action.title.isNotEmpty
+          ? widget.action.title
+          : (isArabic ? 'فشل تنفيذ الإجراء' : 'Action Failed');
+    }
+
     final s = S.of(context);
     switch (widget.action.type) {
       case AiActionType.completeHabit:
@@ -150,7 +169,11 @@ class _AiActionCardState extends State<AiActionCard>
     final colorScheme = theme.colorScheme;
     final accentColor = _getActionColor(colorScheme);
     final isUndone = widget.action.status == AiActionStatus.undone;
+    final isFailed = _isFailed;
     final isCompletedType = widget.action.type == AiActionType.completeHabit;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final errorMsg = widget.action.payload['error']?.toString() ??
+        widget.action.payload['message']?.toString();
 
     return FadeTransition(
       opacity: _fadeAnimation,
@@ -161,7 +184,9 @@ class _AiActionCardState extends State<AiActionCard>
           width: double.infinity,
           decoration: BoxDecoration(
             color: Color.alphaBlend(
-              accentColor.withValues(alpha: isDark ? 0.09 : 0.05),
+              accentColor.withValues(
+                alpha: isDark ? (isFailed ? 0.12 : 0.09) : (isFailed ? 0.08 : 0.05),
+              ),
               theme.cardColor,
             ),
             borderRadius: AppRadius.mdRadius,
@@ -169,7 +194,11 @@ class _AiActionCardState extends State<AiActionCard>
             border: Border.all(
               color: isUndone
                   ? theme.dividerColor.withValues(alpha: 0.2)
-                  : accentColor.withValues(alpha: isDark ? 0.35 : 0.28),
+                  : accentColor.withValues(
+                      alpha: isDark
+                          ? (isFailed ? 0.45 : 0.35)
+                          : (isFailed ? 0.38 : 0.28),
+                    ),
               width: 1.2,
             ),
           ),
@@ -188,7 +217,10 @@ class _AiActionCardState extends State<AiActionCard>
                       Stack(
                         alignment: Alignment.center,
                         children: [
-                          if (isCompletedType && !_isMarkedIncomplete && !isUndone)
+                          if (isCompletedType &&
+                              !_isMarkedIncomplete &&
+                              !isUndone &&
+                              !isFailed)
                             AnimatedBuilder(
                               animation: _pulseRingAnimation,
                               builder: (context, _) {
@@ -211,14 +243,16 @@ class _AiActionCardState extends State<AiActionCard>
                           ScaleTransition(
                             scale: _iconPopAnimation,
                             child: Container(
-                              width: isCompletedType ? 36 : 32,
-                              height: isCompletedType ? 36 : 32,
+                              width: (isCompletedType || isFailed) ? 36 : 32,
+                              height: (isCompletedType || isFailed) ? 36 : 32,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: isUndone
                                     ? theme.disabledColor.withValues(alpha: 0.2)
                                     : Color.alphaBlend(
-                                        accentColor.withValues(alpha: 0.16),
+                                        accentColor.withValues(
+                                          alpha: isFailed ? 0.22 : 0.16,
+                                        ),
                                         theme.scaffoldBackgroundColor,
                                       ),
                                 boxShadow: isUndone
@@ -234,19 +268,24 @@ class _AiActionCardState extends State<AiActionCard>
                                       ],
                                 border: Border.all(
                                   color: isUndone
-                                      ? theme.disabledColor.withValues(alpha: 0.3)
+                                      ? theme.disabledColor
+                                          .withValues(alpha: 0.3)
                                       : accentColor.withValues(alpha: 0.5),
                                   width: 1.2,
                                 ),
                               ),
                               child: ScaleTransition(
-                                scale: (isCompletedType && !isUndone)
+                                scale: (isCompletedType && !isUndone && !isFailed)
                                     ? _checkScaleAnimation
                                     : const AlwaysStoppedAnimation(1.0),
                                 child: Icon(
-                                  isUndone ? Icons.undo_rounded : _getActionIcon(),
-                                  size: isCompletedType ? 20 : 18,
-                                  color: isUndone ? theme.disabledColor : accentColor,
+                                  isUndone
+                                      ? Icons.undo_rounded
+                                      : _getActionIcon(),
+                                  size: (isCompletedType || isFailed) ? 20 : 18,
+                                  color: isUndone
+                                      ? theme.disabledColor
+                                      : accentColor,
                                 ),
                               ),
                             ),
@@ -267,12 +306,34 @@ class _AiActionCardState extends State<AiActionCard>
                                 fontWeight: FontWeight.bold,
                                 color: isUndone
                                     ? theme.disabledColor
-                                    : (isCompletedType
-                                        ? accentColor
-                                        : colorScheme.onSurface),
+                                    : (isFailed
+                                        ? colorScheme.error
+                                        : (isCompletedType
+                                            ? accentColor
+                                            : colorScheme.onSurface)),
                               ),
                             ),
-                            if (isCompletedType && !_isMarkedIncomplete && !isUndone) ...[
+                            if (isFailed) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                (errorMsg != null && errorMsg.isNotEmpty)
+                                    ? errorMsg
+                                    : (isArabic
+                                        ? 'تعذر إتمام الإجراء'
+                                        : 'Action could not be completed'),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color:
+                                      colorScheme.error.withValues(alpha: 0.85),
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ] else if (isCompletedType &&
+                                !_isMarkedIncomplete &&
+                                !isUndone &&
+                                !isFailed) ...[
                               const SizedBox(height: 2),
                               Text(
                                 S.of(context).aiActionCelebrationTitle,
@@ -286,10 +347,19 @@ class _AiActionCardState extends State<AiActionCard>
                           ],
                         ),
                       ),
-                      if (isCompletedType && !_isMarkedIncomplete && !isUndone)
+                      if (isCompletedType &&
+                          !_isMarkedIncomplete &&
+                          !isUndone &&
+                          !isFailed)
                         const Icon(
                           Icons.auto_awesome,
                           color: Color(0xFF10B981),
+                          size: 16,
+                        ),
+                      if (isFailed)
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          color: colorScheme.error,
                           size: 16,
                         ),
                     ],
@@ -298,15 +368,36 @@ class _AiActionCardState extends State<AiActionCard>
                   const SizedBox(height: 10),
 
                   // ── Target Details (Habit Name / Routine / Reminder) ─────
-                  _buildContentBody(context, theme, isDark, accentColor, isUndone),
+                  _buildContentBody(
+                    context,
+                    theme,
+                    isDark,
+                    accentColor,
+                    isUndone,
+                    isFailed,
+                  ),
 
                   // ── Action Buttons Footer ────────────────────────────────
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      // View in Home Button
-                      if (widget.onViewInHome != null) ...[
+                      // Retry Button on Failure
+                      if (isFailed && widget.onRetry != null) ...[
+                        _NeumorphicActionMiniButton(
+                          label: S.of(context).retry,
+                          icon: Icons.refresh_rounded,
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            widget.onRetry?.call();
+                          },
+                          accentColor: colorScheme.error,
+                          isDark: isDark,
+                        ),
+                      ],
+
+                      // View in Home Button (only for successful non-failed actions)
+                      if (!isFailed && widget.onViewInHome != null) ...[
                         _NeumorphicActionMiniButton(
                           label: S.of(context).aiActionViewInHome,
                           icon: Icons.open_in_new_rounded,
@@ -317,8 +408,8 @@ class _AiActionCardState extends State<AiActionCard>
                         const SizedBox(width: 8),
                       ],
 
-                      // Undo Button
-                      if (widget.onUndo != null && !isUndone) ...[
+                      // Undo Button (only for successful non-failed actions)
+                      if (!isFailed && widget.onUndo != null && !isUndone) ...[
                         _NeumorphicActionMiniButton(
                           label: S.of(context).aiActionUndo,
                           icon: Icons.undo_rounded,
@@ -347,10 +438,12 @@ class _AiActionCardState extends State<AiActionCard>
     bool isDark,
     Color accentColor,
     bool isUndone,
+    bool isFailed,
   ) {
     final habitName = widget.action.habitName;
     final habitNames = widget.action.habitNames;
 
+    // Routine display
     if (widget.action.type == AiActionType.createRoutine &&
         habitNames != null &&
         habitNames.isNotEmpty) {
@@ -371,7 +464,9 @@ class _AiActionCardState extends State<AiActionCard>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: isDark ? 0.2 : 0.1),
+                    color: accentColor.withValues(
+                      alpha: isDark ? 0.2 : 0.1,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: accentColor.withValues(alpha: 0.3),
@@ -384,6 +479,7 @@ class _AiActionCardState extends State<AiActionCard>
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: isDark ? Colors.white : Colors.black87,
+                      decoration: isFailed ? TextDecoration.lineThrough : null,
                     ),
                   ),
                 ),
@@ -393,9 +489,11 @@ class _AiActionCardState extends State<AiActionCard>
       );
     }
 
+    // Update habit display
     if (widget.action.type == AiActionType.updateHabit) {
       final oldName = widget.action.payload['oldName']?.toString() ?? '';
-      final newName = widget.action.payload['newName']?.toString() ?? habitName ?? '';
+      final newName =
+          widget.action.payload['newName']?.toString() ?? habitName ?? '';
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -429,7 +527,7 @@ class _AiActionCardState extends State<AiActionCard>
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: accentColor,
+                  color: isFailed ? theme.colorScheme.error : accentColor,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -439,6 +537,7 @@ class _AiActionCardState extends State<AiActionCard>
       );
     }
 
+    // Reminder display
     if (widget.action.type == AiActionType.scheduleReminder) {
       final timeStr = widget.action.payload['time']?.toString() ?? '';
       return Container(
@@ -454,9 +553,10 @@ class _AiActionCardState extends State<AiActionCard>
             Expanded(
               child: Text(
                 habitName ?? '',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
+                  decoration: isFailed ? TextDecoration.lineThrough : null,
                 ),
               ),
             ),
@@ -489,6 +589,47 @@ class _AiActionCardState extends State<AiActionCard>
       );
     }
 
+    // Performance analytics display
+    if (widget.action.type == AiActionType.analyzePerformance) {
+      final payload = widget.action.payload;
+      final totalHabits = payload['totalHabits']?.toString() ?? '0';
+      final completedToday = payload['completedToday']?.toString() ?? '0';
+      final currentStreak = payload['currentStreak']?.toString() ?? '0';
+      final evaluatedDays = payload['evaluatedDays']?.toString() ?? '30';
+      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
+          borderRadius: AppRadius.smRadius,
+          boxShadow: AppShadows.insetWell(isDark: isDark),
+        ),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            _buildStatChip(
+              Icons.calendar_today_rounded,
+              isArabic ? '$evaluatedDays يوم' : '$evaluatedDays days',
+              accentColor,
+            ),
+            _buildStatChip(
+              Icons.local_fire_department_rounded,
+              isArabic ? '$currentStreak سلسلة' : '$currentStreak streak',
+              const Color(0xFFF59E0B),
+            ),
+            _buildStatChip(
+              Icons.task_alt_rounded,
+              '$completedToday / $totalHabits',
+              const Color(0xFF10B981),
+            ),
+          ],
+        ),
+      );
+    }
+
     // Default single habit display (e.g. create, complete, delete)
     if (habitName != null && habitName.isNotEmpty) {
       return Container(
@@ -505,15 +646,19 @@ class _AiActionCardState extends State<AiActionCard>
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 8),
                 child: Icon(
-                  _isMarkedIncomplete
-                      ? Icons.remove_circle_outline_rounded
-                      : Icons.done_all_rounded,
+                  isFailed
+                      ? Icons.error_outline_rounded
+                      : (_isMarkedIncomplete
+                          ? Icons.remove_circle_outline_rounded
+                          : Icons.done_all_rounded),
                   size: 16,
                   color: isUndone
                       ? theme.disabledColor
-                      : (_isMarkedIncomplete
-                          ? const Color(0xFFF59E0B)
-                          : const Color(0xFF10B981)),
+                      : (isFailed
+                          ? theme.colorScheme.error
+                          : (_isMarkedIncomplete
+                              ? const Color(0xFFF59E0B)
+                              : const Color(0xFF10B981))),
                 ),
               ),
             Expanded(
@@ -524,12 +669,16 @@ class _AiActionCardState extends State<AiActionCard>
                   fontWeight: FontWeight.w600,
                   color: isUndone
                       ? theme.disabledColor
-                      : theme.colorScheme.onSurface,
-                  decoration: (widget.action.type == AiActionType.completeHabit &&
-                          !isUndone &&
-                          !_isMarkedIncomplete)
+                      : (isFailed
+                          ? theme.colorScheme.error
+                          : theme.colorScheme.onSurface),
+                  decoration: isFailed
                       ? TextDecoration.none
-                      : (isUndone ? TextDecoration.lineThrough : null),
+                      : ((widget.action.type == AiActionType.completeHabit &&
+                              !isUndone &&
+                              !_isMarkedIncomplete)
+                          ? TextDecoration.none
+                          : (isUndone ? TextDecoration.lineThrough : null)),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -540,6 +689,35 @@ class _AiActionCardState extends State<AiActionCard>
     }
 
     return const SizedBox.shrink();
+  }
+
+  Widget _buildStatChip(IconData icon, String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: color.withValues(alpha: 0.3),
+          width: 0.8,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

@@ -1,4 +1,5 @@
 import 'package:habit_tracker/core/storage/key_value_storage.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../models/habit_stats_model.dart';
 
 abstract class HabitStatsLocalDataSource {
@@ -26,7 +27,9 @@ class HabitStatsLocalDataSourceImpl implements HabitStatsLocalDataSource {
       if (raw != null) {
         return HabitStatsModel.fromMap(raw);
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to retrieve cached stats', tag: 'HabitStatsLocalDataSource', error: e, stackTrace: stack);
+    }
     return null;
   }
 
@@ -35,7 +38,9 @@ class HabitStatsLocalDataSourceImpl implements HabitStatsLocalDataSource {
     try {
       if (storage == null) return;
       await storage!.setJson(statsCacheKey, stats.toMap());
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to cache stats', tag: 'HabitStatsLocalDataSource', error: e, stackTrace: stack);
+    }
   }
 
   @override
@@ -43,6 +48,8 @@ class HabitStatsLocalDataSourceImpl implements HabitStatsLocalDataSource {
     try {
       if (storage == null) return;
       await storage!.remove(statsCacheKey);
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to clear cached stats', tag: 'HabitStatsLocalDataSource', error: e, stackTrace: stack);
+    }
   }
 }

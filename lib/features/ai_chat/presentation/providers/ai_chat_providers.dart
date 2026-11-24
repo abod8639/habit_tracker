@@ -13,6 +13,7 @@ import 'package:habit_tracker/core/services/gemini_service.dart';
 import 'package:habit_tracker/core/services/notification_service.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_local_datasource.dart';
 import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_remote_datasource.dart';
 import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_tools.dart';
@@ -152,7 +153,8 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
   Future<HabitContextDto?> _getHabitContextSafe() async {
     try {
       return await ref.read(habitFacadeProvider).getHabitContext();
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to load habit context for AI chat session', tag: 'AiChatNotifier', error: e, stackTrace: stack);
       return null;
     }
   }
@@ -243,7 +245,9 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
         if (newSummary != null && newSummary.trim().isNotEmpty) {
           await _chatRepository.updateSessionSummary(newSummary);
         }
-      } catch (_) {}
+      } catch (e, stack) {
+        AppLogger.warning('Background conversation summary update failed', tag: 'AiChatNotifier', error: e, stackTrace: stack);
+      }
     });
   }
 
@@ -886,7 +890,9 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
             await NotificationService()
                 .flutterLocalNotificationsPlugin
                 .cancel(id: notifId);
-          } catch (_) {}
+          } catch (e, stack) {
+            AppLogger.warning('Failed to cancel reminder on action undo', tag: 'AiChatNotifier', error: e, stackTrace: stack);
+          }
           break;
 
         case AiActionType.analyzePerformance:

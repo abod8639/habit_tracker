@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:habit_tracker/features/auth/data/datasources/auth_local_datasource_impl.dart';
 import 'package:habit_tracker/features/auth/data/datasources/auth_remote_datasource.dart';
@@ -352,7 +353,9 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       final fcm = ref.read(fcmServiceProvider);
       try {
         await fcm?.clearTokenFromFirestore();
-      } catch (_) {}
+      } catch (e, stack) {
+        AppLogger.warning('Failed to clear FCM token from Firestore during sign out', tag: 'AuthNotifier', error: e, stackTrace: stack);
+      }
 
       final localData = ref.read(habitLocalDataSourceProvider);
       await localData.clearAllData();
