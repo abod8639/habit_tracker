@@ -10,6 +10,7 @@ import 'tables/app_metadata_table.dart';
 import 'tables/chat_sessions_table.dart';
 import 'tables/chat_messages_table.dart';
 import 'tables/user_memories_table.dart';
+import '../utils/app_logger.dart';
 import 'daos/habit_dao.dart';
 import 'daos/habit_history_dao.dart';
 import 'daos/ai_chat_dao.dart';
@@ -31,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -46,30 +47,99 @@ class AppDatabase extends _$AppDatabase {
           // Safely create only newly introduced tables if upgrading from v1
           try {
             await m.createTable(habitCompletions);
-          } catch (_) {}
+          } catch (e, stack) {
+            AppLogger.warning('Failed to create habitCompletions table during v$from migration', tag: 'AppDatabase', error: e, stackTrace: stack);
+          }
           try {
             await m.createTable(appMetadata);
-          } catch (_) {}
+          } catch (e, stack) {
+            AppLogger.warning('Failed to create appMetadata table during v$from migration', tag: 'AppDatabase', error: e, stackTrace: stack);
+          }
         }
         if (from < 3) {
           try {
             await m.createTable(chatSessions);
-          } catch (_) {}
+          } catch (e, stack) {
+            AppLogger.warning('Failed to create chatSessions table during v$from migration', tag: 'AppDatabase', error: e, stackTrace: stack);
+          }
           try {
             await m.createTable(chatMessages);
-          } catch (_) {}
+          } catch (e, stack) {
+            AppLogger.warning('Failed to create chatMessages table during v$from migration', tag: 'AppDatabase', error: e, stackTrace: stack);
+          }
           try {
             await m.createTable(userMemories);
-          } catch (_) {}
+          } catch (e, stack) {
+            AppLogger.warning('Failed to create userMemories table during v$from migration', tag: 'AppDatabase', error: e, stackTrace: stack);
+          }
           await _createFts5Tables();
+        }
+        if (from < 4) {
+          await ensureHabitCompletionsHasNoForeignKey();
         }
       },
       beforeOpen: (details) async {
-        // Enable WAL mode for high performance concurrency & enforce foreign key constraints
-        await customStatement('PRAGMA foreign_keys = ON;');
+        // Enable WAL mode for high performance concurrency
         await customStatement('PRAGMA journal_mode = WAL;');
+        // Remove legacy foreign key constraint from habit_completions if present
+        await ensureHabitCompletionsHasNoForeignKey();
+        await customStatement('PRAGMA foreign_keys = ON;');
       },
     );
+  }
+
+  /// Removes any legacy foreign key constraint on [habit_completions] referencing [habits].
+  /// In SQLite, foreign keys on history tables prevent syncing completions for deleted habits.
+  Future<void> ensureHabitCompletionsHasNoForeignKey() async {
+    try {
+      final fkList = await customSelect(
+        'PRAGMA foreign_key_list(habit_completions);',
+      ).get();
+      final hasHabitFk = fkList.any(
+        (row) => row.data['table']?.toString().toLowerCase() == 'habits',
+      );
+      if (!hasHabitFk) return;
+
+      AppLogger.info(
+        'Detected legacy foreign key on habit_completions. Rebuilding table without foreign key...',
+        tag: 'AppDatabase',
+      );
+
+      await customStatement('PRAGMA foreign_keys = OFF;');
+      await transaction(() async {
+        await customStatement('''
+          CREATE TABLE IF NOT EXISTS habit_completions_temp (
+            habit_id TEXT NOT NULL,
+            date_str TEXT NOT NULL,
+            is_completed INTEGER NOT NULL DEFAULT 1,
+            PRIMARY KEY (habit_id, date_str)
+          );
+        ''');
+
+        await customStatement('''
+          INSERT OR IGNORE INTO habit_completions_temp (habit_id, date_str, is_completed)
+          SELECT habit_id, date_str, is_completed FROM habit_completions;
+        ''');
+
+        await customStatement('DROP TABLE IF EXISTS habit_completions;');
+        await customStatement('ALTER TABLE habit_completions_temp RENAME TO habit_completions;');
+
+        await customStatement('CREATE INDEX IF NOT EXISTS idx_completions_date ON habit_completions (date_str);');
+        await customStatement('CREATE INDEX IF NOT EXISTS idx_completions_habit ON habit_completions (habit_id);');
+      });
+      await customStatement('PRAGMA foreign_keys = ON;');
+      AppLogger.info(
+        'Successfully migrated habit_completions to remove legacy foreign key',
+        tag: 'AppDatabase',
+      );
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to migrate habit_completions foreign key: $e',
+        tag: 'AppDatabase',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   Future<void> _createFts5Tables() async {
@@ -88,8 +158,8 @@ class AppDatabase extends _$AppDatabase {
           DELETE FROM chat_messages_fts WHERE message_id = old.id;
         END;
       ''');
-    } catch (_) {
-      // Graceful fallback if SQLite engine environment lacks FTS5 module
+    } catch (e, stack) {
+      AppLogger.warning('FTS5 virtual tables could not be created; fallback to LIKE queries will be used', tag: 'AppDatabase', error: e, stackTrace: stack);
     }
   }
 
@@ -100,8 +170,8 @@ class AppDatabase extends _$AppDatabase {
         final dbFolder = await getApplicationDocumentsDirectory();
         final file = File(p.join(dbFolder.path, 'habit_tracker.sqlite'));
         return NativeDatabase.createInBackground(file);
-      } catch (_) {
-        // In-memory fallback prevents crash during headless test or restricted file system
+      } catch (e, stack) {
+        AppLogger.error('Failed to open database on filesystem, falling back to in-memory database', tag: 'AppDatabase', error: e, stackTrace: stack);
         return NativeDatabase.memory();
       }
     });
@@ -114,7 +184,8 @@ class AppDatabase extends _$AppDatabase {
         const Duration(seconds: 3),
       );
       return res.data.isNotEmpty;
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Database ping failed', tag: 'AppDatabase', error: e, stackTrace: stack);
       return false;
     }
   }

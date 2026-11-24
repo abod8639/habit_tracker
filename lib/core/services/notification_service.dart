@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import '../utils/app_logger.dart';
 
 class NotificationService {
   static NotificationService? _instance;
@@ -42,7 +43,9 @@ class NotificationService {
       debugPrint('NotificationService: Error getting timezone: $e');
       try {
         tz.setLocalLocation(tz.getLocation('UTC'));
-      } catch (_) {}
+      } catch (err, stack) {
+        AppLogger.error('Failed to set UTC timezone fallback', tag: 'NotificationService', error: err, stackTrace: stack);
+      }
     }
 
     const fln.AndroidInitializationSettings initializationSettingsAndroid =
@@ -351,7 +354,8 @@ class NotificationService {
     if (androidPlugin != null) {
       try {
         canExact = await androidPlugin.canScheduleExactNotifications() ?? false;
-      } catch (_) {
+      } catch (e, stack) {
+        AppLogger.warning('Failed to query exact notification scheduling permission', tag: 'NotificationService', error: e, stackTrace: stack);
         canExact = false;
       }
     }

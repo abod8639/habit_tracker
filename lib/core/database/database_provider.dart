@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
 import 'package:habit_tracker/core/init/app_initializer.dart';
+import '../utils/app_logger.dart';
 import 'app_database.dart';
 import 'daos/habit_dao.dart';
 import 'daos/habit_history_dao.dart';
@@ -14,7 +15,8 @@ import 'daos/ai_chat_dao.dart';
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   try {
     return AppInitializer.database;
-  } catch (_) {
+  } catch (e, stack) {
+    AppLogger.warning('AppInitializer.database not accessible, initializing fallback in-memory database', tag: 'DatabaseProvider', error: e, stackTrace: stack);
     final db = AppDatabase(NativeDatabase.memory());
     ref.onDispose(() {
       db.close();

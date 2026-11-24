@@ -46,6 +46,25 @@ abstract class IHabitFacade {
 
   /// Retrieves list of existing habit names for deduplication.
   Future<List<String>> getExistingHabitNames();
+
+  /// Adds a single habit by name and returns whether creation succeeded.
+  Future<bool> addSingleHabit(String name);
+
+  /// Finds an existing habit by name or fuzzy/normalized matching.
+  Future<HabitSummaryDto?> findHabitByName(String name);
+
+  /// Toggles completion status of a habit by name.
+  /// If [isCompleted] is provided, sets to that status; otherwise inverts it.
+  Future<bool> toggleHabitByName(String name, {bool? isCompleted});
+
+  /// Updates or renames an existing habit by name.
+  Future<bool> editHabitByName(String oldName, String newName);
+
+  /// Deletes a habit by name and returns whether deletion succeeded.
+  Future<bool> deleteHabitByName(String name);
+
+  /// Retrieves performance and behavioral analytics for habits over [days].
+  Future<Map<String, dynamic>> getHabitPerformanceAnalytics({int days = 30});
 }
 
 /// Factory function signature for creating [IHabitFacade].
