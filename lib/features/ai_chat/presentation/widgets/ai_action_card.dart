@@ -1,13 +1,15 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
-import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
+import 'package:habit_tracker/core/theme/theme_utils.dart';
 import 'package:habit_tracker/features/ai_chat/domain/entities/ai_action_entity.dart';
 import 'package:habit_tracker/generated/l10n.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Tactile, Neumorphic Action Card displayed inside AI Chat messages.
-/// Features specialized smooth animations and elegant UI for habit completion,
-/// batch routines, reminders, and interactive Undo support.
+/// Compact, pill-style Action Banner displayed inside AI Chat messages.
+/// Keeps a minimal single-row footprint with a circular status icon,
+/// concise title + inline badge, metadata subtitle, and icon-only quick actions.
 class AiActionCard extends StatefulWidget {
   final AiActionEntity action;
   final VoidCallback? onUndo;
@@ -29,13 +31,11 @@ class AiActionCard extends StatefulWidget {
 class _AiActionCardState extends State<AiActionCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animController;
-  late final Animation<double> _scaleAnimation;
   late final Animation<double> _fadeAnimation;
-  late final Animation<double> _iconPopAnimation;
-  late final Animation<double> _pulseRingAnimation;
-  late final Animation<double> _checkScaleAnimation;
+  late final Animation<double> _scaleAnimation;
 
   bool get _isFailed => widget.action.status == AiActionStatus.failed;
+  bool get _isUndone => widget.action.status == AiActionStatus.undone;
 
   bool get _isMarkedIncomplete =>
       widget.action.type == AiActionType.completeHabit &&
@@ -46,34 +46,15 @@ class _AiActionCardState extends State<AiActionCard>
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 280),
     );
-
     _fadeAnimation = CurvedAnimation(
       parent: _animController,
-      curve: const Interval(0.0, 0.65, curve: Curves.easeOut),
+      curve: Curves.easeOut,
     );
-
-    _scaleAnimation = CurvedAnimation(
-      parent: _animController,
-      curve: const Interval(0.0, 0.75, curve: Curves.easeOutBack),
+    _scaleAnimation = Tween<double>(begin: 0.96, end: 1.0).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
     );
-
-    _iconPopAnimation = CurvedAnimation(
-      parent: _animController,
-      curve: const Interval(0.25, 0.90, curve: Curves.elasticOut),
-    );
-
-    _pulseRingAnimation = CurvedAnimation(
-      parent: _animController,
-      curve: const Interval(0.20, 0.85, curve: Curves.easeOut),
-    );
-
-    _checkScaleAnimation = CurvedAnimation(
-      parent: _animController,
-      curve: const Interval(0.35, 1.0, curve: Curves.elasticOut),
-    );
-
     _animController.forward();
   }
 
@@ -83,70 +64,59 @@ class _AiActionCardState extends State<AiActionCard>
     super.dispose();
   }
 
-  Color _getActionColor(ColorScheme colorScheme) {
-    if (_isFailed) {
-      return colorScheme.error;
-    }
+  Color _getActionColor(ColorScheme colorScheme, bool isDark) {
+    if (_isFailed) return colorScheme.error;
 
     switch (widget.action.type) {
       case AiActionType.completeHabit:
         return _isMarkedIncomplete
-            ? const Color(0xFFF59E0B) // Amber for uncompleted
-            : const Color(0xFF10B981); // Emerald Green for completed
+            ? AppColors.actionWarning
+            : AppColors.actionCompleted(isDark);
       case AiActionType.createHabit:
         return colorScheme.primary;
       case AiActionType.createRoutine:
-        return const Color(0xFF8B5CF6); // Indigo / Purple
+        return AppColors.actionRoutine;
       case AiActionType.updateHabit:
-        return const Color(0xFFF59E0B); // Amber / Orange
+        return AppColors.actionWarning;
       case AiActionType.deleteHabit:
         return colorScheme.error;
       case AiActionType.scheduleReminder:
-        return const Color(0xFF3B82F6); // Blue
+        return AppColors.actionReminder;
       case AiActionType.analyzePerformance:
-        return const Color(0xFF06B6D4); // Cyan
+        return AppColors.actionAnalytics;
     }
   }
 
-  IconData _getActionIcon() {
-    if (_isFailed) {
-      return Icons.error_outline_rounded;
-    }
+  IconData _getLeadingIcon() {
+    if (_isUndone) return Icons.undo_rounded;
+    if (_isFailed) return Icons.error_outline_rounded;
 
     switch (widget.action.type) {
       case AiActionType.completeHabit:
-        return _isMarkedIncomplete
-            ? Icons.replay_rounded
-            : Icons.check_circle_rounded;
+        return _isMarkedIncomplete ? Icons.replay_rounded : Icons.check_rounded;
       case AiActionType.createHabit:
         return Icons.add_task_rounded;
       case AiActionType.createRoutine:
-        return Icons.playlist_add_check_circle_rounded;
+        return Icons.playlist_add_check_rounded;
       case AiActionType.updateHabit:
-        return Icons.edit_note_rounded;
+        return Icons.edit_rounded;
       case AiActionType.deleteHabit:
         return Icons.delete_outline_rounded;
       case AiActionType.scheduleReminder:
-        return Icons.alarm_on_rounded;
+        return Icons.alarm_rounded;
       case AiActionType.analyzePerformance:
         return Icons.insights_rounded;
     }
   }
 
-  String _getActionHeader(BuildContext context) {
-    if (_isFailed) {
-      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      return widget.action.title.isNotEmpty
-          ? widget.action.title
-          : (isArabic ? 'فشل تنفيذ الإجراء' : 'Action Failed');
-    }
-
+  String _getShortActionLabel(BuildContext context) {
     final s = S.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
     switch (widget.action.type) {
       case AiActionType.completeHabit:
-        return _isMarkedIncomplete
-            ? s.incomplete
-            : s.aiActionHabitCompleted;
+        if (_isMarkedIncomplete) return s.incomplete;
+        return isArabic ? 'مكتملة' : 'Completed';
       case AiActionType.createHabit:
         return s.aiActionHabitCreated;
       case AiActionType.createRoutine:
@@ -162,643 +132,342 @@ class _AiActionCardState extends State<AiActionCard>
     }
   }
 
+  String _formatTime(DateTime timestamp, bool isArabic) {
+    final hour12 = timestamp.hour % 12 == 0 ? 12 : timestamp.hour % 12;
+    final minute = timestamp.minute.toString().padLeft(2, '0');
+    final period = timestamp.hour >= 12
+        ? (isArabic ? 'م' : 'PM')
+        : (isArabic ? 'ص' : 'AM');
+    return '$hour12:$minute $period';
+  }
+
+  String _resolveTitle(BuildContext context) {
+    final habitName = widget.action.habitName?.trim();
+
+    if (_isFailed) {
+      if (habitName != null && habitName.isNotEmpty) return habitName;
+      if (widget.action.title.isNotEmpty) return widget.action.title;
+      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+      return isArabic ? 'فشل تنفيذ الإجراء' : 'Action Failed';
+    }
+
+    switch (widget.action.type) {
+      case AiActionType.createRoutine:
+        final routineName =
+            widget.action.payload['routineName']?.toString().trim();
+        if (routineName != null && routineName.isNotEmpty) return routineName;
+        return S.of(context).aiActionRoutineCreated;
+      case AiActionType.updateHabit:
+        final newName =
+            widget.action.payload['newName']?.toString().trim() ?? habitName;
+        if (newName != null && newName.isNotEmpty) return newName;
+        return S.of(context).aiActionHabitUpdated;
+      case AiActionType.analyzePerformance:
+        return S.of(context).aiActionPerformanceAnalyzed;
+      case AiActionType.completeHabit:
+      case AiActionType.createHabit:
+      case AiActionType.deleteHabit:
+      case AiActionType.scheduleReminder:
+        if (habitName != null && habitName.isNotEmpty) return habitName;
+        return _getShortActionLabel(context);
+    }
+  }
+
+  String? _resolveBadgeText(BuildContext context, bool isArabic) {
+    if (_isUndone) return S.of(context).aiActionUndone;
+    if (_isFailed) {
+      final hasHabitName = widget.action.habitName?.trim().isNotEmpty == true;
+      if (hasHabitName && widget.action.title.isNotEmpty) {
+        return widget.action.title;
+      }
+      return null;
+    }
+
+    switch (widget.action.type) {
+      case AiActionType.completeHabit:
+        return _isMarkedIncomplete
+            ? S.of(context).incomplete
+            : (isArabic ? 'تم' : 'Done');
+      case AiActionType.createHabit:
+        return isArabic ? 'جديدة' : 'New';
+      case AiActionType.createRoutine:
+        final count = widget.action.habitNames?.length ?? 0;
+        if (count > 0) {
+          return isArabic ? '$count عادات' : '$count habits';
+        }
+        return null;
+      case AiActionType.updateHabit:
+        return isArabic ? 'معدّلة' : 'Edited';
+      case AiActionType.deleteHabit:
+        return isArabic ? 'محذوفة' : 'Deleted';
+      case AiActionType.scheduleReminder:
+        final reminderTime = widget.action.payload['time']?.toString().trim();
+        if (reminderTime != null && reminderTime.isNotEmpty) {
+          return reminderTime;
+        }
+        return null;
+      case AiActionType.analyzePerformance:
+        final payload = widget.action.payload;
+        final completedToday = payload['completedToday']?.toString() ?? '0';
+        final totalHabits = payload['totalHabits']?.toString() ?? '0';
+        return '$completedToday/$totalHabits';
+    }
+  }
+
+  String _resolveSubtitle(BuildContext context, bool isArabic) {
+    final timeStr = _formatTime(widget.action.timestamp, isArabic);
+
+    if (_isFailed) {
+      final errorMsg = widget.action.payload['error']?.toString().trim() ??
+          widget.action.payload['message']?.toString().trim();
+      if (errorMsg != null && errorMsg.isNotEmpty) return errorMsg;
+      return isArabic ? 'تعذر إتمام الإجراء' : 'Action could not be completed';
+    }
+
+    if (_isUndone) {
+      return '${S.of(context).aiActionUndone} · $timeStr';
+    }
+
+    switch (widget.action.type) {
+      case AiActionType.createRoutine:
+        final names = widget.action.habitNames;
+        if (names != null && names.isNotEmpty) {
+          return names.join(' · ');
+        }
+        return '${_getShortActionLabel(context)} · $timeStr';
+      case AiActionType.updateHabit:
+        final oldName = widget.action.payload['oldName']?.toString().trim();
+        if (oldName != null && oldName.isNotEmpty) {
+          return '$oldName · $timeStr';
+        }
+        return '${_getShortActionLabel(context)} · $timeStr';
+      case AiActionType.analyzePerformance:
+        final payload = widget.action.payload;
+        final evaluatedDays = payload['evaluatedDays']?.toString() ?? '30';
+        final currentStreak = payload['currentStreak']?.toString() ?? '0';
+        return isArabic
+            ? '$evaluatedDays يوم · $currentStreak سلسلة · $timeStr'
+            : '$evaluatedDays days · $currentStreak streak · $timeStr';
+      case AiActionType.completeHabit:
+      case AiActionType.createHabit:
+      case AiActionType.deleteHabit:
+      case AiActionType.scheduleReminder:
+        return '${_getShortActionLabel(context)} · $timeStr';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final colorScheme = theme.colorScheme;
-    final accentColor = _getActionColor(colorScheme);
-    final isUndone = widget.action.status == AiActionStatus.undone;
-    final isFailed = _isFailed;
-    final isCompletedType = widget.action.type == AiActionType.completeHabit;
+    final theme = context.theme;
+    final isDark = context.isDark;
+    final colorScheme = context.colorScheme;
+    final appColors = context.appColors;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final errorMsg = widget.action.payload['error']?.toString() ??
-        widget.action.payload['message']?.toString();
+    final accentColor = _getActionColor(colorScheme, isDark);
+
+    final bgAlpha = _isUndone
+        ? 0.04
+        : (_isFailed ? (isDark ? 0.14 : 0.09) : (isDark ? 0.11 : 0.07));
+    final borderAlpha =
+        _isUndone ? 0.16 : (_isFailed ? 0.42 : (isDark ? 0.34 : 0.24));
+    final iconFgColor = _isUndone
+        ? theme.disabledColor
+        : ThemeUtils.getContrastColor(accentColor);
+
+    final title = _resolveTitle(context);
+    final badgeText = _resolveBadgeText(context, isArabic);
+    final subtitle = _resolveSubtitle(context, isArabic);
+
+    final showRetry = _isFailed && widget.onRetry != null;
+    final showViewInHome = !_isFailed && widget.onViewInHome != null;
+    final showUndo = !_isFailed && widget.onUndo != null && !_isUndone;
 
     return FadeTransition(
       opacity: _fadeAnimation,
       child: ScaleTransition(
         scale: _scaleAnimation,
         child: Container(
-          margin: const EdgeInsets.only(top: 10),
           width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: Color.alphaBlend(
-              accentColor.withValues(
-                alpha: isDark ? (isFailed ? 0.12 : 0.09) : (isFailed ? 0.08 : 0.05),
-              ),
+              accentColor.withValues(alpha: bgAlpha),
               theme.cardColor,
             ),
-            borderRadius: AppRadius.mdRadius,
-            boxShadow: AppShadows.softCard(isDark: isDark),
+            borderRadius: AppRadius.badgeRadius,
             border: Border.all(
-              color: isUndone
-                  ? theme.dividerColor.withValues(alpha: 0.2)
-                  : accentColor.withValues(
-                      alpha: isDark
-                          ? (isFailed ? 0.45 : 0.35)
-                          : (isFailed ? 0.38 : 0.28),
-                    ),
-              width: 1.2,
+              color: (_isUndone ? theme.dividerColor : accentColor)
+                  .withValues(alpha: borderAlpha),
+              width: 1.0,
             ),
           ),
-          // 
-          child: ClipRRect(
-            borderRadius: AppRadius.mdRadius,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // ── Header Row ───────────────────────────────────────────
-                  Row(
-                    children: [
-                      // Animated Icon Orb with celebratory glowing halo
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          if (isCompletedType &&
-                              !_isMarkedIncomplete &&
-                              !isUndone &&
-                              !isFailed)
-                            AnimatedBuilder(
-                              animation: _pulseRingAnimation,
-                              builder: (context, _) {
-                                final pulseVal = _pulseRingAnimation.value;
-                                return Container(
-                                  width: 36 + (14 * pulseVal),
-                                  height: 36 + (14 * pulseVal),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: accentColor.withValues(
-                                        alpha: (1.0 - pulseVal) * 0.45,
-                                      ),
-                                      width: 2.0,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ScaleTransition(
-                            scale: _iconPopAnimation,
-                            child: Container(
-                              width: (isCompletedType || isFailed) ? 36 : 32,
-                              height: (isCompletedType || isFailed) ? 36 : 32,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: isUndone
-                                    ? theme.disabledColor.withValues(alpha: 0.2)
-                                    : Color.alphaBlend(
-                                        accentColor.withValues(
-                                          alpha: isFailed ? 0.22 : 0.16,
-                                        ),
-                                        theme.scaffoldBackgroundColor,
-                                      ),
-                                boxShadow: isUndone
-                                    ? null
-                                    : [
-                                        BoxShadow(
-                                          color: accentColor.withValues(
-                                            alpha: isDark ? 0.40 : 0.25,
-                                          ),
-                                          blurRadius: 8,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
-                                border: Border.all(
-                                  color: isUndone
-                                      ? theme.disabledColor
-                                          .withValues(alpha: 0.3)
-                                      : accentColor.withValues(alpha: 0.5),
-                                  width: 1.2,
-                                ),
-                              ),
-                              child: ScaleTransition(
-                                scale: (isCompletedType && !isUndone && !isFailed)
-                                    ? _checkScaleAnimation
-                                    : const AlwaysStoppedAnimation(1.0),
-                                child: Icon(
-                                  isUndone
-                                      ? Icons.undo_rounded
-                                      : _getActionIcon(),
-                                  size: (isCompletedType || isFailed) ? 20 : 18,
-                                  color: isUndone
-                                      ? theme.disabledColor
-                                      : accentColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isUndone
-                                  ? S.of(context).aiActionUndone
-                                  : _getActionHeader(context),
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.bold,
-                                color: isUndone
-                                    ? theme.disabledColor
-                                    : (isFailed
-                                        ? colorScheme.error
-                                        : (isCompletedType
-                                            ? accentColor
-                                            : colorScheme.onSurface)),
-                              ),
-                            ),
-                            if (isFailed) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                (errorMsg != null && errorMsg.isNotEmpty)
-                                    ? errorMsg
-                                    : (isArabic
-                                        ? 'تعذر إتمام الإجراء'
-                                        : 'Action could not be completed'),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                  color:
-                                      colorScheme.error.withValues(alpha: 0.85),
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ] else if (isCompletedType &&
-                                !_isMarkedIncomplete &&
-                                !isUndone &&
-                                !isFailed) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                S.of(context).aiActionCelebrationTitle,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                  color: accentColor.withValues(alpha: 0.85),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (isCompletedType &&
-                          !_isMarkedIncomplete &&
-                          !isUndone &&
-                          !isFailed)
-                        const Icon(
-                          Icons.auto_awesome,
-                          color: Color(0xFF10B981),
-                          size: 16,
-                        ),
-                      if (isFailed)
-                        Icon(
-                          Icons.warning_amber_rounded,
-                          color: colorScheme.error,
-                          size: 16,
-                        ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  // ── Target Details (Habit Name / Routine / Reminder) ─────
-                  _buildContentBody(
-                    context,
-                    theme,
-                    isDark,
-                    accentColor,
-                    isUndone,
-                    isFailed,
-                  ),
-
-                  // ── Action Buttons Footer ────────────────────────────────
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      // Retry Button on Failure
-                      if (isFailed && widget.onRetry != null) ...[
-                        _NeumorphicActionMiniButton(
-                          label: S.of(context).retry,
-                          icon: Icons.refresh_rounded,
-                          onPressed: () {
-                            HapticFeedback.lightImpact();
-                            widget.onRetry?.call();
-                          },
-                          accentColor: colorScheme.error,
-                          isDark: isDark,
-                        ),
-                      ],
-
-                      // View in Home Button (only for successful non-failed actions)
-                      if (!isFailed && widget.onViewInHome != null) ...[
-                        _NeumorphicActionMiniButton(
-                          label: S.of(context).aiActionViewInHome,
-                          icon: Icons.open_in_new_rounded,
-                          onPressed: widget.onViewInHome,
-                          accentColor: colorScheme.primary,
-                          isDark: isDark,
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-
-                      // Undo Button (only for successful non-failed actions)
-                      if (!isFailed && widget.onUndo != null && !isUndone) ...[
-                        _NeumorphicActionMiniButton(
-                          label: S.of(context).aiActionUndo,
-                          icon: Icons.undo_rounded,
-                          onPressed: () {
-                            HapticFeedback.lightImpact();
-                            widget.onUndo?.call();
-                          },
-                          accentColor: const Color(0xFFEF4444),
-                          isDark: isDark,
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildContentBody(
-    BuildContext context,
-    ThemeData theme,
-    bool isDark,
-    Color accentColor,
-    bool isUndone,
-    bool isFailed,
-  ) {
-    final habitName = widget.action.habitName;
-    final habitNames = widget.action.habitNames;
-
-    // Routine display
-    if (widget.action.type == AiActionType.createRoutine &&
-        habitNames != null &&
-        habitNames.isNotEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
-          borderRadius: AppRadius.smRadius,
-          boxShadow: AppShadows.insetWell(isDark: isDark),
-        ),
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: habitNames
-              .map(
-                (name) => Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(
-                      alpha: isDark ? 0.2 : 0.1,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: accentColor.withValues(alpha: 0.3),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Text(
-                    '• $name',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : Colors.black87,
-                      decoration: isFailed ? TextDecoration.lineThrough : null,
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-      );
-    }
-
-    // Update habit display
-    if (widget.action.type == AiActionType.updateHabit) {
-      final oldName = widget.action.payload['oldName']?.toString() ?? '';
-      final newName =
-          widget.action.payload['newName']?.toString() ?? habitName ?? '';
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
-          borderRadius: AppRadius.smRadius,
-          boxShadow: AppShadows.insetWell(isDark: isDark),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                oldName,
-                style: TextStyle(
-                  fontSize: 13,
-                  decoration: TextDecoration.lineThrough,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 16,
-              color: accentColor,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                newName,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: isFailed ? theme.colorScheme.error : accentColor,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // Reminder display
-    if (widget.action.type == AiActionType.scheduleReminder) {
-      final timeStr = widget.action.payload['time']?.toString() ?? '';
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
-          borderRadius: AppRadius.smRadius,
-          boxShadow: AppShadows.insetWell(isDark: isDark),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                habitName ?? '',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  decoration: isFailed ? TextDecoration.lineThrough : null,
-                ),
-              ),
-            ),
-            if (timeStr.isNotEmpty) ...[
+          child: Row(
+            children: [
+              // Solid circular status icon
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
+                  shape: BoxShape.circle,
+                  color: _isUndone ? appColors.disabledSurface : accentColor,
                 ),
-                child: Row(
+                child: Icon(
+                  _getLeadingIcon(),
+                  size: 18,
+                  color: iconFgColor,
+                ),
+              ),
+              const SizedBox(width: 10),
+
+              // Title + inline badge + compact metadata subtitle
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.alarm, size: 14, color: accentColor),
-                    const SizedBox(width: 4),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: _isUndone
+                                  ? theme.disabledColor
+                                  : (_isFailed
+                                      ? colorScheme.error
+                                      : colorScheme.onSurface),
+                              decoration: _isUndone
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        
+                      ],
+                    ),
+                    const SizedBox(height: 2),
                     Text(
-                      timeStr,
+                      subtitle,
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: accentColor,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: _isFailed
+                            ? colorScheme.error.withValues(alpha: 0.85)
+                            : colorScheme.onSurface.withValues(alpha: 0.60),
                       ),
+                      maxLines: _isFailed ? 2 : 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
+
+              // Compact icon-only trailing buttons
+              if (showRetry || showViewInHome || showUndo) ...[
+                const SizedBox(width: 8),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (showRetry)
+                      _CompactActionIconButton(
+                        icon: Icons.refresh_rounded,
+                        tooltip: S.of(context).retry,
+                        iconColor: colorScheme.error,
+                        isDark: isDark,
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          widget.onRetry?.call();
+                        },
+                      ),
+                    if (showViewInHome)
+                      _CompactActionIconButton(
+                        icon: Icons.open_in_new_rounded,
+                        tooltip: S.of(context).aiActionViewInHome,
+                        iconColor: AppColors.actionViewInHome(
+                          isDark,
+                          colorScheme.primary,
+                        ),
+                        isDark: isDark,
+                        onPressed: widget.onViewInHome,
+                      ),
+                    if (showViewInHome && showUndo) const SizedBox(width: 6),
+                    if (showUndo)
+                      _CompactActionIconButton(
+                        icon: Icons.undo_rounded,
+                        tooltip: S.of(context).aiActionUndo,
+                        iconColor: colorScheme.onSurface.withValues(alpha: 0.68),
+                        isDark: isDark,
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          widget.onUndo?.call();
+                        },
+                      ),
+                  ],
+                ),
+              ],
             ],
-          ],
-        ),
-      );
-    }
-
-    // Performance analytics display
-    if (widget.action.type == AiActionType.analyzePerformance) {
-      final payload = widget.action.payload;
-      final totalHabits = payload['totalHabits']?.toString() ?? '0';
-      final completedToday = payload['completedToday']?.toString() ?? '0';
-      final currentStreak = payload['currentStreak']?.toString() ?? '0';
-      final evaluatedDays = payload['evaluatedDays']?.toString() ?? '30';
-      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
-          borderRadius: AppRadius.smRadius,
-          boxShadow: AppShadows.insetWell(isDark: isDark),
-        ),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            _buildStatChip(
-              Icons.calendar_today_rounded,
-              isArabic ? '$evaluatedDays يوم' : '$evaluatedDays days',
-              accentColor,
-            ),
-            _buildStatChip(
-              Icons.local_fire_department_rounded,
-              isArabic ? '$currentStreak سلسلة' : '$currentStreak streak',
-              const Color(0xFFF59E0B),
-            ),
-            _buildStatChip(
-              Icons.task_alt_rounded,
-              '$completedToday / $totalHabits',
-              const Color(0xFF10B981),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // Default single habit display (e.g. create, complete, delete)
-    if (habitName != null && habitName.isNotEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
-          borderRadius: AppRadius.smRadius,
-          boxShadow: AppShadows.insetWell(isDark: isDark),
-        ),
-        child: Row(
-          children: [
-            if (widget.action.type == AiActionType.completeHabit)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
-                child: Icon(
-                  isFailed
-                      ? Icons.error_outline_rounded
-                      : (_isMarkedIncomplete
-                          ? Icons.remove_circle_outline_rounded
-                          : Icons.done_all_rounded),
-                  size: 16,
-                  color: isUndone
-                      ? theme.disabledColor
-                      : (isFailed
-                          ? theme.colorScheme.error
-                          : (_isMarkedIncomplete
-                              ? const Color(0xFFF59E0B)
-                              : const Color(0xFF10B981))),
-                ),
-              ),
-            Expanded(
-              child: Text(
-                habitName,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  color: isUndone
-                      ? theme.disabledColor
-                      : (isFailed
-                          ? theme.colorScheme.error
-                          : theme.colorScheme.onSurface),
-                  decoration: isFailed
-                      ? TextDecoration.none
-                      : ((widget.action.type == AiActionType.completeHabit &&
-                              !isUndone &&
-                              !_isMarkedIncomplete)
-                          ? TextDecoration.none
-                          : (isUndone ? TextDecoration.lineThrough : null)),
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return const SizedBox.shrink();
-  }
-
-  Widget _buildStatChip(IconData icon, String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: color.withValues(alpha: 0.3),
-          width: 0.8,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: color),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _NeumorphicActionMiniButton extends StatefulWidget {
-  final String label;
+class _CompactActionIconButton extends StatefulWidget {
   final IconData icon;
-  final VoidCallback? onPressed;
-  final Color accentColor;
+  final String tooltip;
+  final Color iconColor;
   final bool isDark;
+  final VoidCallback? onPressed;
 
-  const _NeumorphicActionMiniButton({
-    required this.label,
+  const _CompactActionIconButton({
     required this.icon,
-    required this.onPressed,
-    required this.accentColor,
+    required this.tooltip,
+    required this.iconColor,
     required this.isDark,
+    required this.onPressed,
   });
 
   @override
-  State<_NeumorphicActionMiniButton> createState() =>
-      _NeumorphicActionMiniButtonState();
+  State<_CompactActionIconButton> createState() =>
+      _CompactActionIconButtonState();
 }
 
-class _NeumorphicActionMiniButtonState
-    extends State<_NeumorphicActionMiniButton> {
+class _CompactActionIconButtonState extends State<_CompactActionIconButton> {
   bool _isPressed = false;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) => setState(() => _isPressed = false),
-      onTapCancel: () => setState(() => _isPressed = false),
-      onTap: widget.onPressed,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: _isPressed
-              ? widget.accentColor.withValues(alpha: 0.15)
-              : theme.cardColor,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: widget.accentColor.withValues(
-              alpha: widget.isDark ? 0.35 : 0.25,
+    return Tooltip(
+      message: widget.tooltip,
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _isPressed = true),
+        onTapUp: (_) => setState(() => _isPressed = false),
+        onTapCancel: () => setState(() => _isPressed = false),
+        onTap: widget.onPressed,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: _isPressed
+                ? widget.iconColor.withValues(alpha: 0.16)
+                : AppColors.actionIconSurface(widget.isDark),
+            borderRadius: AppRadius.smRadius,
+            border: Border.all(
+              color: AppColors.actionIconBorder(widget.isDark),
+              width: 1.0,
             ),
-            width: 1.0,
           ),
-          boxShadow: _isPressed
-              ? AppShadows.insetWell(isDark: widget.isDark)
-              : [
-                  BoxShadow(
-                    color: widget.isDark
-                        ? Colors.black.withValues(alpha: 0.3)
-                        : const Color(0xFFA3B1C6).withValues(alpha: 0.2),
-                    offset: const Offset(1.5, 1.5),
-                    blurRadius: 3,
-                  ),
-                ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              widget.icon,
-              size: 13,
-              color: widget.accentColor,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              widget.label,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.bold,
-                color: widget.accentColor,
-              ),
-            ),
-          ],
+          child: Icon(
+            widget.icon,
+            size: 16,
+            color: widget.iconColor,
+          ),
         ),
       ),
     );

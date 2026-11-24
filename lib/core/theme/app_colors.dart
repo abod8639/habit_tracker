@@ -31,4 +31,31 @@ abstract final class AppColors {
         ? Colors.white.withValues(alpha: 0.05)
         : neumorphicDisabledLight;
   }
+
+  // ── AI Coach Action Semantic Accents ──────────────────────────────────────
+  static const Color actionCompletedDark = Color(0xFFA3E635);
+  static const Color actionCompletedLight = Color(0xFF16A34A);
+  static const Color actionWarning = Color(0xFFF59E0B);
+  static const Color actionRoutine = Color(0xFF8B5CF6);
+  static const Color actionReminder = Color(0xFF3B82F6);
+  static const Color actionAnalytics = Color(0xFF06B6D4);
+  static const Color actionViewInHomeDark = Color(0xFFFB923C);
+
+  static Color actionCompleted(bool isDark) =>
+      isDark ? actionCompletedDark : actionCompletedLight;
+
+  static Color actionViewInHome(bool isDark, Color primary) =>
+      isDark ? actionViewInHomeDark : primary;
+
+  static Color actionIconSurface(bool isDark) {
+    return isDark
+        ? Colors.white.withValues(alpha: 0.06)
+        : Colors.black.withValues(alpha: 0.04);
+  }
+
+  static Color actionIconBorder(bool isDark) {
+    return isDark
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.08);
+  }
 }

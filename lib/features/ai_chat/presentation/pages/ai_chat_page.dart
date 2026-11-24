@@ -27,6 +27,7 @@ class AiChatPage extends ConsumerStatefulWidget {
 class _AiChatPageState extends ConsumerState<AiChatPage> {
   late final TextEditingController _textController;
   late final ScrollController _scrollController;
+  bool _hasInitialScrolled = false;
 
   @override
   void initState() {
@@ -42,14 +43,40 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
     super.dispose();
   }
 
-  void _scrollToBottom() {
+  void _jumpToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
+        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scrollController.hasClients) {
+            _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+          }
+        });
+      }
+    });
+    Future.delayed(const Duration(milliseconds: 150), () {
+      if (mounted && _scrollController.hasClients) {
+        final max = _scrollController.position.maxScrollExtent;
+        if (_scrollController.offset < max) {
+          _scrollController.jumpTo(max);
+        }
+      }
+    });
+  }
+
+  void _scrollToBottom({bool animate = true}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        final max = _scrollController.position.maxScrollExtent;
+        if (animate) {
+          _scrollController.animateTo(
+            max,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          );
+        } else {
+          _scrollController.jumpTo(max);
+        }
       }
     });
   }
@@ -64,7 +91,7 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
     if (text.isEmpty) return;
     _textController.clear();
     ref.read(aiChatNotifierProvider.notifier).sendMessage(text);
-    _scrollToBottom();
+    _scrollToBottom(animate: true);
   }
 
   Future<void> _confirmClearChat() async {
@@ -79,6 +106,7 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
     );
 
     if (confirmed == true && mounted) {
+      _hasInitialScrolled = false;
       await ref.read(aiChatNotifierProvider.notifier).clearChat();
     }
   }
@@ -87,6 +115,16 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
   Widget build(BuildContext context) {
     final asyncChatState = ref.watch(aiChatNotifierProvider);
     final theme = Theme.of(context);
+
+    // Ensure automatic scroll down to the bottom when entering the chat with previous messages
+    asyncChatState.whenData((chatState) {
+      if (chatState.messages.isEmpty) {
+        _hasInitialScrolled = false;
+      } else if (!_hasInitialScrolled) {
+        _hasInitialScrolled = true;
+        _jumpToBottom();
+      }
+    });
 
     // Listen to transient messaging failures and present elegant SnackBars
     ref.listen<Failure?>(
@@ -134,7 +172,24 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
       aiChatNotifierProvider.select((s) => s.value?.messages.length),
       (prev, next) {
         if (next != null && next != prev) {
-          _scrollToBottom();
+          _scrollToBottom(animate: true);
+        }
+      },
+    );
+
+    // Auto-scroll while AI message is streaming so the user automatically follows new text
+    ref.listen<String?>(
+      aiChatNotifierProvider.select((s) => s.value?.messages.lastOrNull?.text),
+      (prev, next) {
+        if (next != null && next != prev) {
+          if (_scrollController.hasClients) {
+            final max = _scrollController.position.maxScrollExtent;
+            final current = _scrollController.offset;
+            // Only auto-follow if user is already near the bottom (within 250px)
+            if (max - current <= 250) {
+              _scrollController.jumpTo(max);
+            }
+          }
         }
       },
     );

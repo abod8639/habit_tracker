@@ -34,7 +34,7 @@ void main() {
   });
 
   group('AiActionCard Widget Tests', () {
-    testWidgets('Renders completeHabit card with celebration title and habit name',
+    testWidgets('Renders compact completeHabit card with habit name and icon buttons',
         (tester) async {
       bool undoPressed = false;
       bool viewInHomePressed = false;
@@ -45,7 +45,7 @@ void main() {
         title: 'Completed Habit',
         habitName: 'Drink Water',
         status: AiActionStatus.completed,
-        timestamp: DateTime.now(),
+        timestamp: DateTime(2026, 1, 1, 9, 18),
         payload: {'habitName': 'Drink Water', 'previousCompleted': false},
       );
 
@@ -57,26 +57,28 @@ void main() {
         ),
       );
 
-      // Pump animations to completion
       await tester.pumpAndSettle();
 
-      // Verify habit name and celebration texts are present
+      // Verify habit name, status pill, and compact subtitle are present
       expect(find.text('Drink Water'), findsOneWidget);
-      expect(find.text(S.current.aiActionCelebrationTitle), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.text('Completed · 9:18 AM'), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
-      // Verify Undo button works
-      expect(find.text(S.current.aiActionUndo), findsOneWidget);
-      await tester.tap(find.text(S.current.aiActionUndo));
+      // Verify Undo icon button works
+      final undoBtn = find.byIcon(Icons.undo_rounded);
+      expect(undoBtn, findsOneWidget);
+      await tester.tap(undoBtn);
       expect(undoPressed, isTrue);
 
-      // Verify View in Home button works
-      expect(find.text(S.current.aiActionViewInHome), findsOneWidget);
-      await tester.tap(find.text(S.current.aiActionViewInHome));
+      // Verify View in Home icon button works
+      final viewBtn = find.byIcon(Icons.open_in_new_rounded);
+      expect(viewBtn, findsOneWidget);
+      await tester.tap(viewBtn);
       expect(viewInHomePressed, isTrue);
     });
 
-    testWidgets('Renders createRoutine card with all routine habit chips',
+    testWidgets('Renders compact createRoutine card with count badge and habits line',
         (tester) async {
       final action = AiActionEntity(
         id: 'act-2',
@@ -84,7 +86,7 @@ void main() {
         title: 'Morning Routine',
         habitNames: const ['Meditation', 'Reading', 'Pushups'],
         status: AiActionStatus.completed,
-        timestamp: DateTime.now(),
+        timestamp: DateTime(2026, 1, 1, 8, 0),
         payload: {
           'routineName': 'Morning Miracle',
           'habitNames': ['Meditation', 'Reading', 'Pushups'],
@@ -94,13 +96,13 @@ void main() {
       await tester.pumpWidget(createTestWidget(action: action));
       await tester.pumpAndSettle();
 
-      expect(find.text('• Meditation'), findsOneWidget);
-      expect(find.text('• Reading'), findsOneWidget);
-      expect(find.text('• Pushups'), findsOneWidget);
-      expect(find.byIcon(Icons.playlist_add_check_circle_rounded), findsWidgets);
+      expect(find.text('Morning Miracle'), findsOneWidget);
+      expect(find.text('3 habits'), findsOneWidget);
+      expect(find.text('Meditation · Reading · Pushups'), findsOneWidget);
+      expect(find.byIcon(Icons.playlist_add_check_rounded), findsOneWidget);
     });
 
-    testWidgets('Renders scheduleReminder card with time badge',
+    testWidgets('Renders compact scheduleReminder card with time badge',
         (tester) async {
       final action = AiActionEntity(
         id: 'act-3',
@@ -108,7 +110,7 @@ void main() {
         title: 'Reminder Scheduled',
         habitName: 'Evening Reading',
         status: AiActionStatus.completed,
-        timestamp: DateTime.now(),
+        timestamp: DateTime(2026, 1, 1, 10, 5),
         payload: {
           'habitName': 'Evening Reading',
           'time': '21:30',
@@ -120,10 +122,10 @@ void main() {
 
       expect(find.text('Evening Reading'), findsOneWidget);
       expect(find.text('21:30'), findsOneWidget);
-      expect(find.byIcon(Icons.alarm_on_rounded), findsWidgets);
+      expect(find.byIcon(Icons.alarm_rounded), findsOneWidget);
     });
 
-    testWidgets('Renders updateHabit card with old and new names',
+    testWidgets('Renders compact updateHabit card with new and old names',
         (tester) async {
       final action = AiActionEntity(
         id: 'act-4',
@@ -131,7 +133,7 @@ void main() {
         title: 'Habit Updated',
         habitName: 'New Polished Name',
         status: AiActionStatus.completed,
-        timestamp: DateTime.now(),
+        timestamp: DateTime(2026, 1, 1, 14, 30),
         payload: {
           'oldName': 'Old Habit Name',
           'newName': 'New Polished Name',
@@ -141,12 +143,12 @@ void main() {
       await tester.pumpWidget(createTestWidget(action: action));
       await tester.pumpAndSettle();
 
-      expect(find.text('Old Habit Name'), findsOneWidget);
       expect(find.text('New Polished Name'), findsOneWidget);
-      expect(find.byIcon(Icons.edit_note_rounded), findsWidgets);
+      expect(find.text('Old Habit Name · 2:30 PM'), findsOneWidget);
+      expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
     });
 
-    testWidgets('Renders deleteHabit card with habit name',
+    testWidgets('Renders compact deleteHabit card with habit name',
         (tester) async {
       final action = AiActionEntity(
         id: 'act-5',
@@ -154,7 +156,7 @@ void main() {
         title: 'Habit Deleted',
         habitName: 'Discarded Routine',
         status: AiActionStatus.completed,
-        timestamp: DateTime.now(),
+        timestamp: DateTime(2026, 1, 1, 11, 0),
         payload: {
           'habitName': 'Discarded Routine',
         },
@@ -164,10 +166,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Discarded Routine'), findsOneWidget);
-      expect(find.byIcon(Icons.delete_outline_rounded), findsWidgets);
+      expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
     });
 
-    testWidgets('Renders incomplete habit card without celebration title or sparkles',
+    testWidgets('Renders incomplete habit card with replay icon and incomplete badge',
         (tester) async {
       final action = AiActionEntity(
         id: 'act-6',
@@ -175,7 +177,7 @@ void main() {
         title: 'Incomplete',
         habitName: 'Missed Habit',
         status: AiActionStatus.completed,
-        timestamp: DateTime.now(),
+        timestamp: DateTime(2026, 1, 1, 12, 0),
         payload: {
           'habitName': 'Missed Habit',
           'isCompleted': false,
@@ -189,7 +191,7 @@ void main() {
       expect(find.text(S.current.incomplete), findsOneWidget);
       expect(find.text(S.current.aiActionCelebrationTitle), findsNothing);
       expect(find.byIcon(Icons.auto_awesome), findsNothing);
-      expect(find.byIcon(Icons.remove_circle_outline_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.replay_rounded), findsOneWidget);
     });
 
     test('Arabic localization strings match expected translations', () async {

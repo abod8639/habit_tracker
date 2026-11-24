@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as m;
 import 'package:flutter/services.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/features/ai_chat/domain/entities/ai_action_entity.dart';
 import 'package:habit_tracker/features/ai_chat/domain/entities/chat_message_entity.dart';
 import 'package:habit_tracker/generated/l10n.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'ai_action_card.dart';
 import 'ai_avatar.dart';
 
@@ -58,6 +62,216 @@ class AiMessageBubble extends StatelessWidget {
     );
   }
 
+  bool _isMessageRtl(String text, BuildContext context) {
+    final hasArabic =
+        RegExp(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]').hasMatch(text);
+    if (hasArabic) return true;
+    final hasLatin = RegExp(r'[a-zA-Z]').hasMatch(text);
+    if (hasLatin) return false;
+    return Localizations.localeOf(context).languageCode == 'ar';
+  }
+
+  Widget _buildMessageContent(
+    BuildContext context,
+    ThemeData theme,
+    bool isUser,
+    bool isDark,
+    Color primary,
+  ) {
+    if (message.text.isEmpty) return const SizedBox.shrink();
+
+    final isRtl = _isMessageRtl(message.text, context);
+    final textDirection = isRtl ? TextDirection.rtl : TextDirection.ltr;
+
+    final markdownStyle =
+        MarkdownStyleSheet.fromTheme(m.Theme.of(context)).copyWith(
+      p: TextStyle(
+        fontSize: 14.5,
+        fontWeight: isUser ? FontWeight.w500 : FontWeight.w400,
+        height: 1.7,
+        letterSpacing: 0.0,
+        color: isUser
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurface,
+      ),
+      strong: TextStyle(
+        fontSize: 14.8,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.0,
+        color: isUser
+            ? theme.colorScheme.onPrimary
+            : (isDark ? Colors.white : Colors.black87),
+      ),
+      em: TextStyle(
+        fontSize: 14.2,
+        fontStyle: FontStyle.italic,
+        height: 1.65,
+        color: isUser
+            ? theme.colorScheme.onPrimary.withValues(alpha: 0.92)
+            : theme.colorScheme.onSurface.withValues(alpha: 0.88),
+      ),
+      h1: TextStyle(
+        fontSize: 19.5,
+        fontWeight: FontWeight.w800,
+        height: 1.4,
+        color: isUser ? theme.colorScheme.onPrimary : primary,
+      ),
+      h1Padding: const EdgeInsets.only(top: 6, bottom: 4),
+      h2: TextStyle(
+        fontSize: 17.0,
+        fontWeight: FontWeight.w700,
+        height: 1.45,
+        color: isUser ? theme.colorScheme.onPrimary : primary,
+      ),
+      h2Padding: const EdgeInsets.only(top: 6, bottom: 3),
+      h3: TextStyle(
+        fontSize: 15.5,
+        fontWeight: FontWeight.w700,
+        height: 1.45,
+        color: isUser
+            ? theme.colorScheme.onPrimary
+            : (isDark ? Colors.white : Colors.black87),
+      ),
+      h3Padding: const EdgeInsets.only(top: 4, bottom: 2),
+      h4: TextStyle(
+        fontSize: 14.5,
+        fontWeight: FontWeight.w700,
+        height: 1.5,
+        color: isUser
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurface,
+      ),
+      h5: TextStyle(
+        fontSize: 13.0,
+        fontWeight: FontWeight.w500,
+        height: 1.5,
+        color: isUser
+            ? theme.colorScheme.onPrimary.withValues(alpha: 0.85)
+            : theme.colorScheme.onSurface.withValues(alpha: 0.78),
+      ),
+      h6: TextStyle(
+        fontSize: 11.8,
+        fontWeight: FontWeight.w400,
+        height: 1.5,
+        color: isUser
+            ? theme.colorScheme.onPrimary.withValues(alpha: 0.78)
+            : theme.colorScheme.onSurface.withValues(alpha: 0.65),
+      ),
+      h6Padding: const EdgeInsets.only(top: 4, bottom: 2),
+      blockSpacing: 11.0,
+      listBullet: TextStyle(
+        fontSize: 14.5,
+        fontWeight: FontWeight.bold,
+        color: isUser ? theme.colorScheme.onPrimary : primary,
+      ),
+      listBulletPadding: isRtl
+          ? const EdgeInsets.only(left: 6)
+          : const EdgeInsets.only(right: 6),
+      listIndent: 20.0,
+      tableHead: TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w700,
+        color: isUser ? theme.colorScheme.onPrimary : primary,
+      ),
+      tableBody: TextStyle(
+        fontSize: 12.0,
+        fontWeight: FontWeight.w400,
+        height: 1.45,
+        color: isUser
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurface,
+      ),
+      tablePadding: const EdgeInsets.symmetric(vertical: 4),
+      tableBorder: TableBorder.all(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.16)
+            : Colors.black.withValues(alpha: 0.12),
+        width: 1.0,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      tableHeadAlign: TextAlign.center,
+      tableCellsPadding:
+          const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      tableCellsDecoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.04)
+            : Colors.black.withValues(alpha: 0.02),
+      ),
+      blockquote: TextStyle(
+        fontSize: 13.5,
+        fontWeight: FontWeight.w500,
+        height: 1.6,
+        color: isUser
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurface.withValues(alpha: 0.9),
+      ),
+      blockquotePadding:
+          const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      blockquoteDecoration: BoxDecoration(
+        color: isUser
+            ? Colors.white.withValues(alpha: 0.12)
+            : primary.withValues(alpha: isDark ? 0.10 : 0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border(
+          right: isRtl
+              ? BorderSide(
+                  color: isUser ? Colors.white70 : primary,
+                  width: 3.5,
+                )
+              : BorderSide.none,
+          left: !isRtl
+              ? BorderSide(
+                  color: isUser ? Colors.white70 : primary,
+                  width: 3.5,
+                )
+              : BorderSide.none,
+        ),
+      ),
+      code: TextStyle(
+        fontSize: 13.0,
+        fontWeight: FontWeight.w600,
+        color: isUser ? theme.colorScheme.onPrimary : primary,
+        backgroundColor: isUser
+            ? Colors.white.withValues(alpha: 0.18)
+            : primary.withValues(alpha: isDark ? 0.16 : 0.10),
+      ),
+      codeblockPadding: const EdgeInsets.all(12),
+      codeblockDecoration: BoxDecoration(
+        color: isDark ? Colors.black38 : const Color(0xFFF5F5F5),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isDark ? Colors.white12 : Colors.black12,
+        ),
+      ),
+      horizontalRuleDecoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            width: 1.0,
+            color: isUser
+                ? Colors.white.withValues(alpha: 0.25)
+                : (isDark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : Colors.black.withValues(alpha: 0.10)),
+          ),
+        ),
+      ),
+    );
+
+    return Directionality(
+      textDirection: textDirection,
+      child: MarkdownBody(
+        data: message.text,
+        selectable: false,
+        onTapLink: (text, href, title) {
+          if (href != null) {
+            launchUrl(Uri.parse(href), mode: LaunchMode.externalApplication);
+          }
+        },
+        styleSheet: markdownStyle,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -66,16 +280,16 @@ class AiMessageBubble extends StatelessWidget {
     final primary = theme.colorScheme.primary;
     final secondary = theme.colorScheme.secondary;
     final scaffoldBg = theme.scaffoldBackgroundColor;
+    final hasText = message.text.isNotEmpty;
+    final hasActions = message.actions.isNotEmpty;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
-        mainAxisAlignment: isUser
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.start,
+        mainAxisAlignment:
+            isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // Retry button for user failed message
           if (isUser && message.hasError) ...[
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
@@ -85,24 +299,22 @@ class AiMessageBubble extends StatelessWidget {
               ),
             ),
           ],
-
-          // AI avatar on the start side
           if (!isUser) ...[
             const AiAvatar(size: 32),
             const SizedBox(width: 10),
           ],
-
-          // Neumorphic message bubble container
           Flexible(
             child: GestureDetector(
               onLongPress: () => _copyToClipboard(context, message.text),
               child: Container(
                 constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width * 0.84,
+                  maxWidth: isUser
+                      ? MediaQuery.of(context).size.width * 0.78
+                      : MediaQuery.of(context).size.width * 0.88,
                 ),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 14,
+                  horizontal: 14,
+                  vertical: 10,
                 ),
                 decoration: BoxDecoration(
                   gradient: isUser
@@ -145,15 +357,15 @@ class AiMessageBubble extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                  borderRadius: BorderRadius.only(
-                    topLeft: const Radius.circular(22),
-                    topRight: const Radius.circular(22),
-                    bottomLeft: isUser
-                        ? const Radius.circular(22)
+                  borderRadius: BorderRadiusDirectional.only(
+                    topStart: const Radius.circular(20),
+                    topEnd: const Radius.circular(20),
+                    bottomStart: isUser
+                        ? const Radius.circular(20)
                         : const Radius.circular(5),
-                    bottomRight: isUser
+                    bottomEnd: isUser
                         ? const Radius.circular(5)
-                        : const Radius.circular(22),
+                        : const Radius.circular(20),
                   ),
                   border: Border.all(
                     color: isUser
@@ -169,6 +381,7 @@ class AiMessageBubble extends StatelessWidget {
                   crossAxisAlignment: isUser
                       ? CrossAxisAlignment.end
                       : CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     if (!isUser) ...[
                       Row(
@@ -190,31 +403,29 @@ class AiMessageBubble extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 5),
                     ],
-                    if (message.text.isNotEmpty)
-                      Text(
-                        message.text,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          height: 1.5,
-                          letterSpacing: -0.1,
-                          color: isUser
-                              ? theme.colorScheme.onPrimary
-                              : theme.colorScheme.onSurface,
-                        ),
+                    if (hasText)
+                      _buildMessageContent(
+                        context,
+                        theme,
+                        isUser,
+                        isDark,
+                        primary,
                       ),
-                    if (message.actions.isNotEmpty) ...[
-                      ...message.actions.map(
-                        (action) => AiActionCard(
-                          key: ValueKey(action.id),
-                          action: action,
-                          onUndo: () => onUndoAction?.call(action),
-                          onRetry: () => onRetryAction?.call(action),
+                    if (hasActions) ...[
+                      if (hasText) const SizedBox(height: 8),
+                      for (int i = 0; i < message.actions.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 6),
+                        AiActionCard(
+                          key: ValueKey(message.actions[i].id),
+                          action: message.actions[i],
+                          onUndo: () => onUndoAction?.call(message.actions[i]),
+                          onRetry: () =>
+                              onRetryAction?.call(message.actions[i]),
                           onViewInHome: onViewInHome,
                         ),
-                      ),
+                      ],
                     ],
                   ],
                 ),

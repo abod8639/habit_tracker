@@ -35,7 +35,7 @@ void main() {
         title: 'Habit Added',
         habitName: 'Reading Books',
         status: AiActionStatus.completed,
-        timestamp: DateTime.now(),
+        timestamp: DateTime(2026, 1, 1, 9, 15),
       );
 
       await tester.pumpWidget(
@@ -50,7 +50,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Reading Books'), findsOneWidget);
-      expect(find.text('Habit Added'), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
+      expect(find.text('Habit Added · 9:15 AM'), findsOneWidget);
 
       final undoButton = find.byIcon(Icons.undo_rounded);
       expect(undoButton, findsOneWidget);
@@ -101,7 +102,7 @@ void main() {
       expect(retryCalled, isTrue);
     });
 
-    testWidgets('renders undone state correctly without Undo button',
+    testWidgets('renders undone state correctly without trailing Undo button',
         (tester) async {
       final action = AiActionEntity(
         id: 'test_undone_1',
@@ -109,7 +110,7 @@ void main() {
         title: 'Habit Added',
         habitName: 'Morning Run',
         status: AiActionStatus.undone,
-        timestamp: DateTime.now(),
+        timestamp: DateTime(2026, 1, 1, 10, 0),
       );
 
       await tester.pumpWidget(
@@ -123,6 +124,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Morning Run'), findsOneWidget);
+      expect(find.text('Undone'), findsOneWidget);
+      // Leading icon is Icons.undo_rounded, but no trailing Undo button
       expect(find.byIcon(Icons.undo_rounded), findsOneWidget);
     });
   });
