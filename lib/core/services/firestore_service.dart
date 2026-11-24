@@ -3,6 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
+import 'package:habit_tracker/features/home/domain/utils/habit_date_utils.dart';
+import '../utils/app_logger.dart';
 
 class HabitHistoryCloudBundle {
   final Map<String, String> rates; // dateStr -> completionRate
@@ -32,7 +34,8 @@ class FirestoreService {
   String? get _userId {
     try {
       return _auth.currentUser?.uid;
-    } catch (_) {
+    } catch (e) {
+      AppLogger.warning('Failed to retrieve currentUser from FirebaseAuth', tag: 'FirestoreService', error: e);
       return null;
     }
   }
@@ -41,7 +44,8 @@ class FirestoreService {
   bool get isUserLoggedIn {
     try {
       return _userId != null;
-    } catch (_) {
+    } catch (e) {
+      AppLogger.warning('Failed to check isUserLoggedIn', tag: 'FirestoreService', error: e);
       return false;
     }
   }
@@ -53,7 +57,8 @@ class FirestoreService {
       final userDoc = await _userDoc!.get();
       final userData = userDoc.data() as Map<String, dynamic>?;
       return userData?['startDay'] as String?;
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to fetch user startDay from Firestore', tag: 'FirestoreService', error: e, stackTrace: stack);
       return null;
     }
   }
@@ -88,10 +93,12 @@ class FirestoreService {
       return await _deletedHabitsCollection!
           .where('deletedAt', isGreaterThanOrEqualTo: cutoff)
           .get();
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Filtered tombstone query failed, falling back to full scan', tag: 'FirestoreService', error: e, stackTrace: stack);
       try {
         return await _deletedHabitsCollection!.get();
-      } catch (_) {
+      } catch (fallbackError, fallbackStack) {
+        AppLogger.error('Full tombstone collection scan also failed', tag: 'FirestoreService', error: fallbackError, stackTrace: fallbackStack);
         return null;
       }
     }
@@ -165,9 +172,30 @@ class FirestoreService {
 
     try {
       final snapshot = await _habitsCollection!.get();
-      final habits = snapshot.docs
-          .map((doc) => HabitModel.fromFirestore(doc))
-          .toList();
+      final now = DateTime.now();
+      final habits = snapshot.docs.map((doc) {
+        final habit = HabitModel.fromFirestore(doc);
+        if (habit.isCompleted) {
+          final wasCompletedToday = (habit.completedAt != null &&
+                  HabitDateUtils.isSameDay(habit.completedAt!, now)) ||
+              (habit.completedAt == null &&
+                  habit.updatedAt != null &&
+                  HabitDateUtils.isSameDay(habit.updatedAt!, now));
+          if (!wasCompletedToday) {
+            return HabitModel(
+              id: habit.id,
+              name: habit.name,
+              isCompleted: false,
+              createdAt: habit.createdAt,
+              completedAt: null,
+              colorValue: habit.colorValue,
+              index: habit.index,
+              updatedAt: habit.updatedAt,
+            );
+          }
+        }
+        return habit;
+      }).toList();
 
       // Sort by index for correct order across devices
       habits.sort((a, b) => (a.index ?? 0).compareTo(b.index ?? 0));
@@ -213,30 +241,55 @@ class FirestoreService {
       final localMap = {for (var h in localHabits) h.id: h};
       final cloudMap = {for (var h in cloudHabits) h.id: h};
 
-      // 4. Merge Logic (Last Write Wins)
+      // 4. Merge Logic (Last Write Wins) with Date-Aware Sanitization
       final mergedHabits = <HabitModel>[];
       final allIds = {...localMap.keys, ...cloudMap.keys};
+      final now = DateTime.now();
 
       for (var id in allIds) {
+        if (deletedHabitsMap.containsKey(id)) continue;
+
         final local = localMap[id];
         final cloud = cloudMap[id];
 
+        HabitModel selected;
         if (local == null) {
-          if (!deletedHabitsMap.containsKey(id)) {
-            mergedHabits.add(cloud!);
-          }
+          selected = cloud!;
         } else if (cloud == null) {
-          if (!deletedHabitsMap.containsKey(id)) {
-            mergedHabits.add(local);
-          }
+          selected = local;
         } else {
           final localTime =
               local.updatedAt ?? local.completedAt ?? local.createdAt;
           final cloudTime =
               cloud.updatedAt ?? cloud.completedAt ?? cloud.createdAt;
 
-          mergedHabits.add(localTime.isAfter(cloudTime) ? local : cloud);
+          selected = localTime.isAfter(cloudTime) ? local : cloud;
         }
+
+        // Date-aware completion sanitization:
+        // Completions from yesterday or earlier MUST NOT be treated as completed today.
+        if (selected.isCompleted) {
+          final wasCompletedToday = (selected.completedAt != null &&
+                  HabitDateUtils.isSameDay(selected.completedAt!, now)) ||
+              (selected.completedAt == null &&
+                  selected.updatedAt != null &&
+                  HabitDateUtils.isSameDay(selected.updatedAt!, now));
+
+          if (!wasCompletedToday) {
+            selected = HabitModel(
+              id: selected.id,
+              name: selected.name,
+              isCompleted: false,
+              createdAt: selected.createdAt,
+              completedAt: null,
+              colorValue: selected.colorValue,
+              index: selected.index,
+              updatedAt: selected.updatedAt,
+            );
+          }
+        }
+
+        mergedHabits.add(selected);
       }
 
       // 5. Final State Upload

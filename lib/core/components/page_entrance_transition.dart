@@ -39,38 +39,39 @@ class _PageEntranceTransitionState extends State<PageEntranceTransition>
   }
 
   void _initAnimation() {
-    if (widget.animationController != null) {
-      final start = math.min(widget.index * 0.06, 0.4);
-      final end = math.min(start + 0.6, 1.0);
-      _animation = CurvedAnimation(
-        parent: widget.animationController!,
-        curve: Interval(start, end, curve: widget.curve),
-      );
-    } else {
-      final controller = AnimationController(
-        vsync: this,
-        duration: widget.duration,
-      );
-      _internalController = controller;
-      _animation = CurvedAnimation(
-        parent: controller,
-        curve: widget.curve,
-      );
-
-      final calculatedDelay =
-          widget.delay ??
-          Duration(milliseconds: math.min(widget.index * 50, 300));
-
-      if (calculatedDelay == Duration.zero) {
-        controller.forward();
+      if (widget.animationController != null &&
+          widget.animationController!.status != AnimationStatus.completed) {
+        final start = math.min(widget.index * 0.06, 0.4);
+        final end = math.min(start + 0.6, 1.0);
+        _animation = CurvedAnimation(
+          parent: widget.animationController!,
+          curve: Interval(start, end, curve: widget.curve),
+        );
       } else {
-        Future.delayed(calculatedDelay, () {
-          if (mounted) {
-            controller.forward();
-          }
-        });
+        final controller = AnimationController(
+          vsync: this,
+          duration: widget.duration,
+        );
+        _internalController = controller;
+        _animation = CurvedAnimation(
+          parent: controller,
+          curve: widget.curve,
+        );
+
+        final calculatedDelay =
+            widget.delay ??
+            Duration(milliseconds: math.min(widget.index * 50, 300));
+
+        if (calculatedDelay == Duration.zero) {
+          controller.forward();
+        } else {
+          Future.delayed(calculatedDelay, () {
+            if (mounted) {
+              controller.forward();
+            }
+          });
+        }
       }
-    }
   }
 
   @override

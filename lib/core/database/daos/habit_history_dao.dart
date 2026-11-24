@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
+import '../../utils/app_logger.dart';
 import '../app_database.dart';
 import '../tables/habits_table.dart';
 import '../tables/habit_completions_table.dart';
@@ -33,6 +34,29 @@ class HabitHistoryDao extends DatabaseAccessor<AppDatabase>
     String habitId,
     String dateStr,
     bool isCompleted,
+  ) async {
+    try {
+      await _insertCompletion(habitId, dateStr, isCompleted);
+    } catch (e, stack) {
+      if (e.toString().contains('FOREIGN KEY') || e.toString().contains('787')) {
+        AppLogger.warning(
+          'Foreign key constraint failed in recordCompletion (code 787). Auto-healing table and retrying...',
+          tag: 'HabitHistoryDao',
+          error: e,
+          stackTrace: stack,
+        );
+        await db.ensureHabitCompletionsHasNoForeignKey();
+        await _insertCompletion(habitId, dateStr, isCompleted);
+      } else {
+        rethrow;
+      }
+    }
+  }
+
+  Future<void> _insertCompletion(
+    String habitId,
+    String dateStr,
+    bool isCompleted,
   ) {
     return into(habitCompletions)
         .insertOnConflictUpdate(
@@ -46,6 +70,28 @@ class HabitHistoryDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<void> recordCompletionsForDate(
+    String dateStr,
+    Map<String, bool> completions,
+  ) async {
+    try {
+      await _executeCompletionsForDate(dateStr, completions);
+    } catch (e, stack) {
+      if (e.toString().contains('FOREIGN KEY') || e.toString().contains('787')) {
+        AppLogger.warning(
+          'Foreign key constraint failed in recordCompletionsForDate (code 787). Auto-healing table and retrying...',
+          tag: 'HabitHistoryDao',
+          error: e,
+          stackTrace: stack,
+        );
+        await db.ensureHabitCompletionsHasNoForeignKey();
+        await _executeCompletionsForDate(dateStr, completions);
+      } else {
+        rethrow;
+      }
+    }
+  }
+
+  Future<void> _executeCompletionsForDate(
     String dateStr,
     Map<String, bool> completions,
   ) async {
@@ -75,7 +121,8 @@ class HabitHistoryDao extends DatabaseAccessor<AppDatabase>
         result.putIfAbsent(r.dateStr, () => {})[r.habitId] = r.isCompleted;
       }
       return result;
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to fetch completion map, returning empty', tag: 'HabitHistoryDao', error: e, stackTrace: stack);
       return {};
     }
   }
@@ -84,6 +131,27 @@ class HabitHistoryDao extends DatabaseAccessor<AppDatabase>
     Map<String, Map<String, bool>> completionsByDate,
   ) async {
     if (completionsByDate.isEmpty) return;
+    try {
+      await _executeBulkCompletions(completionsByDate);
+    } catch (e, stack) {
+      if (e.toString().contains('FOREIGN KEY') || e.toString().contains('787')) {
+        AppLogger.warning(
+          'Foreign key constraint failed in saveBulkCompletions (code 787). Auto-healing table and retrying...',
+          tag: 'HabitHistoryDao',
+          error: e,
+          stackTrace: stack,
+        );
+        await db.ensureHabitCompletionsHasNoForeignKey();
+        await _executeBulkCompletions(completionsByDate);
+      } else {
+        rethrow;
+      }
+    }
+  }
+
+  Future<void> _executeBulkCompletions(
+    Map<String, Map<String, bool>> completionsByDate,
+  ) async {
     await batch((b) {
       for (final dateEntry in completionsByDate.entries) {
         final dateStr = dateEntry.key;
@@ -156,7 +224,9 @@ class HabitHistoryDao extends DatabaseAccessor<AppDatabase>
           if (strength == 0 && completed > 0) strength = 1;
           heatmap[date] = strength;
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.warning('Skipping corrupted heatmap row in isolate parser', tag: 'HabitHistoryDao', error: e);
+      }
     }
 
     return heatmap;
@@ -235,7 +305,9 @@ class HabitHistoryDao extends DatabaseAccessor<AppDatabase>
         if (habitIdResolved != null) {
           historyMap.putIfAbsent(habitIdResolved, () => {})[date] = isCompleted;
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.warning('Skipping corrupted history row in isolate parser', tag: 'HabitHistoryDao', error: e);
+      }
     }
 
     return historyMap;
@@ -264,7 +336,8 @@ class HabitHistoryDao extends DatabaseAccessor<AppDatabase>
         'total': total,
         'completed': completed,
       };
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to query completion status for date $dateStr', tag: 'HabitHistoryDao', error: e, stackTrace: stack);
       return {'total': 0, 'completed': 0};
     }
   }
@@ -278,7 +351,8 @@ class HabitHistoryDao extends DatabaseAccessor<AppDatabase>
             _defaultTimeout,
           );
       return record?.value;
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to retrieve metadata for key $key', tag: 'HabitHistoryDao', error: e, stackTrace: stack);
       return null;
     }
   }
@@ -314,7 +388,8 @@ class HabitHistoryDao extends DatabaseAccessor<AppDatabase>
         results[dateKey] = r.value;
       }
       return results;
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to retrieve all strength metadata', tag: 'HabitHistoryDao', error: e, stackTrace: stack);
       return {};
     }
   }

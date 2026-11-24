@@ -114,7 +114,7 @@ class _DrawerListState extends State<DrawerList> {
         MyDrawerListTile(
           icon: Icon(color: colors.drawerStatsIcon, Icons.auto_graph_sharp),
           onTap: () {
-            Navigator.of(context).canPop();
+            Navigator.of(context).pop();
             context.push(AppRoutes.stats);
           },
           title: S.current.drawerReat,
@@ -126,7 +126,7 @@ class _DrawerListState extends State<DrawerList> {
             Icons.color_lens_outlined,
           ),
           onTap: () {
-            Navigator.of(context).canPop();
+            Navigator.of(context).pop();
             context.push(AppRoutes.theme);
           },
           title: S.current.drawerTheme,
@@ -140,7 +140,7 @@ class _DrawerListState extends State<DrawerList> {
         //     AiGuard.protect(
         //       context,
         //       onValid: () {
-        //         navigator.canPop();
+        //         navigator.pop();
         //         router.push(AppRoutes.categorySelection);
         //       },
         //     );
@@ -155,7 +155,7 @@ class _DrawerListState extends State<DrawerList> {
             AiGuard.protect(
               context,
               onValid: () {
-                navigator.canPop();
+                navigator.pop();
                 router.push(AppRoutes.aiCoach);
               },
             );
@@ -170,7 +170,7 @@ class _DrawerListState extends State<DrawerList> {
             AiGuard.protect(
               context,
               onValid: () {
-                navigator.canPop();
+                navigator.pop();
                 router.push(AppRoutes.categorySelection);
               },
             );
@@ -182,7 +182,7 @@ class _DrawerListState extends State<DrawerList> {
         MyDrawerListTile(
           icon: Icon(color: colors.drawerSettingsIcon, Icons.settings),
           onTap: () {
-            Navigator.of(context).canPop();
+            Navigator.of(context).pop();
             context.push(AppRoutes.settings);
           },
           title: S.current.drawerSetting,

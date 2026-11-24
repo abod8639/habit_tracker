@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/features/home/data/datasources/habit_storage.dart';
+import '../utils/app_logger.dart';
 
 /// Fast, in-memory cached Key-Value storage backed by SQLite (AppDatabase/AppMetadata).
 /// Zero external storage dependencies and instant O(1) synchronous reads.
@@ -29,8 +30,8 @@ class KeyValueStorage {
         _cache[r.key] = r.value;
       }
       _isInitialized = true;
-    } catch (_) {
-      // Allow fallback if database table is being created
+    } catch (e, stack) {
+      AppLogger.warning('Failed to pre-fill KeyValueStorage cache from DB', tag: 'KeyValueStorage', error: e, stackTrace: stack);
     }
   }
 
@@ -84,7 +85,9 @@ class KeyValueStorage {
       final decoded = jsonDecode(val);
       if (decoded is Map<String, dynamic>) return decoded;
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to decode JSON map for key: $key', tag: 'KeyValueStorage', error: e, stackTrace: stack);
+    }
     return null;
   }
 
@@ -95,7 +98,9 @@ class KeyValueStorage {
     try {
       final decoded = jsonDecode(val);
       if (decoded is List) return decoded;
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning('Failed to decode JSON list for key: $key', tag: 'KeyValueStorage', error: e, stackTrace: stack);
+    }
     return null;
   }
 
@@ -119,7 +124,8 @@ class KeyValueStorage {
         _db.appMetadata,
       )..where((t) => t.key.equals(key))).getSingleOrNull();
       return record?.value;
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning('Failed to query raw metadata for key: $key', tag: 'KeyValueStorage', error: e, stackTrace: stack);
       return null;
     }
   }

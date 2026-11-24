@@ -3,6 +3,7 @@ import '../app_database.dart';
 import '../tables/chat_sessions_table.dart';
 import '../tables/chat_messages_table.dart';
 import '../tables/user_memories_table.dart';
+import '../../utils/app_logger.dart';
 
 part 'ai_chat_dao.g.dart';
 
@@ -97,8 +98,8 @@ class AiChatDao extends DatabaseAccessor<AppDatabase> with _$AiChatDaoMixin {
       if (results.isNotEmpty) {
         return results.map((row) => chatMessages.map(row.data)).toList();
       }
-    } catch (_) {
-      // FTS5 not yet initialized or query syntax error; fall back to LIKE search
+    } catch (e, stack) {
+      AppLogger.warning('FTS5 search failed, falling back to LIKE query for "$trimmed"', tag: 'AiChatDao', error: e, stackTrace: stack);
     }
 
     // Resilient fallback to SQLite LIKE query
