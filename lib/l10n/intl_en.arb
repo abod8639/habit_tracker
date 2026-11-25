@@ -621,5 +621,19 @@
   "badgeStreak50Title": "50-Day Streak",
   "badgeStreak50Desc": "Reach the singularity with a 50-day streak.",
   "badgeStreak365Title": "365-Day Streak",
-  "badgeStreak365Desc": "Complete an entire orbit of 365 consecutive days."
+  "badgeStreak365Desc": "Complete an entire orbit of 365 consecutive days.",
+  "profileEditNameTitle": "Edit Nickname",
+  "profileEditNameHint": "Enter your display name or nickname",
+  "profileEditNameTooltip": "Edit name",
+  "profileNameTooLong": "Name must be 80 characters or fewer",
+  "profileNameUpdated": "Display name updated",
+  "badgesFilterAll": "All",
+  "badgesMoreCount": "+{count} more",
+  "@badgesMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -537,5 +537,19 @@
   "badgeStreak50Title": "سلسلة 50 يوماً",
   "badgeStreak50Desc": "بلغ نقطة التفرد بسلسلة تمتد 50 يوماً متتالياً.",
   "badgeStreak365Title": "سلسلة 365 يوماً",
-  "badgeStreak365Desc": "أكمل دورة فلكية كاملة لـ 365 يوماً متتالياً."
+  "badgeStreak365Desc": "أكمل دورة فلكية كاملة لـ 365 يوماً متتالياً.",
+  "profileEditNameTitle": "تعديل الاسم المستعار",
+  "profileEditNameHint": "أدخل اسمك أو اسمك المستعار",
+  "profileEditNameTooltip": "تعديل الاسم",
+  "profileNameTooLong": "يجب ألا يتجاوز الاسم 80 حرفاً",
+  "profileNameUpdated": "تم تحديث الاسم بنجاح",
+  "badgesFilterAll": "الكل",
+  "badgesMoreCount": "+{count} المزيد",
+  "@badgesMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

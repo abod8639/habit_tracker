@@ -3381,6 +3381,71 @@ class S {
       args: [],
     );
   }
+
+  /// `Edit Nickname`
+  String get profileEditNameTitle {
+    return Intl.message(
+      'Edit Nickname',
+      name: 'profileEditNameTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your display name or nickname`
+  String get profileEditNameHint {
+    return Intl.message(
+      'Enter your display name or nickname',
+      name: 'profileEditNameHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit name`
+  String get profileEditNameTooltip {
+    return Intl.message(
+      'Edit name',
+      name: 'profileEditNameTooltip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Name must be 80 characters or fewer`
+  String get profileNameTooLong {
+    return Intl.message(
+      'Name must be 80 characters or fewer',
+      name: 'profileNameTooLong',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Display name updated`
+  String get profileNameUpdated {
+    return Intl.message(
+      'Display name updated',
+      name: 'profileNameUpdated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All`
+  String get badgesFilterAll {
+    return Intl.message('All', name: 'badgesFilterAll', desc: '', args: []);
+  }
+
+  /// `+{count} more`
+  String badgesMoreCount(int count) {
+    return Intl.message(
+      '+$count more',
+      name: 'badgesMoreCount',
+      desc: '',
+      args: [count],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
