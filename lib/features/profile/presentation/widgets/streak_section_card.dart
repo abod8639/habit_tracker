@@ -95,8 +95,8 @@ class StreakSectionCard extends StatelessWidget {
           const SizedBox(height: 16),
 
           SizedBox(
-            height: 158,
-            child: ListView.separated(
+            height: 175,
+            child: ListView.separated(padding: EdgeInsets.only(top: 8),
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               itemCount: orderedItems.length,
@@ -340,7 +340,7 @@ class _StreakCarouselItem extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 112,
+        width: 100,
         child: Column(
           children: [
             RedditStreakMedallion(

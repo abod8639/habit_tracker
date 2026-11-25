@@ -263,8 +263,8 @@ class SvgBadgeEmblem extends StatelessWidget {
                   ? AppShadows.bloom(
                       color: accentColor,
                       isDark: isDark,
-                      blur: 10,
-                      spread: 0.5,
+                      blur: 6,
+                      spread: 0.9,
                     )
                   : AppShadows.wellDual(isDark: isDark),
             ),
@@ -499,8 +499,8 @@ class RedditStreakMedallion extends StatelessWidget {
             ...AppShadows.bloom(
               color: goldDeep,
               isDark: isDark,
-              blur: 14,
-              spread: 0.6,
+              blur: 8,
+              spread: 0.9,
             ),
             ...AppShadows.softCard(isDark: isDark),
           ],
