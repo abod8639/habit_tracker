@@ -16,6 +16,9 @@ import 'package:habit_tracker/features/generate_plan/presentation/pages/plan_res
 import 'package:habit_tracker/features/generate_plan/presentation/pages/questionnaire_screen.dart';
 import 'package:habit_tracker/features/habitstats/presentation/pages/habit_stats_page.dart';
 import 'package:habit_tracker/features/home/presentation/pages/home_screen.dart';
+import 'package:habit_tracker/features/profile/presentation/pages/leaderboard_page.dart';
+import 'package:habit_tracker/features/profile/presentation/pages/profile_page.dart';
+import 'package:habit_tracker/features/profile/presentation/pages/streak_journey_page.dart';
 import 'package:habit_tracker/features/setting/presentation/pages/settings_page.dart';
 import 'package:habit_tracker/features/theme/presentation/pages/theme_page.dart';
 
@@ -161,6 +164,30 @@ class AppRouter {
           pageBuilder: (context, state) => _buildPageWithTransition(
             state: state,
             child: const SettingsPage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.profile,
+          name: AppRoutes.profile,
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const ProfilePage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.leaderboard,
+          name: AppRoutes.leaderboard,
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const LeaderboardPage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.streak,
+          name: AppRoutes.streak,
+          pageBuilder: (context, state) => _buildPageWithTransition(
+            state: state,
+            child: const StreakJourneyPage(),
           ),
         ),
         GoRoute(

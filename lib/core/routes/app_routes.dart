@@ -7,6 +7,9 @@ abstract class AppRoutes {
   static const theme = '/theme';
   static const aiCoach = '/ai-coach';
   static const settings = '/settings';
+  static const profile = '/profile';
+  static const leaderboard = '/leaderboard';
+  static const streak = '/streak';
   static const categorySelection = '/plan-category';
   static const questionnaire = '/plan-questionnaire';
   static const result = '/plan-result';
