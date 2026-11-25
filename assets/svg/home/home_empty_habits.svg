@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sproutSoil" x1="16" y1="46" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="leafLeft" x1="14" y1="20" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="leafRight" x1="32" y1="16" x2="50" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="50" rx="18" ry="4.5" fill="url(#sproutSoil)" fill-opacity="0.30"/>
+  <path d="M32 49 V28" stroke="#10B981" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M32 34 C23 34 15 28 15 20 C23 20 31 25 32 34 Z" fill="url(#leafLeft)"/>
+  <path d="M32 29 C32 20 40 14 49 15 C49 23 41 29 32 29 Z" fill="url(#leafRight)"/>
+  <circle cx="22" cy="14" r="2" fill="#FBBF24"/>
+  <circle cx="46" cy="36" r="1.8" fill="#38BDF8"/>
+</svg>

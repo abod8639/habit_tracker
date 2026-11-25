@@ -1,11 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
   <defs>
-    <linearGradient id="fl_g" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FEF08A"/>
-      <stop offset="50%" stop-color="#FB923C"/>
-      <stop offset="100%" stop-color="#EA580C"/>
+    <radialGradient id="fl_aura" cx="50%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#FF7A00" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#FF4500" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fl_outer" x1="12" y1="2.2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE047"/>
+      <stop offset="38%" stop-color="#FF7E0D"/>
+      <stop offset="78%" stop-color="#FF3D00"/>
+      <stop offset="100%" stop-color="#D81B2A"/>
+    </linearGradient>
+    <linearGradient id="fl_mid" x1="12" y1="7.5" x2="12" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF380"/>
+      <stop offset="55%" stop-color="#FF9E1B"/>
+      <stop offset="100%" stop-color="#FF5500"/>
+    </linearGradient>
+    <linearGradient id="fl_core" x1="12" y1="12" x2="12" y2="20.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#FDBA21"/>
     </linearGradient>
   </defs>
-  <path d="M12.5 2 C14.5 6.5 19 8.5 19 14 C19 18.5 15.8 22 12 22 C8.2 22 5 18.5 5 14 C5 10.5 7 8 8.5 6.5 C8.2 8.8 9.5 10 10.5 10 C10 6.5 11.2 4 12.5 2 Z" fill="url(#fl_g)"/>
-  <path d="M12 11.5 C13.5 13 14.5 14.8 14.5 16.8 C14.5 18.8 13.4 20 12 20 C10.6 20 9.5 18.8 9.5 16.8 C9.5 14.8 10.5 13 12 11.5 Z" fill="#FEF9C3"/>
+  <circle cx="12" cy="14.5" r="8.5" fill="url(#fl_aura)"/>
+  <path d="M12.8 2.2 C11.9 4.9 13.7 6.8 15.1 8.4 C15.7 7.4 15.9 6.3 15.8 5.4 C18.1 7.2 19.6 10.1 19.6 13.6 C19.6 18.4 16.3 22 12 22 C7.7 22 4.4 18.5 4.4 13.8 C4.4 11.4 5.3 9.2 6.6 7.7 C6.7 9 7.4 10.1 8.5 10.4 C8.1 7.1 9.8 4.1 12.8 2.2 Z" fill="url(#fl_outer)"/>
+  <path d="M12.3 7.6 C13.8 9.6 16.4 11.6 16.4 15.1 C16.4 18.3 14.5 20.6 12 20.6 C9.5 20.6 7.6 18.3 7.6 15.1 C7.6 12.9 8.7 11.1 10 9.9 C9.9 11.1 10.6 11.8 11.3 11.8 C11.1 10.1 11.5 8.7 12.3 7.6 Z" fill="url(#fl_mid)"/>
+  <path d="M12 12.3 C13.3 13.8 14.3 15.3 14.3 17.1 C14.3 18.9 13.3 20.1 12 20.1 C10.7 20.1 9.7 18.9 9.7 17.1 C9.7 15.4 10.6 13.8 12 12.3 Z" fill="url(#fl_core)"/>
+  <circle cx="6.2" cy="5.2" r="1.05" fill="#FF9800"/>
+  <circle cx="18.3" cy="4.4" r="0.95" fill="#FFC107"/>
+  <circle cx="20.1" cy="7.6" r="0.7" fill="#FF6D00"/>
 </svg>

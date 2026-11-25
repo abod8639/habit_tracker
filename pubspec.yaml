@@ -64,6 +64,7 @@ flutter:
     - assets/svg/
     - assets/svg/badges/
     - assets/svg/habitstats/
+    - assets/svg/home/
     - assets/svg/setting/
     - .env
 
