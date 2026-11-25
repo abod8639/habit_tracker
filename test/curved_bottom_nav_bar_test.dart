@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,17 +37,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify Stats button exists on left
-      expect(find.byIcon(Icons.auto_graph_sharp), findsOneWidget);
+      // Verify Stats, Add FAB, and AI Coach all render SVG icons cleanly
+      expect(find.byType(SvgPicture), findsNWidgets(3));
+      expect(find.byIcon(Icons.auto_graph_sharp), findsNothing);
+      expect(find.byIcon(Icons.add_rounded), findsNothing);
+      expect(find.byIcon(Icons.psychology), findsNothing);
 
-      // Verify Add button exists in center with add icon
-      expect(find.byIcon(Icons.add_rounded), findsOneWidget);
-
-      // Verify AI Coach button exists on right
-      expect(find.byIcon(Icons.psychology), findsOneWidget);
-
-      // Tap Center FAB and verify callback
-      await tester.tap(find.byIcon(Icons.add_rounded));
+      // Tap Center Add FAB (has home_add.svg inside Tooltip or center GestureDetector)
+      final addButtonFinder = find.byTooltip(S.current.addNewHabit);
+      expect(addButtonFinder, findsOneWidget);
+      await tester.tap(addButtonFinder);
       await tester.pumpAndSettle();
       expect(addHabitCalled, isTrue);
     },

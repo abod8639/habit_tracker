@@ -186,6 +186,7 @@ class NeuOrb extends StatelessWidget {
   final Color? color;
   final NeuDepth depth;
   final bool glow;
+  final bool preserveSvgColors;
 
   const NeuOrb({
     super.key,
@@ -196,6 +197,7 @@ class NeuOrb extends StatelessWidget {
     this.color,
     this.depth = NeuDepth.raised,
     this.glow = false,
+    this.preserveSvgColors = false,
   });
 
   @override
@@ -213,9 +215,11 @@ class NeuOrb extends StatelessWidget {
         child: svgPath != null
             ? SvgPicture.asset(
                 svgPath!,
-                width: size * 0.46,
-                height: size * 0.46,
-                colorFilter: ColorFilter.mode(effectiveColor, BlendMode.srcIn),
+                width: size * (preserveSvgColors ? 0.56 : 0.46),
+                height: size * (preserveSvgColors ? 0.56 : 0.46),
+                colorFilter: preserveSvgColors
+                    ? null
+                    : ColorFilter.mode(effectiveColor, BlendMode.srcIn),
               )
             : emoji != null
             ? Text(emoji!, style: TextStyle(fontSize: size * 0.42))

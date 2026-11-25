@@ -18,6 +18,7 @@ import 'package:habit_tracker/features/home/presentation/providers/habit_provide
 import 'package:habit_tracker/features/profile/data/datasources/profile_local_datasource.dart';
 import 'package:habit_tracker/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:habit_tracker/features/profile/data/datasources/profile_score_calculator.dart';
+import 'package:habit_tracker/features/profile/data/models/badge_model.dart';
 import 'package:habit_tracker/features/profile/data/models/leaderboard_entry_model.dart';
 import 'package:habit_tracker/features/profile/data/models/user_profile_model.dart';
 import 'package:habit_tracker/features/profile/data/repositories/profile_repository_impl.dart';
@@ -27,6 +28,7 @@ import 'package:habit_tracker/features/profile/presentation/pages/leaderboard_pa
 import 'package:habit_tracker/features/profile/presentation/pages/profile_page.dart';
 import 'package:habit_tracker/features/profile/presentation/pages/streak_journey_page.dart';
 import 'package:habit_tracker/features/profile/presentation/providers/profile_providers.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/badges_section_card.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/profile_celebration_helper.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,6 +82,11 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
   String? lastUpsertedWeekKey;
   List<LeaderboardEntryModel> weeklyEntries = [];
   List<LeaderboardEntryModel> allTimeEntries = [];
+  Map<String, DateTime> cloudBadgeDates = {};
+  List<BadgeModel> upsertedBadges = [];
+  int upsertBadgesCalls = 0;
+  String? cloudDisplayName;
+  String? lastUpdatedDisplayName;
   bool shouldThrow = false;
 
   @override
@@ -101,6 +108,45 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
   }) async {
     if (shouldThrow) throw Exception('Network unavailable');
     return weekly ? weeklyEntries : allTimeEntries;
+  }
+
+  @override
+  Future<Map<String, DateTime>> fetchUnlockedBadgeDates({
+    required String uid,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    return Map<String, DateTime>.from(cloudBadgeDates);
+  }
+
+  @override
+  Future<void> upsertUnlockedBadges({
+    required String uid,
+    required List<BadgeModel> badges,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    upsertBadgesCalls++;
+    upsertedBadges = List<BadgeModel>.from(badges);
+    for (final badge in badges) {
+      if (badge.unlockedAt != null) {
+        cloudBadgeDates[badge.id] = badge.unlockedAt!;
+      }
+    }
+  }
+
+  @override
+  Future<String?> fetchUserDisplayName({required String uid}) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    return cloudDisplayName;
+  }
+
+  @override
+  Future<void> updateUserDisplayName({
+    required String uid,
+    required String displayName,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    lastUpdatedDisplayName = displayName;
+    cloudDisplayName = displayName;
   }
 }
 
@@ -360,6 +406,94 @@ void main() {
       expect(bundle.profile.totalXp, 105);
       expect(bundle.weeklyLeaderboard.length, 1);
       expect(bundle.weeklyLeaderboard.first.rank, 1);
+    });
+
+    test('persists newly unlocked badge dates to cloud and restores them on empty cache', () async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      habitRepo.habits = [
+        HabitEntity(
+          id: 'h1',
+          name: 'Read',
+          isCompleted: true,
+          createdAt: now,
+        ),
+      ];
+      habitRepo.heatmapData = {
+        today: 10,
+        today.subtract(const Duration(days: 1)): 10,
+        today.subtract(const Duration(days: 2)): 10,
+      };
+
+      final repo = ProfileRepositoryImpl(
+        localDataSource: localDataSource,
+        remoteDataSource: remoteDataSource,
+        habitRepository: habitRepo,
+        currentUserProvider: () => const AuthEntity(
+          uid: 'user_1',
+          displayName: 'Ali',
+        ),
+      );
+
+      // 1. Initial sync uploads newly unlocked badges & streak milestones
+      final firstResult = await repo.getProfileBundle(syncRemote: true);
+      expect(firstResult.isRight(), isTrue);
+      expect(remoteDataSource.upsertBadgesCalls, 1);
+      expect(
+        remoteDataSource.cloudBadgeDates.keys,
+        containsAll(['first_step', 'perfect_day', 'streak_3']),
+      );
+
+      // 2. Subsequent sync skips redundant uploads when no new badges unlock
+      final secondResult = await repo.getProfileBundle(syncRemote: true);
+      expect(secondResult.isRight(), isTrue);
+      expect(remoteDataSource.upsertBadgesCalls, 1);
+
+      // 3. Simulate fresh install / cleared local cache with older cloud unlock dates
+      await localDataSource.clearCachedProfile();
+      final historicalDate = DateTime(2025, 1, 15, 9, 30);
+      remoteDataSource.cloudBadgeDates['first_step'] = historicalDate;
+
+      final restoredResult = await repo.getProfileBundle(syncRemote: true);
+      final restoredBundle = restoredResult.getOrElse(
+        () => throw StateError('unexpected'),
+      );
+      final restoredFirstStep = restoredBundle.profile.badges.firstWhere(
+        (b) => b.id == 'first_step',
+      );
+      expect(restoredFirstStep.isUnlocked, isTrue);
+      expect(restoredFirstStep.unlockedAt, historicalDate);
+    });
+
+    test('updateDisplayName validates, persists locally & remotely, and updates leaderboard', () async {
+      final repo = ProfileRepositoryImpl(
+        localDataSource: localDataSource,
+        remoteDataSource: remoteDataSource,
+        habitRepository: habitRepo,
+        currentUserProvider: () => const AuthEntity(
+          uid: 'user_1',
+          displayName: 'Original Name',
+        ),
+      );
+
+      final emptyResult = await repo.updateDisplayName('   ');
+      expect(emptyResult.isLeft(), isTrue);
+
+      final tooLongResult = await repo.updateDisplayName('A' * 81);
+      expect(tooLongResult.isLeft(), isTrue);
+
+      final okResult = await repo.updateDisplayName('  Cosmic Hero  ');
+      expect(okResult.isRight(), isTrue);
+
+      final bundle = okResult.getOrElse(() => throw StateError('unexpected'));
+      expect(bundle.profile.displayName, 'Cosmic Hero');
+      expect(remoteDataSource.lastUpdatedDisplayName, 'Cosmic Hero');
+      expect(remoteDataSource.lastUpsertedProfile?.displayName, 'Cosmic Hero');
+      expect(localDataSource.getCustomDisplayName('user_1'), 'Cosmic Hero');
+      expect(
+        bundle.weeklyLeaderboard.firstWhere((e) => e.isCurrentUser).displayName,
+        'Cosmic Hero',
+      );
     });
   });
 
@@ -831,6 +965,201 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Mystery Crest'), findsWidgets);
         expect(find.text('???'), findsWidgets);
+      },
+    );
+
+    testWidgets('allows editing display name / nickname from ProfileHeaderCard', (
+      tester,
+    ) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final storage = KeyValueStorage(db);
+      await storage.init();
+
+      final habitRepo = FakeHabitRepository();
+      final remote = FakeProfileRemoteDataSource();
+      final local = ProfileLocalDataSourceImpl(storage: storage);
+      final profileRepo = ProfileRepositoryImpl(
+        localDataSource: local,
+        remoteDataSource: remote,
+        habitRepository: habitRepo,
+        currentUserProvider: () => const AuthEntity(
+          uid: 'user_edit',
+          displayName: 'Old Name',
+        ),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            keyValueStorageProvider.overrideWithValue(storage),
+            habitRepositoryProvider.overrideWithValue(habitRepo),
+            authRepositoryProvider.overrideWithValue(
+              FakeAuthRepository(
+                const AuthEntity(uid: 'user_edit', displayName: 'Old Name'),
+              ),
+            ),
+            profileRepositoryProvider.overrideWithValue(profileRepo),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: const ProfilePage(),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('Old Name'), findsWidgets);
+
+      await tester.tap(find.byIcon(Icons.edit_rounded));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit Nickname'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Star Runner');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Star Runner'), findsWidgets);
+      expect(remote.lastUpdatedDisplayName, 'Star Runner');
+    });
+
+    testWidgets(
+      'BadgesSectionCard shows compact preview and opens filterable all-badges sheet',
+      (tester) async {
+        final badges = [
+          const BadgeEntity(
+            id: 'first_step',
+            category: BadgeCategory.milestone,
+            rarity: BadgeRarity.common,
+            targetValue: 1,
+            currentValue: 1,
+            isUnlocked: true,
+          ),
+          const BadgeEntity(
+            id: 'streak_3',
+            category: BadgeCategory.streak,
+            rarity: BadgeRarity.common,
+            targetValue: 3,
+            currentValue: 2,
+            isUnlocked: false,
+          ),
+          const BadgeEntity(
+            id: 'streak_7',
+            category: BadgeCategory.streak,
+            rarity: BadgeRarity.rare,
+            targetValue: 7,
+            currentValue: 2,
+            isUnlocked: false,
+          ),
+          const BadgeEntity(
+            id: 'streak_30',
+            category: BadgeCategory.streak,
+            rarity: BadgeRarity.epic,
+            targetValue: 30,
+            currentValue: 2,
+            isUnlocked: false,
+          ),
+          const BadgeEntity(
+            id: 'streak_100',
+            category: BadgeCategory.streak,
+            rarity: BadgeRarity.legendary,
+            targetValue: 100,
+            currentValue: 2,
+            isUnlocked: false,
+          ),
+          const BadgeEntity(
+            id: 'perfect_day',
+            category: BadgeCategory.consistency,
+            rarity: BadgeRarity.common,
+            targetValue: 1,
+            currentValue: 0,
+            isUnlocked: false,
+          ),
+          const BadgeEntity(
+            id: 'xp_master',
+            category: BadgeCategory.competition,
+            rarity: BadgeRarity.legendary,
+            targetValue: 2000,
+            currentValue: 100,
+            isUnlocked: false,
+          ),
+        ];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: BadgesSectionCard(badges: badges),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Compact preview caps initial badges and offers View all
+        expect(find.text('1 / 7 Unlocked'), findsOneWidget);
+        expect(find.text('First Step'), findsOneWidget);
+        expect(find.text('Clean Sweep'), findsNothing);
+        expect(find.text('View all'), findsWidgets);
+
+        // Open full badges bottom sheet
+        await tester.tap(find.text('View all').first);
+        await tester.pumpAndSettle();
+
+        final sheetFinder = find.byType(DraggableScrollableSheet);
+        expect(
+          find.descendant(of: sheetFinder, matching: find.text('All')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: sheetFinder, matching: find.text('Unlocked')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: sheetFinder, matching: find.text('Locked')),
+          findsOneWidget,
+        );
+
+        // Filter to Unlocked only
+        await tester.tap(
+          find.descendant(of: sheetFinder, matching: find.text('Unlocked')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: sheetFinder, matching: find.text('First Step')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: sheetFinder, matching: find.text('XP Master')),
+          findsNothing,
+        );
+
+        // Filter to Locked only
+        await tester.tap(
+          find.descendant(of: sheetFinder, matching: find.text('Locked')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: sheetFinder, matching: find.text('XP Master')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: sheetFinder, matching: find.text('First Step')),
+          findsNothing,
+        );
       },
     );
   });

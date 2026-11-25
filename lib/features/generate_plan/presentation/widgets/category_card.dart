@@ -104,8 +104,9 @@ class CategoryCard extends StatelessWidget {
                             ),
                           ),
                           child: NeuOrb(
-                            size: 52,
-                            icon: category.icon,
+                            size: 54,
+                            svgPath: category.badgeSvg,
+                            preserveSvgColors: true,
                             color: color,
                             glow: true,
                           ),

@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/components/app_confirmation_dialog.dart';
+import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_icon_button.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
-import 'package:habit_tracker/core/theme/app_radius.dart';
-import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/theme/app_theme.dart';
 import 'package:habit_tracker/features/home/presentation/providers/habit_providers.dart';
 import 'package:habit_tracker/features/home/presentation/widget/neumorphic_color_picker_dialog.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -18,7 +18,7 @@ class HomeAppBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSelectionMode = ref.watch(
       habitNotifierProvider.select((s) => s.isSelectionMode),
     );
@@ -192,15 +192,17 @@ class HomeAppBar extends ConsumerWidget {
           ),
         ],
       ),
+
+      // SvgPicture.asset(
+      //       'assets/svg/badges/badge_weekly_champ.svg',
+      //       width: 24,
+      //       height: 24,
+      //     ),
       leading: Center(
         child: Padding(
           padding: const EdgeInsetsDirectional.only(start: 16),
           child: Builder(
-            builder: (context) => NeumorphicIconButton.square(
-              customShadows: AppShadows.softCard(isDark: isDark),
-              size: 46,
-              svgPath: 'assets/svg/home/home_menu.svg',
-              iconSize: 22,
+            builder: (context) => _ThemeMenuButton(
               tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
               onPressed: () => Scaffold.of(context).openDrawer(),
             ),
@@ -208,20 +210,33 @@ class HomeAppBar extends ConsumerWidget {
         ),
       ),
       actions: [
-        Center(
+        GestureDetector(
           child: Padding(
             padding: const EdgeInsetsDirectional.only(end: 16),
-            child: NeumorphicIconButton.square(
-              customShadows: AppShadows.softCard(isDark: isDark),
-              size: 46,
-              svgPath: 'assets/svg/home/home_trophy.svg',
-              iconColor: const Color(0xFFF59E0B),
-              iconSize: 22,
-              tooltip: S.of(context).drawerProfile,
-              onPressed: () => context.push(AppRoutes.profile),
+            child: SvgPicture.asset(
+              'assets/svg/badges/badge_weekly_champ.svg',
+              width: 35,
+              height: 35,
             ),
           ),
+
+          onTap: () => context.push(AppRoutes.profile),
         ),
+        // Center(
+        //   child: Padding(
+        //     padding: const EdgeInsetsDirectional.only(end: 16),
+        //     child: NeumorphicIconButton.square(
+        //       customShadows: AppShadows.softCard(isDark: isDark),
+        //       size: 46,
+        //       svgPath:  'assets/svg/badges/badge_weekly_champ.svg',
+        //       // svgPath: 'assets/svg/home/home_trophy.svg',
+        //       // iconColor: const Color(0xFFF59E0B),
+        //       iconSize: 24,
+        //       tooltip: S.of(context).drawerProfile,
+        //       onPressed: () => context.push(AppRoutes.profile),
+        //     ),
+        //   ),
+        // ),
       ],
     );
   }
@@ -249,6 +264,73 @@ class HomeAppBar extends ConsumerWidget {
       cancelText: S.of(context).cancel,
       isDestructive: true,
       onConfirm: () => notifier.deleteSelectedHabits(),
+    );
+  }
+}
+
+class _ThemeMenuButton extends StatelessWidget {
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  const _ThemeMenuButton({
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final primary = colorScheme.primary;
+    final secondary = colorScheme.secondary;
+
+    return Tooltip(
+      message: tooltip,
+      child: NeuSurface(
+        width: 44,
+        height: 44,
+        padding: EdgeInsets.zero,
+        borderRadius: AppRadius.mdRadius,
+        accentColor: primary,
+        highlighted: true,
+        onTap: onPressed,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.mdRadius,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                primary.withValues(alpha: isDark ? 0.16 : 0.10),
+                secondary.withValues(alpha: isDark ? 0.08 : 0.04),
+              ],
+            ),
+            border: Border.all(
+              color: primary.withValues(alpha: isDark ? 0.35 : 0.22),
+              width: 1.0,
+            ),
+          ),
+          child: Center(
+            child: ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (bounds) => LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  ThemeUtils.accentGradientStart(primary, isDark),
+                  secondary,
+                ],
+              ).createShader(bounds),
+              child: SvgPicture.asset(
+                'assets/svg/home/home_menu.svg',
+                width: 22,
+                height: 22,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

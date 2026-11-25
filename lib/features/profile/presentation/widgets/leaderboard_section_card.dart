@@ -375,8 +375,6 @@ class LeaderboardSectionCard extends StatelessWidget {
                       label: l10n.profileWeeklyXp,
                       value: '${entry.weeklyXp}',
                       svgPath: ProfileUiHelpers.lightningSvg,
-                      monochrome: true,
-                      color: colorScheme.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -385,7 +383,6 @@ class LeaderboardSectionCard extends StatelessWidget {
                       label: l10n.profileTotalXp,
                       value: '${entry.totalXp}',
                       svgPath: 'assets/svg/badges/badge_xp_master.svg',
-                      color: const Color(0xFFF59E0B),
                     ),
                   ),
                 ],
@@ -398,7 +395,6 @@ class LeaderboardSectionCard extends StatelessWidget {
                       label: l10n.profileCurrentStreak,
                       value: l10n.streakDay(entry.currentStreak),
                       svgPath: ProfileUiHelpers.flameSvg,
-                      color: const Color(0xFFFF9800),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -407,7 +403,6 @@ class LeaderboardSectionCard extends StatelessWidget {
                       label: l10n.profileBadges,
                       value: '${entry.unlockedBadgesCount}',
                       svgPath: 'assets/svg/badges/badge_weekly_champ.svg',
-                      color: const Color(0xFFA855F7),
                     ),
                   ),
                 ],
@@ -615,15 +610,11 @@ class _PreviewStatTile extends StatelessWidget {
   final String label;
   final String value;
   final String svgPath;
-  final bool monochrome;
-  final Color color;
 
   const _PreviewStatTile({
     required this.label,
     required this.value,
     required this.svgPath,
-    this.monochrome = false,
-    required this.color,
   });
 
   @override
@@ -639,9 +630,6 @@ class _PreviewStatTile extends StatelessWidget {
             svgPath,
             width: 22,
             height: 22,
-            colorFilter: monochrome
-                ? ColorFilter.mode(color, BlendMode.srcIn)
-                : null,
           ),
           const SizedBox(height: 4),
           Text(

@@ -208,8 +208,9 @@ class CategorySelectionScreen extends ConsumerWidget {
                           child: Row(
                             children: [
                               NeuOrb(
-                                size: 42,
+                                size: 46,
                                 svgPath: 'assets/svg/dice.svg',
+                                preserveSvgColors: true,
                                 depth: NeuDepth.inset,
                                 color: colorScheme.primary,
                               ),

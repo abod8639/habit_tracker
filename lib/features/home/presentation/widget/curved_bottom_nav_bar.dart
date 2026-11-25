@@ -390,8 +390,8 @@ class _CenterAddButtonState extends State<_CenterAddButton>
             child: Center(
               child: SvgPicture.asset(
                 'assets/svg/home/home_add.svg',
-                width: 28,
-                height: 28,
+                width:  40,
+                height: 40,
                 colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
               ),
             ),
@@ -501,8 +501,8 @@ class _NavBarItemState extends State<_NavBarItem>
                   children: [
                     SvgPicture.asset(
                       _isPressed ? widget.activeSvgPath : widget.svgPath,
-                      width: 28,
-                      height: 28,
+                      width:  35,
+                      height: 35,
                       colorFilter: ColorFilter.mode(
                         _isPressed ? accentColor : normalIconColor,
                         BlendMode.srcIn,

@@ -14,4 +14,8 @@ abstract class ProfileRepository {
     bool weekly = true,
     int limit = 30,
   });
+
+  Future<Either<Failure, ProfileBundleEntity>> updateDisplayName(
+    String displayName,
+  );
 }

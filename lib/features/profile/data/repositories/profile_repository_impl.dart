@@ -62,6 +62,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
         (map) => map,
       );
 
+      String? customDisplayName = localDataSource.getCustomDisplayName(
+        currentUid,
+      );
+
       Map<String, DateTime> cloudBadgeDates = const {};
       bool fetchedCloudBadges = false;
       if (!isGuest && syncRemote) {
@@ -77,6 +81,28 @@ class ProfileRepositoryImpl implements ProfileRepository {
             error: e,
             stackTrace: stack,
           );
+        }
+
+        if (customDisplayName == null) {
+          try {
+            final cloudName = await remoteDataSource.fetchUserDisplayName(
+              uid: user.uid,
+            );
+            if (cloudName != null && cloudName.isNotEmpty) {
+              customDisplayName = cloudName;
+              await localDataSource.saveCustomDisplayName(
+                currentUid,
+                cloudName,
+              );
+            }
+          } catch (e, stack) {
+            AppLogger.warning(
+              'Failed to fetch user displayName from Firestore: $e',
+              tag: 'ProfileRepositoryImpl',
+              error: e,
+              stackTrace: stack,
+            );
+          }
         }
       }
 
@@ -94,7 +120,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
       UserProfileEntity profile = ProfileScoreCalculator.calculate(
         uid: currentUid,
-        displayName: _resolveDisplayName(user),
+        displayName: _resolveDisplayName(
+          user,
+          customDisplayName: customDisplayName,
+        ),
         email: user?.email,
         photoUrl: user?.photoUrl,
         isGuest: isGuest,
@@ -219,7 +248,55 @@ class ProfileRepositoryImpl implements ProfileRepository {
     });
   }
 
-  String _resolveDisplayName(AuthEntity? user) {
+  @override
+  Future<Either<Failure, ProfileBundleEntity>> updateDisplayName(
+    String displayName,
+  ) async {
+    final trimmed = displayName.trim();
+    if (trimmed.isEmpty) {
+      return const Left(ValidationFailure('Please enter your name'));
+    }
+    if (trimmed.length > 80) {
+      return const Left(
+        ValidationFailure('Name must be 80 characters or fewer'),
+      );
+    }
+
+    final user = currentUserProvider();
+    final bool isGuest = user == null;
+    final String currentUid = user?.uid ?? 'guest';
+
+    try {
+      await localDataSource.saveCustomDisplayName(currentUid, trimmed);
+    } catch (e, stack) {
+      return Left(NetworkErrorHandler.handle(e, stack));
+    }
+
+    if (!isGuest) {
+      try {
+        await remoteDataSource.updateUserDisplayName(
+          uid: currentUid,
+          displayName: trimmed,
+        );
+      } catch (e, stack) {
+        AppLogger.warning(
+          'Failed to update displayName remotely, kept local nickname: $e',
+          tag: 'ProfileRepositoryImpl',
+          error: e,
+          stackTrace: stack,
+        );
+      }
+    }
+
+    return getProfileBundle(syncRemote: !isGuest);
+  }
+
+  String _resolveDisplayName(
+    AuthEntity? user, {
+    String? customDisplayName,
+  }) {
+    final custom = customDisplayName?.trim();
+    if (custom != null && custom.isNotEmpty) return custom;
     if (user == null) return 'Guest';
     final name = user.displayName?.trim();
     if (name != null && name.isNotEmpty) return name;

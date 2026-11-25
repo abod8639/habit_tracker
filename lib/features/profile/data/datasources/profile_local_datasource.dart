@@ -7,10 +7,13 @@ abstract class ProfileLocalDataSource {
   ProfileBundleModel? getCachedProfileBundle();
   Future<void> cacheProfileBundle(ProfileBundleModel bundle);
   Future<void> clearCachedProfile();
+  String? getCustomDisplayName(String uid);
+  Future<void> saveCustomDisplayName(String uid, String displayName);
 }
 
 class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   static const String _cacheKey = 'cached_profile_bundle_v1';
+  static const String _customNameKeyPrefix = 'custom_display_name_v1_';
   final KeyValueStorage storage;
 
   ProfileLocalDataSourceImpl({required this.storage});
@@ -50,5 +53,16 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   @override
   Future<void> clearCachedProfile() async {
     await storage.remove(_cacheKey);
+  }
+
+  @override
+  String? getCustomDisplayName(String uid) {
+    final value = storage.getString('$_customNameKeyPrefix$uid')?.trim();
+    return (value != null && value.isNotEmpty) ? value : null;
+  }
+
+  @override
+  Future<void> saveCustomDisplayName(String uid, String displayName) async {
+    await storage.setString('$_customNameKeyPrefix$uid', displayName.trim());
   }
 }

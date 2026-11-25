@@ -141,24 +141,28 @@ class SettingRepositoryImpl implements SettingRepository {
             .saveAllHabitCompletions(historyBundle.completions)
             .timeout(_localTimeout);
 
-        // 5. Sync AI API key
-        final localKey = localDataSource.getCustomGeminiApiKey();
-        final remoteKey = await remoteDataSource.downloadCustomApiKey().timeout(
-          _remoteTimeout,
-        );
-
-        if ((localKey == null || localKey.trim().isEmpty) &&
-            remoteKey != null &&
-            remoteKey.trim().isNotEmpty) {
-          await localDataSource
-              .saveCustomGeminiApiKey(remoteKey.trim())
-              .timeout(_localTimeout);
-        } else if (localKey != null &&
-            localKey.trim().isNotEmpty &&
-            (remoteKey == null || remoteKey.trim().isEmpty)) {
-          await remoteDataSource
-              .uploadCustomApiKey(localKey.trim())
+        // 5. Sync AI API key (non-fatal if settings write/read fails)
+        try {
+          final localKey = localDataSource.getCustomGeminiApiKey();
+          final remoteKey = await remoteDataSource
+              .downloadCustomApiKey()
               .timeout(_remoteTimeout);
+
+          if ((localKey == null || localKey.trim().isEmpty) &&
+              remoteKey != null &&
+              remoteKey.trim().isNotEmpty) {
+            await localDataSource
+                .saveCustomGeminiApiKey(remoteKey.trim())
+                .timeout(_localTimeout);
+          } else if (localKey != null &&
+              localKey.trim().isNotEmpty &&
+              (remoteKey == null || remoteKey.trim().isEmpty)) {
+            await remoteDataSource
+                .uploadCustomApiKey(localKey.trim())
+                .timeout(_remoteTimeout);
+          }
+        } catch (_) {
+          // Do not abort habit & history sync if AI key sync fails
         }
       }
 

@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../models/badge_model.dart';
 import '../models/leaderboard_entry_model.dart';
@@ -23,6 +25,13 @@ abstract class ProfileRemoteDataSource {
     required String uid,
     required List<BadgeModel> badges,
   });
+
+  Future<String?> fetchUserDisplayName({required String uid});
+
+  Future<void> updateUserDisplayName({
+    required String uid,
+    required String displayName,
+  });
 }
 
 class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
@@ -30,9 +39,13 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   static const Duration remoteTimeout = Duration(seconds: 10);
 
   final FirebaseFirestore? _firestoreInstance;
+  final FirebaseAuth? _authInstance;
 
-  ProfileRemoteDataSourceImpl({FirebaseFirestore? firestore})
-    : _firestoreInstance = firestore;
+  ProfileRemoteDataSourceImpl({
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+  }) : _firestoreInstance = firestore,
+       _authInstance = auth;
 
   FirebaseFirestore get _firestore =>
       _firestoreInstance ?? FirebaseFirestore.instance;
@@ -161,5 +174,52 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       batch.set(col.doc(badge.id), badge.toFirestoreUnlockMap());
     }
     await batch.commit().timeout(remoteTimeout);
+  }
+
+  @override
+  Future<String?> fetchUserDisplayName({required String uid}) async {
+    if (uid.isEmpty || uid == 'guest') return null;
+
+    final doc = await _firestore
+        .collection('users')
+        .doc(uid)
+        .get()
+        .timeout(remoteTimeout);
+    final raw = doc.data()?['displayName'] as String?;
+    final trimmed = raw?.trim();
+    return (trimmed != null && trimmed.isNotEmpty) ? trimmed : null;
+  }
+
+  @override
+  Future<void> updateUserDisplayName({
+    required String uid,
+    required String displayName,
+  }) async {
+    if (uid.isEmpty || uid == 'guest') return;
+    final trimmed = displayName.trim();
+    if (trimmed.isEmpty) return;
+
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .set({'displayName': trimmed}, SetOptions(merge: true))
+        .timeout(remoteTimeout);
+
+    try {
+      final auth =
+          _authInstance ??
+          (Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null);
+      final currentUser = auth?.currentUser;
+      if (currentUser != null && currentUser.uid == uid) {
+        await currentUser.updateDisplayName(trimmed).timeout(remoteTimeout);
+      }
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Updated Firestore displayName, but FirebaseAuth updateDisplayName failed: $e',
+        tag: 'ProfileRemoteDataSource',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 }

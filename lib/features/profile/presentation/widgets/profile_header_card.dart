@@ -17,8 +17,13 @@ import 'profile_ui_helpers.dart';
 
 class ProfileHeaderCard extends StatelessWidget {
   final UserProfileEntity profile;
+  final VoidCallback? onEditNameTap;
 
-  const ProfileHeaderCard({super.key, required this.profile});
+  const ProfileHeaderCard({
+    super.key,
+    required this.profile,
+    this.onEditNameTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -110,13 +115,54 @@ class ProfileHeaderCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      profile.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
+                    GestureDetector(
+                      onTap: onEditNameTap,
+                      behavior: HitTestBehavior.opaque,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              profile.displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                          if (onEditNameTap != null) ...[
+                            const SizedBox(width: 8),
+                            Tooltip(
+                              message: l10n.profileEditNameTooltip,
+                              child: Semantics(
+                                button: true,
+                                label: l10n.profileEditNameTooltip,
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: colorScheme.primary.withValues(
+                                      alpha: isDark ? 0.18 : 0.10,
+                                    ),
+                                    border: Border.all(
+                                      color: colorScheme.primary.withValues(
+                                        alpha: 0.30,
+                                      ),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.edit_rounded,
+                                    size: 14,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -200,7 +246,6 @@ class ProfileHeaderCard extends StatelessWidget {
               Expanded(
                 child: _ProfileMetricWell(
                   svgPath: ProfileUiHelpers.lightningSvg,
-                  monochrome: true,
                   accentColor: colorScheme.primary,
                   label: l10n.profileWeeklyXp,
                   value: '${profile.weeklyXp}',
@@ -215,7 +260,6 @@ class ProfileHeaderCard extends StatelessWidget {
               Expanded(
                 child: _ProfileMetricWell(
                   svgPath: ProfileUiHelpers.trophySvg,
-                  monochrome: true,
                   accentColor: const Color(0xFF06B6D4),
                   label: l10n.profileRank,
                   value: profile.weeklyRank != null
@@ -246,7 +290,8 @@ class ProfileHeaderCard extends StatelessWidget {
                   label: l10n.profileBadges,
                   value:
                       '${profile.unlockedBadgesCount}/${profile.badges.length}',
-                  onTap: () => _showBadgesSheet(context),
+                  onTap: () =>
+                      BadgesSectionCard.showAllSheet(context, profile.badges),
                 ),
               ),
               const SizedBox(width: 10),
@@ -262,64 +307,6 @@ class ProfileHeaderCard extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-
-  void _showBadgesSheet(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        initialChildSize: 0.78,
-        minChildSize: 0.45,
-        maxChildSize: 0.94,
-        expand: false,
-        builder: (_, scrollController) => Container(
-          decoration: BoxDecoration(
-            color: theme.scaffoldBackgroundColor,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppRadius.dialog),
-            ),
-            border: Border(
-              top: BorderSide(
-                color: ThemeUtils.subtleBorderColor(isDark),
-                width: 1.2,
-              ),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                const SizedBox(height: 10),
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    borderRadius: AppRadius.pillRadius,
-                    color: theme.colorScheme.onSurfaceVariant.withValues(
-                      alpha: 0.35,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: SingleChildScrollView(
-                    controller: scrollController,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    child: BadgesSectionCard(badges: profile.badges),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -520,7 +507,6 @@ class _ProfileMetricWell extends StatelessWidget {
   final Color accentColor;
   final String label;
   final String value;
-  final bool monochrome;
   final VoidCallback onTap;
 
   const _ProfileMetricWell({
@@ -528,7 +514,6 @@ class _ProfileMetricWell extends StatelessWidget {
     required this.accentColor,
     required this.label,
     required this.value,
-    this.monochrome = false,
     required this.onTap,
   });
 
@@ -552,12 +537,7 @@ class _ProfileMetricWell extends StatelessWidget {
               shape: BoxShape.circle,
               color: accentColor.withValues(alpha: 0.14),
             ),
-            child: SvgPicture.asset(
-              svgPath,
-              colorFilter: monochrome
-                  ? ColorFilter.mode(accentColor, BlendMode.srcIn)
-                  : null,
-            ),
+            child: SvgPicture.asset(svgPath),
           ),
           const SizedBox(width: 10),
           Expanded(

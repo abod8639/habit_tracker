@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:habit_tracker/core/components/neumorphic_icon_button.dart';
 import 'package:habit_tracker/features/home/presentation/widget/my_text_taile.dart';
 import 'package:habit_tracker/features/home/presentation/widget/myalart_dialog.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -74,7 +75,7 @@ void main() {
       // Controller should enforce maximum 100 grapheme clusters
       expect(controller.text.characters.length, lessThanOrEqualTo(100));
 
-      final saveButton = find.byIcon(Icons.check_rounded);
+      final saveButton = find.byType(NeumorphicIconButton).last;
       await tester.tap(saveButton);
       await tester.pumpAndSettle();
 

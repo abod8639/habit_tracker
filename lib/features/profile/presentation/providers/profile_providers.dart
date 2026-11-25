@@ -13,6 +13,7 @@ import '../../domain/entities/profile_bundle_entity.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../../domain/usecases/get_leaderboard_usecase.dart';
 import '../../domain/usecases/get_profile_bundle_usecase.dart';
+import '../../domain/usecases/update_display_name_usecase.dart';
 
 final profileLocalDataSourceProvider = Provider<ProfileLocalDataSource>((ref) {
   final storage = ref.watch(keyValueStorageProvider);
@@ -46,6 +47,12 @@ final getProfileBundleUseCaseProvider = Provider<GetProfileBundleUseCase>((
 
 final getLeaderboardUseCaseProvider = Provider<GetLeaderboardUseCase>((ref) {
   return GetLeaderboardUseCase(ref.watch(profileRepositoryProvider));
+});
+
+final updateDisplayNameUseCaseProvider = Provider<UpdateDisplayNameUseCase>((
+  ref,
+) {
+  return UpdateDisplayNameUseCase(ref.watch(profileRepositoryProvider));
 });
 
 class ProfileCelebrationEvent {
@@ -273,6 +280,32 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
     final current = state.value;
     if (current == null || current.pendingCelebration == null) return;
     state = AsyncData(current.copyWith(clearCelebration: true));
+  }
+
+  Future<bool> updateDisplayName(String displayName) async {
+    if (_isDisposed) return false;
+    final useCase = ref.read(updateDisplayNameUseCaseProvider);
+    final result = await useCase(displayName);
+    if (_isDisposed) return false;
+
+    return result.fold(
+      (failure) {
+        final latest = state.value ?? const ProfileState();
+        state = AsyncData(latest.copyWith(activeFailure: failure));
+        return false;
+      },
+      (bundle) {
+        final latest = state.value ?? const ProfileState();
+        state = AsyncData(
+          latest.copyWith(
+            bundle: bundle,
+            isLoading: false,
+            clearFailure: true,
+          ),
+        );
+        return true;
+      },
+    );
   }
 
   ProfileCelebrationEvent? _detectCelebration(

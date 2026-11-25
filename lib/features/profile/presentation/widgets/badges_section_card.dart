@@ -1,5 +1,6 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
+import 'package:habit_tracker/core/components/neumorphic_pill_toggle.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
@@ -10,16 +11,312 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/badge_entity.dart';
 import 'profile_ui_helpers.dart';
 
-class BadgesSectionCard extends StatelessWidget {
+class BadgesSectionCard extends StatefulWidget {
   final List<BadgeEntity> badges;
+  final bool showAll;
 
-  const BadgesSectionCard({super.key, required this.badges});
+  const BadgesSectionCard({
+    super.key,
+    required this.badges,
+    this.showAll = false,
+  });
+
+  /// Opens a draggable bottom sheet displaying the full filterable badges grid.
+  static Future<void> showAllSheet(
+    BuildContext context,
+    List<BadgeEntity> badges,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => DraggableScrollableSheet(
+        initialChildSize: 0.78,
+        minChildSize: 0.45,
+        maxChildSize: 0.94,
+        expand: false,
+        builder: (_, scrollController) => Container(
+          decoration: BoxDecoration(
+            color: theme.scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppRadius.dialog),
+            ),
+            border: Border(
+              top: BorderSide(
+                color: ThemeUtils.subtleBorderColor(isDark),
+                width: 1.2,
+              ),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                const SizedBox(height: 10),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    borderRadius: AppRadius.pillRadius,
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.35,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    child: BadgesSectionCard(
+                      badges: badges,
+                      showAll: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Orders unlocked badges first (highest rarity first), followed by
+  /// closest-to-unlock locked badges (highest progress first).
+  static List<BadgeEntity> sortForDisplay(List<BadgeEntity> badges) {
+    final indexed = badges.asMap().entries.toList();
+    indexed.sort((a, b) {
+      final badgeA = a.value;
+      final badgeB = b.value;
+      if (badgeA.isUnlocked != badgeB.isUnlocked) {
+        return badgeA.isUnlocked ? -1 : 1;
+      }
+      if (badgeA.isUnlocked) {
+        final rarityCmp = badgeB.rarity.index.compareTo(badgeA.rarity.index);
+        if (rarityCmp != 0) return rarityCmp;
+      } else {
+        final progressCmp = badgeB.progress.compareTo(badgeA.progress);
+        if (progressCmp != 0) return progressCmp;
+        final rarityCmp = badgeA.rarity.index.compareTo(badgeB.rarity.index);
+        if (rarityCmp != 0) return rarityCmp;
+      }
+      return a.key.compareTo(b.key);
+    });
+    return indexed.map((entry) => entry.value).toList();
+  }
+
+  @override
+  State<BadgesSectionCard> createState() => _BadgesSectionCardState();
+}
+
+class _BadgesSectionCardState extends State<BadgesSectionCard> {
+  static const int _previewLimit = 10;
+  static const Color _accentColor = Color(0xFFA855F7);
+
+  int _filterIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = S.of(context);
-    final unlockedCount = badges.where((b) => b.isUnlocked).length;
+    final sortedBadges = BadgesSectionCard.sortForDisplay(widget.badges);
+    final unlockedCount = widget.badges.where((b) => b.isUnlocked).length;
+    final double overallProgress = widget.badges.isEmpty
+        ? 0.0
+        : (unlockedCount / widget.badges.length).clamp(0.0, 1.0);
+
+    if (!widget.showAll) {
+      return _buildCompactCard(
+        context,
+        theme: theme,
+        l10n: l10n,
+        sortedBadges: sortedBadges,
+        unlockedCount: unlockedCount,
+        overallProgress: overallProgress,
+      );
+    }
+
+    return _buildExpandedCard(
+      context,
+      theme: theme,
+      l10n: l10n,
+      sortedBadges: sortedBadges,
+      unlockedCount: unlockedCount,
+      overallProgress: overallProgress,
+    );
+  }
+
+  Widget _buildCompactCard(
+    BuildContext context, {
+    required ThemeData theme,
+    required S l10n,
+    required List<BadgeEntity> sortedBadges,
+    required int unlockedCount,
+    required double overallProgress,
+  }) {
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final previewBadges = sortedBadges.take(_previewLimit).toList();
+    final int remainingCount = sortedBadges.length - previewBadges.length;
+
+    return SoftCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: ThemeUtils.softGradient(
+                    baseColor: theme.cardColor,
+                    isDark: isDark,
+                  ),
+                  border: Border.all(
+                    color: _accentColor.withValues(alpha: isDark ? 0.45 : 0.35),
+                    width: 1.2,
+                  ),
+                  boxShadow: AppShadows.dotIndicator(isDark: isDark),
+                ),
+                child: SvgPicture.asset('assets/svg/badges/badge_xp_master.svg'),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.profileBadgesTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.profileBadgesUnlockedCount(
+                        unlockedCount,
+                        widget.badges.length,
+                      ),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (widget.badges.isNotEmpty)
+                TextButton(
+                  onPressed: () =>
+                      BadgesSectionCard.showAllSheet(context, widget.badges),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    l10n.streakViewAll,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: NeumorphicProgressBar(
+                  value: overallProgress,
+                  height: 6,
+                  accentColor: _accentColor,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                '${(overallProgress * 100).round()}%',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: _accentColor,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (widget.badges.isEmpty)
+            _buildEmptyState(theme, l10n.badgeLockedStatus)
+          else
+            SizedBox(
+              height: 170,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount:
+                    previewBadges.length + (remainingCount > 0 ? 1 : 0),
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  if (index < previewBadges.length) {
+                    final badge = previewBadges[index];
+                    return SizedBox(
+                      width: 128,
+                      child: _BadgeTile(
+                        badge: badge,
+                        onTap: () => _showBadgeDetails(context, badge),
+                      ),
+                    );
+                  }
+                  return SizedBox(
+                    width: 112,
+                    child: _MoreBadgesTile(
+                      remainingCount: remainingCount,
+                      onTap: () =>
+                          BadgesSectionCard.showAllSheet(context, widget.badges),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExpandedCard(
+    BuildContext context, {
+    required ThemeData theme,
+    required S l10n,
+    required List<BadgeEntity> sortedBadges,
+    required int unlockedCount,
+    required double overallProgress,
+  }) {
+    final List<BadgeEntity> filteredBadges;
+    switch (_filterIndex) {
+      case 1:
+        filteredBadges = sortedBadges.where((b) => b.isUnlocked).toList();
+        break;
+      case 2:
+        filteredBadges = sortedBadges.where((b) => !b.isUnlocked).toList();
+        break;
+      default:
+        filteredBadges = sortedBadges;
+    }
 
     return SoftCard(
       padding: const EdgeInsets.all(18),
@@ -28,52 +325,81 @@ class BadgesSectionCard extends StatelessWidget {
         children: [
           SvgSectionHeader(
             svgPath: 'assets/svg/badges/badge_xp_master.svg',
-            accentColor: const Color(0xFFA855F7),
+            accentColor: _accentColor,
             title: l10n.profileBadgesTitle,
             trailing: NeuChip(
               label: l10n.profileBadgesUnlockedCount(
                 unlockedCount,
-                badges.length,
+                widget.badges.length,
               ),
-              color: const Color(0xFFA855F7),
+              color: _accentColor,
             ),
           ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final int crossAxisCount = constraints.maxWidth >= 560 ? 3 : 2;
-              const double spacing = 12;
-              final double itemWidth =
-                  (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
-                  crossAxisCount;
-
-              return Wrap(
-                spacing: spacing,
-                runSpacing: spacing,
-                children: badges.map((badge) {
-                  return SizedBox(
-                    width: itemWidth,
-                    child: _BadgeTile(
-                      badge: badge,
-                      onTap: () => _showBadgeDetails(context, badge),
-                    ),
-                  );
-                }).toList(),
-              );
-            },
+          NeumorphicProgressBar(
+            value: overallProgress,
+            height: 6,
+            accentColor: _accentColor,
           ),
-          if (badges.isEmpty)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  l10n.badgeLockedStatus,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
+          const SizedBox(height: 14),
+          NeumorphicPillToggle(
+            isExpanded: true,
+            height: 36,
+            activeColor: _accentColor,
+            options: [
+              l10n.badgesFilterAll,
+              l10n.badgeUnlockedStatus,
+              l10n.badgeLockedStatus,
+            ],
+            selectedIndex: _filterIndex,
+            onSelect: (index) => setState(() => _filterIndex = index),
+          ),
+          const SizedBox(height: 16),
+          if (filteredBadges.isEmpty)
+            _buildEmptyState(
+              theme,
+              _filterIndex == 1
+                  ? l10n.badgeLockedStatus
+                  : l10n.badgeUnlockedStatus,
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final int crossAxisCount = constraints.maxWidth >= 560 ? 3 : 2;
+                const double spacing = 12;
+                final double itemWidth =
+                    (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
+                    crossAxisCount;
+
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: filteredBadges.map((badge) {
+                    return SizedBox(
+                      width: itemWidth,
+                      child: _BadgeTile(
+                        badge: badge,
+                        onTap: () => _showBadgeDetails(context, badge),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(ThemeData theme, String message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Text(
+          message,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ),
     );
   }
@@ -222,6 +548,61 @@ class BadgesSectionCard extends StatelessWidget {
   }
 }
 
+class _MoreBadgesTile extends StatelessWidget {
+  final int remainingCount;
+  final VoidCallback onTap;
+
+  const _MoreBadgesTile({
+    required this.remainingCount,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = S.of(context);
+    const Color accentColor = Color(0xFFA855F7);
+
+    return NeuSurface(
+      depth: NeuDepth.raised,
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      borderRadius: AppRadius.wellRadius,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const NeuOrb(
+            size: 46,
+            icon: Icons.grid_view_rounded,
+            color: accentColor,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.badgesMoreCount(remainingCount),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.streakViewAll,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _BadgeTile extends StatelessWidget {
   final BadgeEntity badge;
   final VoidCallback onTap;
@@ -239,44 +620,53 @@ class _BadgeTile extends StatelessWidget {
     return NeuSurface(
       depth: badge.isUnlocked ? NeuDepth.raised : NeuDepth.inset,
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
       borderRadius: AppRadius.wellRadius,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  borderRadius: AppRadius.badgeRadius,
-                  color: rarityColor.withValues(
-                    alpha: badge.isUnlocked ? (isDark ? 0.20 : 0.12) : 0.07,
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
                   ),
-                  border: Border.all(
+                  decoration: BoxDecoration(
+                    borderRadius: AppRadius.badgeRadius,
                     color: rarityColor.withValues(
-                      alpha: badge.isUnlocked ? 0.45 : 0.18,
+                      alpha: badge.isUnlocked ? (isDark ? 0.20 : 0.12) : 0.07,
                     ),
-                    width: 0.8,
+                    border: Border.all(
+                      color: rarityColor.withValues(
+                        alpha: badge.isUnlocked ? 0.45 : 0.18,
+                      ),
+                      width: 0.8,
+                    ),
                   ),
-                ),
-                child: Text(
-                  ProfileUiHelpers.rarityLabel(context, badge.rarity),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.bold,
-                    color: badge.isUnlocked
-                        ? rarityColor
-                        : colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  child: Text(
+                    ProfileUiHelpers.rarityLabel(context, badge.rarity),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.bold,
+                      color: badge.isUnlocked
+                          ? rarityColor
+                          : colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(width: 4),
               if (badge.isUnlocked)
                 SvgPicture.asset(
                   'assets/svg/badges/badge_perfect_day.svg',
-                  width: 16,
-                  height: 16,
+                  width: 15,
+                  height: 15,
                 )
               else
                 Text(
@@ -289,16 +679,16 @@ class _BadgeTile extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           SvgBadgeEmblem(
             svgPath: meta.svgPath,
             accentColor: rarityColor,
-            size: 60,
+            size: 56,
             isUnlocked: badge.isUnlocked,
             progress: badge.progress,
             showProgressRing: true,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             meta.title,
             maxLines: 1,

@@ -1,13 +1,17 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/components/my_app_bar.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
+import 'package:habit_tracker/core/components/neumorphic_input.dart';
 import 'package:habit_tracker/core/components/page_entrance_transition.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/theme/theme_utils.dart';
 import 'package:habit_tracker/core/utils/keyboard_shortcuts.dart';
 import 'package:habit_tracker/features/habitstats/presentation/widget/stats_neumorphic_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -58,6 +62,31 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
     await settingsStorage.setSkippedLogin(false);
     if (mounted) {
       context.go(AppRoutes.login);
+    }
+  }
+
+  Future<void> _showEditNameDialog(String currentName) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final updatedMessage = S.of(context).profileNameUpdated;
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => _EditDisplayNameDialog(
+        initialName: currentName,
+        onSave: (trimmed) => ref
+            .read(profileNotifierProvider.notifier)
+            .updateDisplayName(trimmed),
+      ),
+    );
+
+    if (saved == true && mounted) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(updatedMessage),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
@@ -180,7 +209,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                       PageEntranceTransition(
                         animationController: _animationController,
                         index: 0,
-                        child: ProfileHeaderCard(profile: state.bundle!.profile),
+                        child: ProfileHeaderCard(
+                          profile: state.bundle!.profile,
+                          onEditNameTap: () => _showEditNameDialog(
+                            state.bundle!.profile.displayName,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       PageEntranceTransition(
@@ -220,6 +254,165 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                     ]),
                   ),
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EditDisplayNameDialog extends StatefulWidget {
+  final String initialName;
+  final Future<bool> Function(String trimmedName) onSave;
+
+  const _EditDisplayNameDialog({
+    required this.initialName,
+    required this.onSave,
+  });
+
+  @override
+  State<_EditDisplayNameDialog> createState() => _EditDisplayNameDialogState();
+}
+
+class _EditDisplayNameDialogState extends State<_EditDisplayNameDialog> {
+  late final TextEditingController _controller;
+  String? _errorText;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isSaving) return;
+    final l10n = S.of(context);
+    final trimmed = _controller.text.trim();
+    if (trimmed.isEmpty) {
+      setState(() => _errorText = l10n.nameRequired);
+      return;
+    }
+    if (trimmed.length > 80) {
+      setState(() => _errorText = l10n.profileNameTooLong);
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+      _errorText = null;
+    });
+
+    final ok = await widget.onSave(trimmed);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() => _isSaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final l10n = S.of(context);
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 380),
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          borderRadius: AppRadius.dialogRadius,
+          gradient: ThemeUtils.softGradient(
+            baseColor: theme.cardColor,
+            isDark: isDark,
+          ),
+          border: Border.all(
+            color: colorScheme.primary.withValues(alpha: isDark ? 0.40 : 0.25),
+            width: 1.2,
+          ),
+          boxShadow: AppShadows.softCard(isDark: isDark),
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.badge_outlined,
+                    color: colorScheme.primary,
+                    size: 22,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.profileEditNameTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              NeumorphicInput(
+                controller: _controller,
+                hintText: l10n.profileEditNameHint,
+                autofocus: true,
+                prefixIcon: Icons.person_outline_rounded,
+                inputFormatters: [LengthLimitingTextInputFormatter(80)],
+                onChanged: (_) {
+                  if (_errorText != null) {
+                    setState(() => _errorText = null);
+                  }
+                },
+              ),
+              if (_errorText != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _errorText!,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: NeumorphicButton(
+                      text: l10n.cancel,
+                      isPrimary: false,
+                      height: 44,
+                      onPressed: _isSaving
+                          ? null
+                          : () => Navigator.of(context).pop(false),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: NeumorphicButton(
+                      text: l10n.save,
+                      height: 44,
+                      isLoading: _isSaving,
+                      onPressed: _isSaving ? null : _submit,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
