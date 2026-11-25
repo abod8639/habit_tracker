@@ -340,5 +340,202 @@
   "aiActionReminderScheduled": "تم ضبط التذكير اليومي",
   "aiActionPerformanceAnalyzed": "تم تحليل الأداء السلوكي",
   "aiActionCelebrationTitle": "إنجاز رائع! خطوة جديدة نحو هويتك 🔥",
-  "aiActionUndoneSuccess": "تم التراجع عن الإجراء بنجاح"
+  "aiActionUndoneSuccess": "تم التراجع عن الإجراء بنجاح",
+  "drawerProfile": "البروفايل والترتيب",
+  "profilePageTitle": "الملف الشخصي والترتيب",
+  "profileLevelLabel": "المستوى {level}",
+  "@profileLevelLabel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profileXpProgress": "{current} / {target} نقطة",
+  "@profileXpProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profileTotalXp": "إجمالي النقاط",
+  "profileWeeklyXp": "نقاط الأسبوع",
+  "profileRank": "الترتيب",
+  "profileBadges": "الأوسمة",
+  "profileCurrentStreak": "السلسلة الحالية",
+  "profileBestStreak": "أفضل سلسلة",
+  "profileActiveDays": "أيام النشاط",
+  "profilePerfectDays": "أيام مثالية",
+  "profileGuestMode": "وضع الضيف",
+  "profileGuestBannerTitle": "نافس في لوحة المتصدرين",
+  "profileGuestBannerDesc": "سجل الدخول لمزامنة نقاطك والدخول في الترتيب التنافسي مع الآخرين.",
+  "profileBadgesTitle": "الإنجازات والأوسمة",
+  "profileBadgesUnlockedCount": "مفتوح {unlocked} / {total}",
+  "@profileBadgesUnlockedCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLeaderboardTitle": "لوحة المتصدرين",
+  "profileTabWeekly": "الأسبوعي",
+  "profileTabAllTime": "الإجمالي",
+  "profileCloudSynced": "مزامنة مباشرة",
+  "profileLocalOnly": "وضع محلي",
+  "profileYouLabel": "أنت",
+  "profileLeaderboardEmpty": "لا يوجد منافسون بعد. واصل إنجاز عاداتك لتتصدر القائمة!",
+  "leagueBronze": "الدوري البرونزي",
+  "leagueSilver": "الدوري الفضي",
+  "leagueGold": "الدوري الذهبي",
+  "leaguePlatinum": "الدوري البلاتيني",
+  "leagueDiamond": "الدوري الماسي",
+  "rarityCommon": "عادي",
+  "rarityRare": "نادر",
+  "rarityEpic": "ملحمي",
+  "rarityLegendary": "أسطوري",
+  "badgeUnlockedStatus": "مكتسب",
+  "badgeLockedStatus": "مغلق",
+  "badgeProgressLabel": "التقدم: {current} / {target}",
+  "@badgeProgressLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeFirstStepTitle": "الخطوة الأولى",
+  "badgeFirstStepDesc": "أنجز عاداتك في يوم واحد على الأقل.",
+  "badgeStreak3Title": "بداية الشرارة",
+  "badgeStreak3Desc": "حافظ على سلسلة التزام لمدة 3 أيام متتالية.",
+  "badgeStreak7Title": "محارب الأسبوع",
+  "badgeStreak7Desc": "حافظ على سلسلة التزام لمدة 7 أيام متتالية.",
+  "badgeStreak30Title": "انضباط حديدي",
+  "badgeStreak30Desc": "حافظ على سلسلة التزام لمدة 30 يوماً متتالياً.",
+  "badgeStreak100Title": "أسطورة الاستمرارية",
+  "badgeStreak100Desc": "حافظ على سلسلة التزام لمدة 100 يوم متتالي.",
+  "badgePerfectDayTitle": "إنجاز كامل",
+  "badgePerfectDayDesc": "أكمل 100% من عاداتك في يوم واحد.",
+  "badgePerfectWeekTitle": "سيد الإتقان",
+  "badgePerfectWeekDesc": "حقق 7 أيام مكتملة بنسبة 100%.",
+  "badgeActive14Title": "صانع العادات",
+  "badgeActive14Desc": "استمر بالنشاط في 14 يوماً مختلفاً.",
+  "badgeWeeklyChampTitle": "منافس ذهبي",
+  "badgeWeeklyChampDesc": "اجمع 350 نقطة في أسبوع واحد.",
+  "badgeXpMasterTitle": "سيد النقاط",
+  "badgeXpMasterDesc": "اجمع 2,000 نقطة إجمالية.",
+  "profileLevelUpBanner": "ترقية مستوى! وصلت إلى المستوى {level}",
+  "@profileLevelUpBanner": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profileBadgeUnlockedBanner": "تم فتح وسام جديد: {badge}",
+  "@profileBadgeUnlockedBanner": {
+    "placeholders": {
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "profileViewButton": "عرض",
+  "drawerTopTenRank": "ترتيب أفضل 10",
+  "leaderboardPageTitle": "ترتيب أفضل 10 مشاركين",
+  "leaderboardTopTenTitle": "أفضل 10 مشاركين",
+  "leaderboardTopTenBadge": "أفضل 10",
+  "leaderboardYourPosition": "ترتيبك الحالي",
+  "leaderboardLevelProgress": "المستوى {level} • {percent}%",
+  "@leaderboardLevelProgress": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardScoreProgress": "{percent}% من المتصدر",
+  "@leaderboardScoreProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "profileXpGainedTitle": "+{xp} XP",
+  "@profileXpGainedTitle": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "profileXpTotalHint": "المستوى {level} • {total} نقطة",
+  "@profileXpTotalHint": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streakSectionTitle": "سلسلة الالتزام",
+  "streakPageTitle": "سلسلة الالتزام",
+  "streakViewAll": "عرض الكل",
+  "streakDaysProgress": "{current}/{target} يوم",
+  "@streakDaysProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "streakUnlockedCount": "مفتوح {unlocked} من {total}",
+  "@streakUnlockedCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streakMysteryTitle": "وسام غامض",
+  "streakMysteryDesc": "حافظ على اشتعال شعلتك لتكشف سر هذا الشعار الكوني.",
+  "streakNextMilestone": "الهدف القادم",
+  "streakDayShort": "{days}ي",
+  "@streakDayShort": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeStreak5Title": "سلسلة 5 أيام",
+  "badgeStreak5Desc": "أبقِ شعلة عاداتك مشتعلة لمدة 5 أيام متتالية.",
+  "badgeStreak14Title": "سلسلة 14 يوماً",
+  "badgeStreak14Desc": "حافظ على زخمك لمدة 14 يوماً متتالياً.",
+  "badgeStreak50Title": "سلسلة 50 يوماً",
+  "badgeStreak50Desc": "بلغ نقطة التفرد بسلسلة تمتد 50 يوماً متتالياً.",
+  "badgeStreak365Title": "سلسلة 365 يوماً",
+  "badgeStreak365Desc": "أكمل دورة فلكية كاملة لـ 365 يوماً متتالياً."
 }

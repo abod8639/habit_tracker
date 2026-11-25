@@ -29,37 +29,63 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m3(latestVersion, currentVersion) =>
       "A new version (v${latestVersion}) is available on GitHub.\nYour current version: (v${currentVersion}).\nWould you like to download the update now?";
 
-  static String m4(count) =>
+  static String m4(current, target) => "Progress: ${current} / ${target}";
+
+  static String m5(count) =>
       "${Intl.plural(count, one: 'You have 1 task left to complete today.', other: 'You have ${count} tasks left to complete today.')}";
 
-  static String m5(days) => "${days} days ago";
+  static String m6(days) => "${days} days ago";
 
-  static String m6(count) =>
+  static String m7(count) =>
       "Are you sure you want to delete ${count} habit(s)? This action cannot be undone.";
 
-  static String m7(message) => "Failed to clear data: ${message}";
+  static String m8(message) => "Failed to clear data: ${message}";
 
-  static String m8(count) => "${count} habits generated for you";
+  static String m9(count) => "${count} habits generated for you";
 
-  static String m9(hours) => "${hours} hours ago";
+  static String m10(hours) => "${hours} hours ago";
 
-  static String m10(time) => "Device Time: ${time}";
+  static String m11(time) => "Device Time: ${time}";
 
-  static String m11(count) => "${count} Selected";
+  static String m12(count) => "${count} Selected";
 
-  static String m12(minutes) => "${minutes} minutes ago";
+  static String m13(level, percent) => "Lv ${level} • ${percent}%";
 
-  static String m13(count) => "+${count} more habits...";
+  static String m14(percent) => "${percent}% of #1";
 
-  static String m14(count) => "${count} habits added to your tracker.";
+  static String m15(minutes) => "${minutes} minutes ago";
 
-  static String m15(time) => "Reminder set for ${time}";
+  static String m16(count) => "+${count} more habits...";
 
-  static String m16(current, total) => "Step ${current} of ${total}";
+  static String m17(count) => "${count} habits added to your tracker.";
 
-  static String m17(streak) => "Day ${streak}";
+  static String m18(badge) => "New Badge Unlocked: ${badge}";
 
-  static String m18(category) => "Your ${category} Plan";
+  static String m19(unlocked, total) => "${unlocked} / ${total} Unlocked";
+
+  static String m20(level) => "Level ${level}";
+
+  static String m21(level) => "Level Up! You reached Level ${level}";
+
+  static String m22(xp) => "+${xp} XP";
+
+  static String m23(current, target) => "${current} / ${target} XP";
+
+  static String m24(level, total) => "Level ${level} • ${total} XP";
+
+  static String m25(time) => "Reminder set for ${time}";
+
+  static String m26(current, total) => "Step ${current} of ${total}";
+
+  static String m27(streak) => "Day ${streak}";
+
+  static String m28(days) => "${days}d";
+
+  static String m29(current, target) => "${current}/${target} days";
+
+  static String m30(unlocked, total) => "${unlocked} of ${total} unlocked";
+
+  static String m31(category) => "Your ${category} Plan";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -202,6 +228,75 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "backToLogin": MessageLookupByLibrary.simpleMessage("Back to Login"),
     "backupData": MessageLookupByLibrary.simpleMessage("Backup Data"),
+    "badgeActive14Desc": MessageLookupByLibrary.simpleMessage(
+      "Stay active across 14 different days.",
+    ),
+    "badgeActive14Title": MessageLookupByLibrary.simpleMessage("Habit Builder"),
+    "badgeFirstStepDesc": MessageLookupByLibrary.simpleMessage(
+      "Complete your habits on at least 1 active day.",
+    ),
+    "badgeFirstStepTitle": MessageLookupByLibrary.simpleMessage("First Step"),
+    "badgeLockedStatus": MessageLookupByLibrary.simpleMessage("Locked"),
+    "badgePerfectDayDesc": MessageLookupByLibrary.simpleMessage(
+      "Complete 100% of your habits in a single day.",
+    ),
+    "badgePerfectDayTitle": MessageLookupByLibrary.simpleMessage("Clean Sweep"),
+    "badgePerfectWeekDesc": MessageLookupByLibrary.simpleMessage(
+      "Achieve 7 perfect 100% completion days.",
+    ),
+    "badgePerfectWeekTitle": MessageLookupByLibrary.simpleMessage(
+      "Perfectionist",
+    ),
+    "badgeProgressLabel": m4,
+    "badgeStreak100Desc": MessageLookupByLibrary.simpleMessage(
+      "Maintain a 100-day habit streak.",
+    ),
+    "badgeStreak100Title": MessageLookupByLibrary.simpleMessage(
+      "Unstoppable Legend",
+    ),
+    "badgeStreak14Desc": MessageLookupByLibrary.simpleMessage(
+      "Maintain your momentum for 14 consecutive days.",
+    ),
+    "badgeStreak14Title": MessageLookupByLibrary.simpleMessage("14-Day Streak"),
+    "badgeStreak30Desc": MessageLookupByLibrary.simpleMessage(
+      "Maintain a 30-day habit streak.",
+    ),
+    "badgeStreak30Title": MessageLookupByLibrary.simpleMessage(
+      "Iron Discipline",
+    ),
+    "badgeStreak365Desc": MessageLookupByLibrary.simpleMessage(
+      "Complete an entire orbit of 365 consecutive days.",
+    ),
+    "badgeStreak365Title": MessageLookupByLibrary.simpleMessage(
+      "365-Day Streak",
+    ),
+    "badgeStreak3Desc": MessageLookupByLibrary.simpleMessage(
+      "Maintain a 3-day habit streak.",
+    ),
+    "badgeStreak3Title": MessageLookupByLibrary.simpleMessage("Spark Ignited"),
+    "badgeStreak50Desc": MessageLookupByLibrary.simpleMessage(
+      "Reach the singularity with a 50-day streak.",
+    ),
+    "badgeStreak50Title": MessageLookupByLibrary.simpleMessage("50-Day Streak"),
+    "badgeStreak5Desc": MessageLookupByLibrary.simpleMessage(
+      "Keep your habit flame lit for 5 consecutive days.",
+    ),
+    "badgeStreak5Title": MessageLookupByLibrary.simpleMessage("5-Day Streak"),
+    "badgeStreak7Desc": MessageLookupByLibrary.simpleMessage(
+      "Maintain a 7-day habit streak.",
+    ),
+    "badgeStreak7Title": MessageLookupByLibrary.simpleMessage("Week Warrior"),
+    "badgeUnlockedStatus": MessageLookupByLibrary.simpleMessage("Unlocked"),
+    "badgeWeeklyChampDesc": MessageLookupByLibrary.simpleMessage(
+      "Earn 350 XP in a single week.",
+    ),
+    "badgeWeeklyChampTitle": MessageLookupByLibrary.simpleMessage(
+      "Gold Contender",
+    ),
+    "badgeXpMasterDesc": MessageLookupByLibrary.simpleMessage(
+      "Accumulate 2,000 Total XP.",
+    ),
+    "badgeXpMasterTitle": MessageLookupByLibrary.simpleMessage("XP Master"),
     "balancedModel": MessageLookupByLibrary.simpleMessage(
       "Balanced • High Speed",
     ),
@@ -296,12 +391,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "dailyReminderNoTasks": MessageLookupByLibrary.simpleMessage(
       "No tasks registered yet. Start adding your daily habits today.",
     ),
-    "dailyReminderPendingTasks": m4,
+    "dailyReminderPendingTasks": m5,
     "dailyReminderTitle": MessageLookupByLibrary.simpleMessage("Habit Tracker"),
     "dataClearedSuccess": MessageLookupByLibrary.simpleMessage(
       "Data cleared successfully! Restarting app...",
     ),
-    "daysAgo": m5,
+    "daysAgo": m6,
     "defaultApiKeyActive": MessageLookupByLibrary.simpleMessage(
       "Default system key active",
     ),
@@ -318,15 +413,17 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "deleteHabit": MessageLookupByLibrary.simpleMessage("Delete Habit"),
     "deleteSelected": MessageLookupByLibrary.simpleMessage("Delete Selected"),
-    "deleteSelectedConfirm": m6,
+    "deleteSelectedConfirm": m7,
     "detectedHabits": MessageLookupByLibrary.simpleMessage("Detected Habits"),
     "dontHaveAccount": MessageLookupByLibrary.simpleMessage(
       "Don\'t have an account?",
     ),
     "drawer": MessageLookupByLibrary.simpleMessage(""),
+    "drawerProfile": MessageLookupByLibrary.simpleMessage("Profile & Ranks"),
     "drawerReat": MessageLookupByLibrary.simpleMessage("Statistics"),
     "drawerSetting": MessageLookupByLibrary.simpleMessage("Setting"),
     "drawerTheme": MessageLookupByLibrary.simpleMessage("Theme Color"),
+    "drawerTopTenRank": MessageLookupByLibrary.simpleMessage("Top 10 Rank"),
     "editThisHabit": MessageLookupByLibrary.simpleMessage("Edit This Habit"),
     "email": MessageLookupByLibrary.simpleMessage("Email"),
     "emailInvalid": MessageLookupByLibrary.simpleMessage(
@@ -339,7 +436,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "exportYourHabitData": MessageLookupByLibrary.simpleMessage(
       "Export your habit data",
     ),
-    "failedToClearData": m7,
+    "failedToClearData": m8,
     "fastestModel": MessageLookupByLibrary.simpleMessage("Fastest • Default"),
     "forgotPassword": MessageLookupByLibrary.simpleMessage("Forgot Password?"),
     "gallery": MessageLookupByLibrary.simpleMessage("Gallery"),
@@ -368,9 +465,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "habitNameTooLong": MessageLookupByLibrary.simpleMessage(
       "Habit name cannot exceed 100 characters",
     ),
-    "habitsGeneratedCount": m8,
+    "habitsGeneratedCount": m9,
     "hambitstate": MessageLookupByLibrary.simpleMessage("Habit State"),
-    "hoursAgo": m9,
+    "hoursAgo": m10,
     "importPreviouslyExportedData": MessageLookupByLibrary.simpleMessage(
       "Import previously exported data",
     ),
@@ -384,7 +481,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidTimeDesc": MessageLookupByLibrary.simpleMessage(
       "A date or time discrepancy was detected on your device. Please enable automatic date & time in your device settings, then try again.",
     ),
-    "invalidTimeDeviceTime": m10,
+    "invalidTimeDeviceTime": m11,
     "invalidTimeStillIncorrect": MessageLookupByLibrary.simpleMessage(
       "Date and time are still not synchronized. Please adjust them in Settings.",
     ),
@@ -392,12 +489,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "Incorrect Date & Time",
     ),
     "isEmpty": MessageLookupByLibrary.simpleMessage("No habits tracked yet"),
-    "itemsSelected": m11,
+    "itemsSelected": m12,
     "joinUs": MessageLookupByLibrary.simpleMessage("Join Us"),
     "justAMoment": MessageLookupByLibrary.simpleMessage("Just a moment"),
     "justNow": MessageLookupByLibrary.simpleMessage("Just now"),
     "lan": MessageLookupByLibrary.simpleMessage("Language"),
     "lastSync": MessageLookupByLibrary.simpleMessage("Last sync"),
+    "leaderboardLevelProgress": m13,
+    "leaderboardPageTitle": MessageLookupByLibrary.simpleMessage(
+      "Top 10 Ranking",
+    ),
+    "leaderboardScoreProgress": m14,
+    "leaderboardTopTenBadge": MessageLookupByLibrary.simpleMessage("Top 10"),
+    "leaderboardTopTenTitle": MessageLookupByLibrary.simpleMessage(
+      "Top 10 Participants",
+    ),
+    "leaderboardYourPosition": MessageLookupByLibrary.simpleMessage(
+      "Your Rank",
+    ),
+    "leagueBronze": MessageLookupByLibrary.simpleMessage("Bronze League"),
+    "leagueDiamond": MessageLookupByLibrary.simpleMessage("Diamond League"),
+    "leagueGold": MessageLookupByLibrary.simpleMessage("Gold League"),
+    "leaguePlatinum": MessageLookupByLibrary.simpleMessage("Platinum League"),
+    "leagueSilver": MessageLookupByLibrary.simpleMessage("Silver League"),
     "loadingHabits": MessageLookupByLibrary.simpleMessage(
       "Loading your habits...",
     ),
@@ -415,7 +529,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "logoutFromAccount": MessageLookupByLibrary.simpleMessage(
       "Logout from your account",
     ),
-    "minutesAgo": m12,
+    "minutesAgo": m15,
     "modelResetSuccess": MessageLookupByLibrary.simpleMessage(
       "Reset to default AI model",
     ),
@@ -423,7 +537,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "AI model updated successfully",
     ),
     "monthly": MessageLookupByLibrary.simpleMessage("Monthly Progress"),
-    "moreHabitsCount": m13,
+    "moreHabitsCount": m16,
     "name": MessageLookupByLibrary.simpleMessage("Name"),
     "nameRequired": MessageLookupByLibrary.simpleMessage(
       "Please enter your name",
@@ -464,7 +578,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pieChartIsEmpty": MessageLookupByLibrary.simpleMessage(
       "No habits to display",
     ),
-    "planActivatedDesc": m14,
+    "planActivatedDesc": m17,
     "planActivatedTitle": MessageLookupByLibrary.simpleMessage(
       "🎉 Plan activated!",
     ),
@@ -474,6 +588,48 @@ class MessageLookup extends MessageLookupByLibrary {
     "pleaseAnswerToContinue": MessageLookupByLibrary.simpleMessage(
       "Please answer this question to continue.",
     ),
+    "profileActiveDays": MessageLookupByLibrary.simpleMessage("Active Days"),
+    "profileBadgeUnlockedBanner": m18,
+    "profileBadges": MessageLookupByLibrary.simpleMessage("Badges"),
+    "profileBadgesTitle": MessageLookupByLibrary.simpleMessage(
+      "Achievements & Badges",
+    ),
+    "profileBadgesUnlockedCount": m19,
+    "profileBestStreak": MessageLookupByLibrary.simpleMessage("Best Streak"),
+    "profileCloudSynced": MessageLookupByLibrary.simpleMessage("Live Synced"),
+    "profileCurrentStreak": MessageLookupByLibrary.simpleMessage(
+      "Current Streak",
+    ),
+    "profileGuestBannerDesc": MessageLookupByLibrary.simpleMessage(
+      "Sign in to sync your score, earn ranks, and compete with others.",
+    ),
+    "profileGuestBannerTitle": MessageLookupByLibrary.simpleMessage(
+      "Compete on the Leaderboard",
+    ),
+    "profileGuestMode": MessageLookupByLibrary.simpleMessage("Guest Mode"),
+    "profileLeaderboardEmpty": MessageLookupByLibrary.simpleMessage(
+      "No competitors yet. Keep completing habits to lead the board!",
+    ),
+    "profileLeaderboardTitle": MessageLookupByLibrary.simpleMessage(
+      "Leaderboard",
+    ),
+    "profileLevelLabel": m20,
+    "profileLevelUpBanner": m21,
+    "profileLocalOnly": MessageLookupByLibrary.simpleMessage("Local Mode"),
+    "profilePageTitle": MessageLookupByLibrary.simpleMessage(
+      "Profile & Ranking",
+    ),
+    "profilePerfectDays": MessageLookupByLibrary.simpleMessage("Perfect Days"),
+    "profileRank": MessageLookupByLibrary.simpleMessage("Rank"),
+    "profileTabAllTime": MessageLookupByLibrary.simpleMessage("All Time"),
+    "profileTabWeekly": MessageLookupByLibrary.simpleMessage("Weekly"),
+    "profileTotalXp": MessageLookupByLibrary.simpleMessage("Total XP"),
+    "profileViewButton": MessageLookupByLibrary.simpleMessage("View"),
+    "profileWeeklyXp": MessageLookupByLibrary.simpleMessage("Weekly XP"),
+    "profileXpGainedTitle": m22,
+    "profileXpProgress": m23,
+    "profileXpTotalHint": m24,
+    "profileYouLabel": MessageLookupByLibrary.simpleMessage("You"),
     "quickHabitReading": MessageLookupByLibrary.simpleMessage(
       "Read for 15 mins",
     ),
@@ -481,6 +637,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Walk for 20 mins",
     ),
     "quickHabitWater": MessageLookupByLibrary.simpleMessage("Drink 2L water"),
+    "rarityCommon": MessageLookupByLibrary.simpleMessage("Common"),
+    "rarityEpic": MessageLookupByLibrary.simpleMessage("Epic"),
+    "rarityLegendary": MessageLookupByLibrary.simpleMessage("Legendary"),
+    "rarityRare": MessageLookupByLibrary.simpleMessage("Rare"),
     "ratepagetitle": MessageLookupByLibrary.simpleMessage("Habit Statistics"),
     "reasoningModel": MessageLookupByLibrary.simpleMessage(
       "Advanced Reasoning",
@@ -488,7 +648,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "reliableAlarmsActive": MessageLookupByLibrary.simpleMessage(
       "Reliable alarms active",
     ),
-    "reminderSetFor": m15,
+    "reminderSetFor": m25,
     "remindersEnabledBody": MessageLookupByLibrary.simpleMessage(
       "You will receive daily habit checks.",
     ),
@@ -573,7 +733,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Long Press to Reorder",
     ),
     "showcaseSkip": MessageLookupByLibrary.simpleMessage("Skip"),
-    "showcaseStepIndicator": m16,
+    "showcaseStepIndicator": m26,
     "showcaseTutorial": MessageLookupByLibrary.simpleMessage("App Tour"),
     "signInWithGoogle": MessageLookupByLibrary.simpleMessage(
       "Sign in with Google",
@@ -588,7 +748,20 @@ class MessageLookup extends MessageLookupByLibrary {
       "Something went wrong",
     ),
     "streak": MessageLookupByLibrary.simpleMessage("Streak"),
-    "streakDay": m17,
+    "streakDay": m27,
+    "streakDayShort": m28,
+    "streakDaysProgress": m29,
+    "streakMysteryDesc": MessageLookupByLibrary.simpleMessage(
+      "Keep your flame alive to reveal this secret cosmic emblem.",
+    ),
+    "streakMysteryTitle": MessageLookupByLibrary.simpleMessage("Mystery Crest"),
+    "streakNextMilestone": MessageLookupByLibrary.simpleMessage(
+      "Next Milestone",
+    ),
+    "streakPageTitle": MessageLookupByLibrary.simpleMessage("Habit Streak"),
+    "streakSectionTitle": MessageLookupByLibrary.simpleMessage("Habit Streak"),
+    "streakUnlockedCount": m30,
+    "streakViewAll": MessageLookupByLibrary.simpleMessage("View all"),
     "success": MessageLookupByLibrary.simpleMessage("Habit Success"),
     "summary": MessageLookupByLibrary.simpleMessage("Habit Summary"),
     "syncError": MessageLookupByLibrary.simpleMessage("Sync failed"),
@@ -625,6 +798,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "user": MessageLookupByLibrary.simpleMessage("User"),
     "weekly": MessageLookupByLibrary.simpleMessage("weekly Progress"),
-    "yourPlanTitle": m18,
+    "yourPlanTitle": m31,
   };
 }

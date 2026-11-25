@@ -424,5 +424,202 @@
   "aiActionReminderScheduled": "Daily Reminder Scheduled",
   "aiActionPerformanceAnalyzed": "Performance Analyzed",
   "aiActionCelebrationTitle": "Great Win! A step toward your identity 🔥",
-  "aiActionUndoneSuccess": "Action undone successfully"
+  "aiActionUndoneSuccess": "Action undone successfully",
+  "drawerProfile": "Profile & Ranks",
+  "profilePageTitle": "Profile & Ranking",
+  "profileLevelLabel": "Level {level}",
+  "@profileLevelLabel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profileXpProgress": "{current} / {target} XP",
+  "@profileXpProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "profileTotalXp": "Total XP",
+  "profileWeeklyXp": "Weekly XP",
+  "profileRank": "Rank",
+  "profileBadges": "Badges",
+  "profileCurrentStreak": "Current Streak",
+  "profileBestStreak": "Best Streak",
+  "profileActiveDays": "Active Days",
+  "profilePerfectDays": "Perfect Days",
+  "profileGuestMode": "Guest Mode",
+  "profileGuestBannerTitle": "Compete on the Leaderboard",
+  "profileGuestBannerDesc": "Sign in to sync your score, earn ranks, and compete with others.",
+  "profileBadgesTitle": "Achievements & Badges",
+  "profileBadgesUnlockedCount": "{unlocked} / {total} Unlocked",
+  "@profileBadgesUnlockedCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLeaderboardTitle": "Leaderboard",
+  "profileTabWeekly": "Weekly",
+  "profileTabAllTime": "All Time",
+  "profileCloudSynced": "Live Synced",
+  "profileLocalOnly": "Local Mode",
+  "profileYouLabel": "You",
+  "profileLeaderboardEmpty": "No competitors yet. Keep completing habits to lead the board!",
+  "leagueBronze": "Bronze League",
+  "leagueSilver": "Silver League",
+  "leagueGold": "Gold League",
+  "leaguePlatinum": "Platinum League",
+  "leagueDiamond": "Diamond League",
+  "rarityCommon": "Common",
+  "rarityRare": "Rare",
+  "rarityEpic": "Epic",
+  "rarityLegendary": "Legendary",
+  "badgeUnlockedStatus": "Unlocked",
+  "badgeLockedStatus": "Locked",
+  "badgeProgressLabel": "Progress: {current} / {target}",
+  "@badgeProgressLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeFirstStepTitle": "First Step",
+  "badgeFirstStepDesc": "Complete your habits on at least 1 active day.",
+  "badgeStreak3Title": "Spark Ignited",
+  "badgeStreak3Desc": "Maintain a 3-day habit streak.",
+  "badgeStreak7Title": "Week Warrior",
+  "badgeStreak7Desc": "Maintain a 7-day habit streak.",
+  "badgeStreak30Title": "Iron Discipline",
+  "badgeStreak30Desc": "Maintain a 30-day habit streak.",
+  "badgeStreak100Title": "Unstoppable Legend",
+  "badgeStreak100Desc": "Maintain a 100-day habit streak.",
+  "badgePerfectDayTitle": "Clean Sweep",
+  "badgePerfectDayDesc": "Complete 100% of your habits in a single day.",
+  "badgePerfectWeekTitle": "Perfectionist",
+  "badgePerfectWeekDesc": "Achieve 7 perfect 100% completion days.",
+  "badgeActive14Title": "Habit Builder",
+  "badgeActive14Desc": "Stay active across 14 different days.",
+  "badgeWeeklyChampTitle": "Gold Contender",
+  "badgeWeeklyChampDesc": "Earn 350 XP in a single week.",
+  "badgeXpMasterTitle": "XP Master",
+  "badgeXpMasterDesc": "Accumulate 2,000 Total XP.",
+  "profileLevelUpBanner": "Level Up! You reached Level {level}",
+  "@profileLevelUpBanner": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profileBadgeUnlockedBanner": "New Badge Unlocked: {badge}",
+  "@profileBadgeUnlockedBanner": {
+    "placeholders": {
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "profileViewButton": "View",
+  "drawerTopTenRank": "Top 10 Rank",
+  "leaderboardPageTitle": "Top 10 Ranking",
+  "leaderboardTopTenTitle": "Top 10 Participants",
+  "leaderboardTopTenBadge": "Top 10",
+  "leaderboardYourPosition": "Your Rank",
+  "leaderboardLevelProgress": "Lv {level} • {percent}%",
+  "@leaderboardLevelProgress": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardScoreProgress": "{percent}% of #1",
+  "@leaderboardScoreProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "profileXpGainedTitle": "+{xp} XP",
+  "@profileXpGainedTitle": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "profileXpTotalHint": "Level {level} • {total} XP",
+  "@profileXpTotalHint": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streakSectionTitle": "Habit Streak",
+  "streakPageTitle": "Habit Streak",
+  "streakViewAll": "View all",
+  "streakDaysProgress": "{current}/{target} days",
+  "@streakDaysProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "streakUnlockedCount": "{unlocked} of {total} unlocked",
+  "@streakUnlockedCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streakMysteryTitle": "Mystery Crest",
+  "streakMysteryDesc": "Keep your flame alive to reveal this secret cosmic emblem.",
+  "streakNextMilestone": "Next Milestone",
+  "streakDayShort": "{days}d",
+  "@streakDayShort": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeStreak5Title": "5-Day Streak",
+  "badgeStreak5Desc": "Keep your habit flame lit for 5 consecutive days.",
+  "badgeStreak14Title": "14-Day Streak",
+  "badgeStreak14Desc": "Maintain your momentum for 14 consecutive days.",
+  "badgeStreak50Title": "50-Day Streak",
+  "badgeStreak50Desc": "Reach the singularity with a 50-day streak.",
+  "badgeStreak365Title": "365-Day Streak",
+  "badgeStreak365Desc": "Complete an entire orbit of 365 consecutive days."
 }

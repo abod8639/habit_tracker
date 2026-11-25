@@ -2586,6 +2586,801 @@ class S {
       args: [],
     );
   }
+
+  /// `Profile & Ranks`
+  String get drawerProfile {
+    return Intl.message(
+      'Profile & Ranks',
+      name: 'drawerProfile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Profile & Ranking`
+  String get profilePageTitle {
+    return Intl.message(
+      'Profile & Ranking',
+      name: 'profilePageTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Level {level}`
+  String profileLevelLabel(int level) {
+    return Intl.message(
+      'Level $level',
+      name: 'profileLevelLabel',
+      desc: '',
+      args: [level],
+    );
+  }
+
+  /// `{current} / {target} XP`
+  String profileXpProgress(int current, int target) {
+    return Intl.message(
+      '$current / $target XP',
+      name: 'profileXpProgress',
+      desc: '',
+      args: [current, target],
+    );
+  }
+
+  /// `Total XP`
+  String get profileTotalXp {
+    return Intl.message('Total XP', name: 'profileTotalXp', desc: '', args: []);
+  }
+
+  /// `Weekly XP`
+  String get profileWeeklyXp {
+    return Intl.message(
+      'Weekly XP',
+      name: 'profileWeeklyXp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rank`
+  String get profileRank {
+    return Intl.message('Rank', name: 'profileRank', desc: '', args: []);
+  }
+
+  /// `Badges`
+  String get profileBadges {
+    return Intl.message('Badges', name: 'profileBadges', desc: '', args: []);
+  }
+
+  /// `Current Streak`
+  String get profileCurrentStreak {
+    return Intl.message(
+      'Current Streak',
+      name: 'profileCurrentStreak',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Best Streak`
+  String get profileBestStreak {
+    return Intl.message(
+      'Best Streak',
+      name: 'profileBestStreak',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Active Days`
+  String get profileActiveDays {
+    return Intl.message(
+      'Active Days',
+      name: 'profileActiveDays',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Perfect Days`
+  String get profilePerfectDays {
+    return Intl.message(
+      'Perfect Days',
+      name: 'profilePerfectDays',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Guest Mode`
+  String get profileGuestMode {
+    return Intl.message(
+      'Guest Mode',
+      name: 'profileGuestMode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compete on the Leaderboard`
+  String get profileGuestBannerTitle {
+    return Intl.message(
+      'Compete on the Leaderboard',
+      name: 'profileGuestBannerTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sign in to sync your score, earn ranks, and compete with others.`
+  String get profileGuestBannerDesc {
+    return Intl.message(
+      'Sign in to sync your score, earn ranks, and compete with others.',
+      name: 'profileGuestBannerDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Achievements & Badges`
+  String get profileBadgesTitle {
+    return Intl.message(
+      'Achievements & Badges',
+      name: 'profileBadgesTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{unlocked} / {total} Unlocked`
+  String profileBadgesUnlockedCount(int unlocked, int total) {
+    return Intl.message(
+      '$unlocked / $total Unlocked',
+      name: 'profileBadgesUnlockedCount',
+      desc: '',
+      args: [unlocked, total],
+    );
+  }
+
+  /// `Leaderboard`
+  String get profileLeaderboardTitle {
+    return Intl.message(
+      'Leaderboard',
+      name: 'profileLeaderboardTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Weekly`
+  String get profileTabWeekly {
+    return Intl.message('Weekly', name: 'profileTabWeekly', desc: '', args: []);
+  }
+
+  /// `All Time`
+  String get profileTabAllTime {
+    return Intl.message(
+      'All Time',
+      name: 'profileTabAllTime',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Live Synced`
+  String get profileCloudSynced {
+    return Intl.message(
+      'Live Synced',
+      name: 'profileCloudSynced',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Local Mode`
+  String get profileLocalOnly {
+    return Intl.message(
+      'Local Mode',
+      name: 'profileLocalOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You`
+  String get profileYouLabel {
+    return Intl.message('You', name: 'profileYouLabel', desc: '', args: []);
+  }
+
+  /// `No competitors yet. Keep completing habits to lead the board!`
+  String get profileLeaderboardEmpty {
+    return Intl.message(
+      'No competitors yet. Keep completing habits to lead the board!',
+      name: 'profileLeaderboardEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bronze League`
+  String get leagueBronze {
+    return Intl.message(
+      'Bronze League',
+      name: 'leagueBronze',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Silver League`
+  String get leagueSilver {
+    return Intl.message(
+      'Silver League',
+      name: 'leagueSilver',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gold League`
+  String get leagueGold {
+    return Intl.message('Gold League', name: 'leagueGold', desc: '', args: []);
+  }
+
+  /// `Platinum League`
+  String get leaguePlatinum {
+    return Intl.message(
+      'Platinum League',
+      name: 'leaguePlatinum',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Diamond League`
+  String get leagueDiamond {
+    return Intl.message(
+      'Diamond League',
+      name: 'leagueDiamond',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Common`
+  String get rarityCommon {
+    return Intl.message('Common', name: 'rarityCommon', desc: '', args: []);
+  }
+
+  /// `Rare`
+  String get rarityRare {
+    return Intl.message('Rare', name: 'rarityRare', desc: '', args: []);
+  }
+
+  /// `Epic`
+  String get rarityEpic {
+    return Intl.message('Epic', name: 'rarityEpic', desc: '', args: []);
+  }
+
+  /// `Legendary`
+  String get rarityLegendary {
+    return Intl.message(
+      'Legendary',
+      name: 'rarityLegendary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unlocked`
+  String get badgeUnlockedStatus {
+    return Intl.message(
+      'Unlocked',
+      name: 'badgeUnlockedStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Locked`
+  String get badgeLockedStatus {
+    return Intl.message(
+      'Locked',
+      name: 'badgeLockedStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Progress: {current} / {target}`
+  String badgeProgressLabel(int current, int target) {
+    return Intl.message(
+      'Progress: $current / $target',
+      name: 'badgeProgressLabel',
+      desc: '',
+      args: [current, target],
+    );
+  }
+
+  /// `First Step`
+  String get badgeFirstStepTitle {
+    return Intl.message(
+      'First Step',
+      name: 'badgeFirstStepTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Complete your habits on at least 1 active day.`
+  String get badgeFirstStepDesc {
+    return Intl.message(
+      'Complete your habits on at least 1 active day.',
+      name: 'badgeFirstStepDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Spark Ignited`
+  String get badgeStreak3Title {
+    return Intl.message(
+      'Spark Ignited',
+      name: 'badgeStreak3Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Maintain a 3-day habit streak.`
+  String get badgeStreak3Desc {
+    return Intl.message(
+      'Maintain a 3-day habit streak.',
+      name: 'badgeStreak3Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Week Warrior`
+  String get badgeStreak7Title {
+    return Intl.message(
+      'Week Warrior',
+      name: 'badgeStreak7Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Maintain a 7-day habit streak.`
+  String get badgeStreak7Desc {
+    return Intl.message(
+      'Maintain a 7-day habit streak.',
+      name: 'badgeStreak7Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Iron Discipline`
+  String get badgeStreak30Title {
+    return Intl.message(
+      'Iron Discipline',
+      name: 'badgeStreak30Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Maintain a 30-day habit streak.`
+  String get badgeStreak30Desc {
+    return Intl.message(
+      'Maintain a 30-day habit streak.',
+      name: 'badgeStreak30Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unstoppable Legend`
+  String get badgeStreak100Title {
+    return Intl.message(
+      'Unstoppable Legend',
+      name: 'badgeStreak100Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Maintain a 100-day habit streak.`
+  String get badgeStreak100Desc {
+    return Intl.message(
+      'Maintain a 100-day habit streak.',
+      name: 'badgeStreak100Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clean Sweep`
+  String get badgePerfectDayTitle {
+    return Intl.message(
+      'Clean Sweep',
+      name: 'badgePerfectDayTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Complete 100% of your habits in a single day.`
+  String get badgePerfectDayDesc {
+    return Intl.message(
+      'Complete 100% of your habits in a single day.',
+      name: 'badgePerfectDayDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Perfectionist`
+  String get badgePerfectWeekTitle {
+    return Intl.message(
+      'Perfectionist',
+      name: 'badgePerfectWeekTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Achieve 7 perfect 100% completion days.`
+  String get badgePerfectWeekDesc {
+    return Intl.message(
+      'Achieve 7 perfect 100% completion days.',
+      name: 'badgePerfectWeekDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Habit Builder`
+  String get badgeActive14Title {
+    return Intl.message(
+      'Habit Builder',
+      name: 'badgeActive14Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stay active across 14 different days.`
+  String get badgeActive14Desc {
+    return Intl.message(
+      'Stay active across 14 different days.',
+      name: 'badgeActive14Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gold Contender`
+  String get badgeWeeklyChampTitle {
+    return Intl.message(
+      'Gold Contender',
+      name: 'badgeWeeklyChampTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Earn 350 XP in a single week.`
+  String get badgeWeeklyChampDesc {
+    return Intl.message(
+      'Earn 350 XP in a single week.',
+      name: 'badgeWeeklyChampDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `XP Master`
+  String get badgeXpMasterTitle {
+    return Intl.message(
+      'XP Master',
+      name: 'badgeXpMasterTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Accumulate 2,000 Total XP.`
+  String get badgeXpMasterDesc {
+    return Intl.message(
+      'Accumulate 2,000 Total XP.',
+      name: 'badgeXpMasterDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Level Up! You reached Level {level}`
+  String profileLevelUpBanner(int level) {
+    return Intl.message(
+      'Level Up! You reached Level $level',
+      name: 'profileLevelUpBanner',
+      desc: '',
+      args: [level],
+    );
+  }
+
+  /// `New Badge Unlocked: {badge}`
+  String profileBadgeUnlockedBanner(String badge) {
+    return Intl.message(
+      'New Badge Unlocked: $badge',
+      name: 'profileBadgeUnlockedBanner',
+      desc: '',
+      args: [badge],
+    );
+  }
+
+  /// `View`
+  String get profileViewButton {
+    return Intl.message('View', name: 'profileViewButton', desc: '', args: []);
+  }
+
+  /// `Top 10 Rank`
+  String get drawerTopTenRank {
+    return Intl.message(
+      'Top 10 Rank',
+      name: 'drawerTopTenRank',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Top 10 Ranking`
+  String get leaderboardPageTitle {
+    return Intl.message(
+      'Top 10 Ranking',
+      name: 'leaderboardPageTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Top 10 Participants`
+  String get leaderboardTopTenTitle {
+    return Intl.message(
+      'Top 10 Participants',
+      name: 'leaderboardTopTenTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Top 10`
+  String get leaderboardTopTenBadge {
+    return Intl.message(
+      'Top 10',
+      name: 'leaderboardTopTenBadge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your Rank`
+  String get leaderboardYourPosition {
+    return Intl.message(
+      'Your Rank',
+      name: 'leaderboardYourPosition',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lv {level} • {percent}%`
+  String leaderboardLevelProgress(int level, int percent) {
+    return Intl.message(
+      'Lv $level • $percent%',
+      name: 'leaderboardLevelProgress',
+      desc: '',
+      args: [level, percent],
+    );
+  }
+
+  /// `{percent}% of #1`
+  String leaderboardScoreProgress(int percent) {
+    return Intl.message(
+      '$percent% of #1',
+      name: 'leaderboardScoreProgress',
+      desc: '',
+      args: [percent],
+    );
+  }
+
+  /// `+{xp} XP`
+  String profileXpGainedTitle(int xp) {
+    return Intl.message(
+      '+$xp XP',
+      name: 'profileXpGainedTitle',
+      desc: '',
+      args: [xp],
+    );
+  }
+
+  /// `Level {level} • {total} XP`
+  String profileXpTotalHint(int level, int total) {
+    return Intl.message(
+      'Level $level • $total XP',
+      name: 'profileXpTotalHint',
+      desc: '',
+      args: [level, total],
+    );
+  }
+
+  /// `Habit Streak`
+  String get streakSectionTitle {
+    return Intl.message(
+      'Habit Streak',
+      name: 'streakSectionTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Habit Streak`
+  String get streakPageTitle {
+    return Intl.message(
+      'Habit Streak',
+      name: 'streakPageTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View all`
+  String get streakViewAll {
+    return Intl.message('View all', name: 'streakViewAll', desc: '', args: []);
+  }
+
+  /// `{current}/{target} days`
+  String streakDaysProgress(int current, int target) {
+    return Intl.message(
+      '$current/$target days',
+      name: 'streakDaysProgress',
+      desc: '',
+      args: [current, target],
+    );
+  }
+
+  /// `{unlocked} of {total} unlocked`
+  String streakUnlockedCount(int unlocked, int total) {
+    return Intl.message(
+      '$unlocked of $total unlocked',
+      name: 'streakUnlockedCount',
+      desc: '',
+      args: [unlocked, total],
+    );
+  }
+
+  /// `Mystery Crest`
+  String get streakMysteryTitle {
+    return Intl.message(
+      'Mystery Crest',
+      name: 'streakMysteryTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Keep your flame alive to reveal this secret cosmic emblem.`
+  String get streakMysteryDesc {
+    return Intl.message(
+      'Keep your flame alive to reveal this secret cosmic emblem.',
+      name: 'streakMysteryDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next Milestone`
+  String get streakNextMilestone {
+    return Intl.message(
+      'Next Milestone',
+      name: 'streakNextMilestone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{days}d`
+  String streakDayShort(int days) {
+    return Intl.message(
+      '${days}d',
+      name: 'streakDayShort',
+      desc: '',
+      args: [days],
+    );
+  }
+
+  /// `5-Day Streak`
+  String get badgeStreak5Title {
+    return Intl.message(
+      '5-Day Streak',
+      name: 'badgeStreak5Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Keep your habit flame lit for 5 consecutive days.`
+  String get badgeStreak5Desc {
+    return Intl.message(
+      'Keep your habit flame lit for 5 consecutive days.',
+      name: 'badgeStreak5Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `14-Day Streak`
+  String get badgeStreak14Title {
+    return Intl.message(
+      '14-Day Streak',
+      name: 'badgeStreak14Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Maintain your momentum for 14 consecutive days.`
+  String get badgeStreak14Desc {
+    return Intl.message(
+      'Maintain your momentum for 14 consecutive days.',
+      name: 'badgeStreak14Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `50-Day Streak`
+  String get badgeStreak50Title {
+    return Intl.message(
+      '50-Day Streak',
+      name: 'badgeStreak50Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reach the singularity with a 50-day streak.`
+  String get badgeStreak50Desc {
+    return Intl.message(
+      'Reach the singularity with a 50-day streak.',
+      name: 'badgeStreak50Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `365-Day Streak`
+  String get badgeStreak365Title {
+    return Intl.message(
+      '365-Day Streak',
+      name: 'badgeStreak365Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Complete an entire orbit of 365 consecutive days.`
+  String get badgeStreak365Desc {
+    return Intl.message(
+      'Complete an entire orbit of 365 consecutive days.',
+      name: 'badgeStreak365Desc',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
