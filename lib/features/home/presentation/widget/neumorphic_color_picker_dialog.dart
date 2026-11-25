@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
@@ -99,10 +100,16 @@ class NeumorphicColorPickerDialog extends StatelessWidget {
                         ),
                         boxShadow: AppShadows.badge(isDark: isDark),
                       ),
-                      child: Icon(
-                        Icons.palette_outlined,
-                        color: colorScheme.primary,
-                        size: 20,
+                      child: Center(
+                        child: SvgPicture.asset(
+                          'assets/svg/setting/setting_palette.svg',
+                          width: 20,
+                          height: 20,
+                          colorFilter: ColorFilter.mode(
+                            colorScheme.primary,
+                            BlendMode.srcIn,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -135,10 +142,16 @@ class NeumorphicColorPickerDialog extends StatelessWidget {
                                 baseColor),
                       boxShadow: AppShadows.dotIndicator(isDark: isDark),
                     ),
-                    child: Icon(
-                      Icons.close_rounded,
-                      size: 16,
-                      color: colorScheme.onSurfaceVariant,
+                    child: Center(
+                      child: SvgPicture.asset(
+                        'assets/svg/setting/setting_close.svg',
+                        width: 16,
+                        height: 16,
+                        colorFilter: ColorFilter.mode(
+                          colorScheme.onSurfaceVariant,
+                          BlendMode.srcIn,
+                        ),
+                      ),
                     ),
                   ),
                 ),

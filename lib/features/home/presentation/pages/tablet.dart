@@ -14,12 +14,15 @@ import 'package:habit_tracker/features/home/presentation/widget/habit_list_skele
 import 'package:habit_tracker/features/home/presentation/widget/monthly_summary.dart';
 import 'package:habit_tracker/features/home/presentation/widget/my_fab.dart';
 import 'package:habit_tracker/features/home/presentation/widget/no_habits_yet.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/profile_celebration_helper.dart';
 
 class Tablet extends ConsumerWidget {
   const Tablet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ProfileCelebrationHelper.attach(ref, context);
+
     // Listen for failures and show floating SnackBar with retry
     ref.listen<Failure?>(
       habitNotifierProvider.select((s) => s.activeFailure),

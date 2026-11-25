@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -109,12 +110,12 @@ class CurvedBottomNavBar extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 child: Row(
                   children: [
-                    // Left button: Settings
+                    // Left button: Stats
                     Expanded(
                       child: Center(
                         child: _NavBarItem(
-                          icon: Icons.auto_graph_sharp,
-                          activeIcon: Icons.auto_graph_rounded,
+                          svgPath: 'assets/svg/home/home_stats.svg',
+                          activeSvgPath: 'assets/svg/home/home_stats_active.svg',
                           tooltip: S.of(context).drawerSetting,
                           isDark: isDark,
                           accentColor: appColors.drawerStatsIcon,
@@ -131,8 +132,8 @@ class CurvedBottomNavBar extends StatelessWidget {
                     Expanded(
                       child: Center(
                         child: _NavBarItem(
-                          icon: Icons.psychology,
-                          activeIcon: Icons.psychology_outlined,
+                          svgPath: 'assets/svg/setting/setting_brain.svg',
+                          activeSvgPath: 'assets/svg/setting/setting_brain.svg',
                           tooltip: S.of(context).aiCoach,
                           isDark: isDark,
                           accentColor: appColors.drawerAiIcon,
@@ -387,10 +388,11 @@ class _CenterAddButtonState extends State<_CenterAddButton>
                   : AppShadows.buttonResting(isDark: isDark),
             ),
             child: Center(
-              child: Icon(
-                Icons.add_rounded,
-                size: 28,
-                color: iconColor,
+              child: SvgPicture.asset(
+                'assets/svg/home/home_add.svg',
+                width: 28,
+                height: 28,
+                colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
               ),
             ),
           ),
@@ -403,8 +405,8 @@ class _CenterAddButtonState extends State<_CenterAddButton>
 /// An interactive navigation item in the bottom bar with tactile feedback and active indicator,
 /// styled with [ThemeUtils] and [AppRadius].
 class _NavBarItem extends StatefulWidget {
-  final IconData icon;
-  final IconData activeIcon;
+  final String svgPath;
+  final String activeSvgPath;
   final String tooltip;
   final bool isDark;
   final Color accentColor;
@@ -413,8 +415,8 @@ class _NavBarItem extends StatefulWidget {
   final VoidCallback onTap;
 
   const _NavBarItem({
-    required this.icon,
-    required this.activeIcon,
+    required this.svgPath,
+    required this.activeSvgPath,
     required this.tooltip,
     required this.isDark,
     required this.accentColor,
@@ -497,10 +499,14 @@ class _NavBarItemState extends State<_NavBarItem>
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    Icon(
-                      _isPressed ? widget.activeIcon : widget.icon,
-                      size: 30,
-                      color: _isPressed ? accentColor : normalIconColor,
+                    SvgPicture.asset(
+                      _isPressed ? widget.activeSvgPath : widget.svgPath,
+                      width: 28,
+                      height: 28,
+                      colorFilter: ColorFilter.mode(
+                        _isPressed ? accentColor : normalIconColor,
+                        BlendMode.srcIn,
+                      ),
                     ),
                   ],
                 ),

@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
@@ -107,11 +108,14 @@ class _MyfloatingActionButtonState extends State<MyfloatingActionButton>
                     : AppShadows.buttonResting(isDark: isDark),
               ),
               child: Center(
-                child: Icon(
-                  Icons.add_rounded,
-                  size: 28,
-                  color: theme.colorScheme.onError,
-                  shadows: AppShadows.buttonPressed(isDark: isDark),
+                child: SvgPicture.asset(
+                  'assets/svg/home/home_add.svg',
+                  width: 28,
+                  height: 28,
+                  colorFilter: ColorFilter.mode(
+                    theme.colorScheme.onError,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
             ),

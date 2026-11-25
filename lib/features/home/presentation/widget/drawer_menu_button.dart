@@ -13,7 +13,7 @@ class DrawerMenuButton extends StatelessWidget {
           padding: const EdgeInsets.all(12.0),
           child: NeumorphicIconButton.square(
             size: 46,
-            icon: Icons.menu_rounded,
+            svgPath: 'assets/svg/home/home_menu.svg',
             iconSize: 22,
             tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
             onPressed: () => Scaffold.of(context).openDrawer(),

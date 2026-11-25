@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:habit_tracker/core/components/neumorphic_icon_button.dart';
@@ -133,7 +134,15 @@ class _MyalartdState extends State<MyalartDialog>
           ),
           content: Row(
             children: [
-              const Icon(Icons.error_outline, color: Colors.white),
+              SvgPicture.asset(
+                'assets/svg/habitstats/stat_error.svg',
+                width: 20,
+                height: 20,
+                colorFilter: const ColorFilter.mode(
+                  Colors.white,
+                  BlendMode.srcIn,
+                ),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -251,7 +260,7 @@ class _MyalartdState extends State<MyalartDialog>
                             NeumorphicIconButton(
                               size: 50,
                               borderRadius: AppRadius.mdRadius,
-                              icon: Icons.document_scanner_rounded,
+                              svgPath: 'assets/svg/home/home_scanner.svg',
                               accentColor: colorScheme.primary,
                               tooltip: S.of(context).scanHabitsTitle,
                               onPressed: _handleScanImage,
@@ -349,10 +358,21 @@ class _MyalartdState extends State<MyalartDialog>
                             horizontal: 14,
                             vertical: 14,
                           ),
-                          prefixIcon: Icon(
-                            Icons.edit_rounded,
-                            color: colorScheme.primary.withValues(alpha: 0.75),
-                            size: 20,
+                          prefixIconConstraints: const BoxConstraints(
+                            minWidth: 44,
+                            minHeight: 24,
+                          ),
+                          prefixIcon: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: SvgPicture.asset(
+                              'assets/svg/setting/setting_edit.svg',
+                              width: 20,
+                              height: 20,
+                              colorFilter: ColorFilter.mode(
+                                colorScheme.primary.withValues(alpha: 0.75),
+                                BlendMode.srcIn,
+                              ),
+                            ),
                           ),
                         ),
                         autofocus: true,
@@ -370,7 +390,7 @@ class _MyalartdState extends State<MyalartDialog>
                         size: 50,
                         iconColor: colorScheme.error,
                         borderRadius: AppRadius.mdRadius,
-                        icon: Icons.close_rounded,
+                        svgPath: 'assets/svg/setting/setting_close.svg',
                         accentColor: colorScheme.primary,
                         tooltip: S.current.cancel,
                         onPressed: () {
@@ -385,7 +405,7 @@ class _MyalartdState extends State<MyalartDialog>
                         size: 50,
                         iconColor: colorScheme.primary,
                         borderRadius: AppRadius.mdRadius,
-                        icon: Icons.check_rounded,
+                        svgPath: 'assets/svg/setting/setting_check.svg',
                         accentColor: colorScheme.primary,
                         tooltip: buttonLabel,
                         onPressed: _handleSave,

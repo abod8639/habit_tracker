@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
@@ -80,10 +81,14 @@ class _HabitConfirmationDialogState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.search_off_rounded,
-                size: 48,
-                color: colorScheme.outline,
+              SvgPicture.asset(
+                'assets/svg/home/home_search_off.svg',
+                width: 48,
+                height: 48,
+                colorFilter: ColorFilter.mode(
+                  colorScheme.outline,
+                  BlendMode.srcIn,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -143,10 +148,16 @@ class _HabitConfirmationDialogState
                     color: colorScheme.primary.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.auto_awesome,
-                    color: colorScheme.primary,
-                    size: 20,
+                  child: Center(
+                    child: SvgPicture.asset(
+                      'assets/svg/habitstats/stat_ai_sparkle.svg',
+                      width: 20,
+                      height: 20,
+                      colorFilter: ColorFilter.mode(
+                        colorScheme.primary,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -201,6 +212,7 @@ class _HabitConfirmationDialogState
                           children: [
                             NeumorphicCheckbox(
                               value: isChecked,
+                              checkSvgPath: 'assets/svg/setting/setting_check.svg',
                               onChanged: (val) {
                                 setState(() {
                                   _selectedHabits[index] = val;

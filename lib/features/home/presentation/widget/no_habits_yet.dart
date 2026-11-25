@@ -11,7 +11,7 @@ class NoHabitsYet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: NeumorphicEmptyState(
-        icon: Icons.sentiment_satisfied_alt_rounded,
+        svgPath: 'assets/svg/home/home_empty_habits.svg',
         message: '${S.current.noHabitsYet}\n${S.current.addFirstHabitSubtitle}',
         height: 240,
       ),

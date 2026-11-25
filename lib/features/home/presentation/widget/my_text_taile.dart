@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:habit_tracker/core/components/app_confirmation_dialog.dart';
@@ -101,7 +102,7 @@ class _MyTextTaileState extends State<MyTextTaile>
       context: context,
       title: S.of(context).deleteHabit,
       message: S.of(context).areYouSureYouWantToDeleteThisHabit,
-      icon: Icons.delete_outline_rounded,
+      svgPath: 'assets/svg/setting/setting_delete_forever.svg',
       confirmText: S.of(context).delete,
       cancelText: S.of(context).cancel,
       isDestructive: true,
@@ -196,7 +197,7 @@ class _MyTextTaileState extends State<MyTextTaile>
       child: Slidable(
         key: ValueKey(widget.habitId ?? widget.habitName),
         startActionPane: _buildNeumorphicActionPane(
-          icon: Icons.delete_outline_rounded,
+          svgPath: 'assets/svg/setting/setting_delete_forever.svg',
           baseColor: themeColors.error,
           tooltip: S.of(context).delete,
           isDark: isDark,
@@ -205,7 +206,7 @@ class _MyTextTaileState extends State<MyTextTaile>
               : null,
         ),
         endActionPane: _buildNeumorphicActionPane(
-          icon: Icons.edit_outlined,
+          svgPath: 'assets/svg/setting/setting_edit.svg',
           baseColor: themeColors.secondary,
           tooltip: S.of(context).editThisHabit,
           isDark: isDark,
@@ -218,7 +219,7 @@ class _MyTextTaileState extends State<MyTextTaile>
 
   /// Sculpted Neumorphic Action Pane for swipe actions.
   ActionPane _buildNeumorphicActionPane({
-    required IconData icon,
+    required String svgPath,
     required Color baseColor,
     required String tooltip,
     required bool isDark,
@@ -264,11 +265,14 @@ class _MyTextTaileState extends State<MyTextTaile>
                 ),
               ),
               child: Center(
-                child: Icon(
-                  icon,
-                  size: 25,
-                  // shadows: AppShadows.buttonResting(isDark: isDark),
-                  color: ThemeUtils.getContrastColor(baseColor),
+                child: SvgPicture.asset(
+                  svgPath,
+                  width: 24,
+                  height: 24,
+                  colorFilter: ColorFilter.mode(
+                    ThemeUtils.getContrastColor(baseColor),
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
             ),
@@ -472,10 +476,16 @@ class _MyTextTaileState extends State<MyTextTaile>
           ),
         ),
         child: widget.isSelected
-            ? const Icon(
-                Icons.check_rounded,
-                size: 17,
-                color: Colors.white,
+            ? Center(
+                child: SvgPicture.asset(
+                  'assets/svg/setting/setting_check.svg',
+                  width: 17,
+                  height: 17,
+                  colorFilter: const ColorFilter.mode(
+                    Colors.white,
+                    BlendMode.srcIn,
+                  ),
+                ),
               )
             : null,
       );
@@ -535,11 +545,16 @@ class _MyTextTaileState extends State<MyTextTaile>
                 scale: 1.0,
                 duration: const Duration(milliseconds: 120),
                 curve: Curves.easeOutBack,
-                child: Icon(
-                  // shadows: AppShadows.buttonPressed(isDark: isDark),
-                  Icons.check_rounded,
-                  size: 24,
-                  color: themeColors.onError,
+                child: Center(
+                  child: SvgPicture.asset(
+                    'assets/svg/setting/setting_check.svg',
+                    width: 20,
+                    height: 20,
+                    colorFilter: ColorFilter.mode(
+                      themeColors.onError,
+                      BlendMode.srcIn,
+                    ),
+                  ),
                 ),
               )
             : null,

@@ -1,7 +1,10 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/components/app_confirmation_dialog.dart';
 import 'package:habit_tracker/core/components/neumorphic_icon_button.dart';
+import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/features/home/presentation/providers/habit_providers.dart';
@@ -69,7 +72,7 @@ class HomeAppBar extends ConsumerWidget {
             padding: const EdgeInsetsDirectional.only(start: 16),
             child: NeumorphicIconButton.square(
               size: 46,
-              icon: Icons.close_rounded,
+              svgPath: 'assets/svg/setting/setting_close.svg',
               tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               onPressed: () =>
                   ref.read(habitNotifierProvider.notifier).clearSelection(),
@@ -96,10 +99,14 @@ class HomeAppBar extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.check_circle_outline_rounded,
-                  size: 16,
-                  color: colorScheme.primary,
+                SvgPicture.asset(
+                  'assets/svg/habitstats/stat_check.svg',
+                  width: 16,
+                  height: 16,
+                  colorFilter: ColorFilter.mode(
+                    colorScheme.primary,
+                    BlendMode.srcIn,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -119,7 +126,7 @@ class HomeAppBar extends ConsumerWidget {
           Center(
             child: NeumorphicIconButton.square(
               size: 46,
-              icon: Icons.palette_outlined,
+              svgPath: 'assets/svg/setting/setting_palette.svg',
               iconColor: colorScheme.primary,
               tooltip: S.of(context).chooseColor,
               onPressed: () => _showColorPicker(
@@ -134,7 +141,7 @@ class HomeAppBar extends ConsumerWidget {
               padding: const EdgeInsetsDirectional.only(end: 16),
               child: NeumorphicIconButton.square(
                 size: 46,
-                icon: Icons.delete_outline_rounded,
+                svgPath: 'assets/svg/setting/setting_delete_forever.svg',
                 iconColor: colorScheme.error,
                 tooltip: S.of(context).delete,
                 onPressed: () => _showBatchDeleteConfirm(
@@ -192,7 +199,7 @@ class HomeAppBar extends ConsumerWidget {
             builder: (context) => NeumorphicIconButton.square(
               customShadows: AppShadows.softCard(isDark: isDark),
               size: 46,
-              icon: Icons.menu_rounded,
+              svgPath: 'assets/svg/home/home_menu.svg',
               iconSize: 22,
               tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
               onPressed: () => Scaffold.of(context).openDrawer(),
@@ -200,25 +207,22 @@ class HomeAppBar extends ConsumerWidget {
           ),
         ),
       ),
-      // actions: [
-      //   Center(
-      //     child: Padding(
-      //       padding: const EdgeInsetsDirectional.only(end: 16),
-      //       child: NeumorphicIconButton.square(
-      //         customShadows: AppShadows.softCard(isDark: isDark),
-      //         size: 46,
-      //         icon: Icons.auto_awesome_rounded,
-      //         iconColor: Theme.of(context).colorScheme.primary,
-      //         iconSize: 22,
-      //         tooltip: S.current.generatePlan,
-      //         onPressed: () => AiGuard.protect(
-      //           context,
-      //           onValid: () => context.push(AppRoutes.categorySelection),
-      //         ),
-      //       ),
-      //     ),
-      //   ),
-      // ],
+      actions: [
+        Center(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 16),
+            child: NeumorphicIconButton.square(
+              customShadows: AppShadows.softCard(isDark: isDark),
+              size: 46,
+              svgPath: 'assets/svg/home/home_trophy.svg',
+              iconColor: const Color(0xFFF59E0B),
+              iconSize: 22,
+              tooltip: S.of(context).drawerProfile,
+              onPressed: () => context.push(AppRoutes.profile),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -240,7 +244,7 @@ class HomeAppBar extends ConsumerWidget {
       context: context,
       title: S.of(context).deleteSelected,
       message: S.of(context).deleteSelectedConfirm(count),
-      icon: Icons.delete_outline_rounded,
+      svgPath: 'assets/svg/setting/setting_delete_forever.svg',
       confirmText: S.of(context).delete,
       cancelText: S.of(context).cancel,
       isDestructive: true,

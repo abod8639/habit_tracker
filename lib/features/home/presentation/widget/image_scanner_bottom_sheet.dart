@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
@@ -77,13 +78,13 @@ class ImageScannerBottomSheet extends StatelessWidget {
                 children: [
                   _buildOptionCard(
                     context,
-                    icon: Icons.camera_alt_rounded,
+                    svgPath: 'assets/svg/home/home_camera.svg',
                     label: S.of(context).camera,
                     onTap: () => _pickImage(context, ImageSource.camera),
                   ),
                   _buildOptionCard(
                     context,
-                    icon: Icons.photo_library_rounded,
+                    svgPath: 'assets/svg/home/home_gallery.svg',
                     label: S.of(context).gallery,
                     onTap: () => _pickImage(context, ImageSource.gallery),
                   ),
@@ -99,7 +100,7 @@ class ImageScannerBottomSheet extends StatelessWidget {
 
   Widget _buildOptionCard(
     BuildContext context, {
-    required IconData icon,
+    required String svgPath,
     required String label,
     required VoidCallback onTap,
   }) {
@@ -116,7 +117,15 @@ class ImageScannerBottomSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 36, color: colorScheme.primary),
+              SvgPicture.asset(
+                svgPath,
+                width: 36,
+                height: 36,
+                colorFilter: ColorFilter.mode(
+                  colorScheme.primary,
+                  BlendMode.srcIn,
+                ),
+              ),
               const SizedBox(height: 12),
               Text(
                 label,

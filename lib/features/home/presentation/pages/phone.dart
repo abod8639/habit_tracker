@@ -10,6 +10,7 @@ import 'package:habit_tracker/features/home/presentation/widget/curved_bottom_na
 import 'package:habit_tracker/features/home/presentation/widget/habit_list.dart';
 import 'package:habit_tracker/features/home/presentation/widget/home_app_bar.dart';
 import 'package:habit_tracker/features/home/presentation/widget/sliver_monthly_summary.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/profile_celebration_helper.dart';
 
 /// Clean Architecture Phone layout for the Habit Tracker Home screen.
 class Phone extends ConsumerStatefulWidget {
@@ -30,6 +31,8 @@ class _PhoneState extends ConsumerState<Phone> {
 
   @override
   Widget build(BuildContext context) {
+    ProfileCelebrationHelper.attach(ref, context);
+
     // Listen for transient or operational failures and present a SnackBar with Retry
     ref.listen<Failure?>(
       habitNotifierProvider.select((s) => s.activeFailure),
