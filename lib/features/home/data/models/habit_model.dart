@@ -91,22 +91,28 @@ class HabitModel {
     );
   }
 
-  // Modern Firestore-specific factory with safe parsing
+  // Modern Firestore-specific factory with safe parsing and legacy key fallbacks
   factory HabitModel.fromFirestore(DocumentSnapshot doc) {
     final rawData = doc.data();
     final map = rawData is Map<String, dynamic> ? rawData : <String, dynamic>{};
+    final rawCreatedAt = map['createdAt'] ?? map['created_at'];
+    final rawCompletedAt = map['completedAt'] ?? map['completed_at'];
+    final rawColorValue = map['colorValue'] ?? map['color_value'];
 
     return HabitModel(
       id: doc.id,
       name: _parseString(map['name'], fallback: 'Unnamed Habit'),
-      isCompleted: _parseBool(map['isCompleted'], fallback: false),
-      createdAt: _parseDate(map['createdAt']),
-      completedAt: map['completedAt'] != null
-          ? _parseDate(map['completedAt'])
-          : null,
-      colorValue: _parseInt(map['colorValue']),
+      isCompleted: _parseBool(
+        map['isCompleted'] ?? map['is_completed'],
+        fallback: false,
+      ),
+      createdAt: _parseDate(rawCreatedAt),
+      completedAt: rawCompletedAt != null ? _parseDate(rawCompletedAt) : null,
+      colorValue: _parseInt(rawColorValue),
       index: _parseInt(map['index'], fallback: 0) ?? 0,
-      updatedAt: map['updatedAt'] != null ? _parseDate(map['updatedAt']) : null,
+      updatedAt: (map['updatedAt'] ?? map['updated_at']) != null
+          ? _parseDate(map['updatedAt'] ?? map['updated_at'])
+          : null,
     );
   }
 
