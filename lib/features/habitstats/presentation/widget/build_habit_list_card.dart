@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
@@ -31,7 +32,7 @@ class HabitListCard extends ConsumerWidget {
     if (chartData.isEmpty) {
       return SoftCard(
         child: NeumorphicEmptyState(
-          icon: Icons.checklist_rounded,
+          svgPath: 'assets/svg/habitstats/stat_checklist.svg',
           message: S.current.isEmpty,
           height: 220,
         ),
@@ -48,7 +49,7 @@ class HabitListCard extends ConsumerWidget {
               child: Row(
                 children: [
                   _StatusIndicatorCircle(
-                    icon: Icons.check_circle_rounded,
+                    svgPath: 'assets/svg/habitstats/stat_check.svg',
                     iconColor: colorScheme.primary,
                     isDark: isDark,
                     context: context,
@@ -75,7 +76,7 @@ class HabitListCard extends ConsumerWidget {
               child: Row(
                 children: [
                   _StatusIndicatorCircle(
-                    icon: Icons.pending_actions_rounded,
+                    svgPath: 'assets/svg/habitstats/stat_pending.svg',
                     iconColor: colorScheme.error,
                     isDark: isDark,
                     context: context,
@@ -101,13 +102,13 @@ class HabitListCard extends ConsumerWidget {
 }
 
 class _StatusIndicatorCircle extends StatelessWidget {
-  final IconData icon;
+  final String svgPath;
   final Color iconColor;
   final bool isDark;
   final BuildContext context;
 
   const _StatusIndicatorCircle({
-    required this.icon,
+    required this.svgPath,
     required this.iconColor,
     required this.isDark,
     required this.context,
@@ -129,10 +130,13 @@ class _StatusIndicatorCircle extends StatelessWidget {
         ),
         boxShadow: AppShadows.dotIndicator(isDark: isDark),
       ),
-      child: Icon(
-        icon,
-        size: 19,
-        color: iconColor,
+      child: Center(
+        child: SvgPicture.asset(
+          svgPath,
+          width: 19,
+          height: 19,
+          colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+        ),
       ),
     );
   }

@@ -1,25 +1,34 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
-import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/core/utils/responsive_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
+import 'package:material_ui/material_ui.dart';
 import '../providers/habitstats_providers.dart';
 import 'stats_neumorphic_utils.dart';
 
 /// Completion rate pie chart widget.
-/// Supports both full card view (for charts section) and compact well item (for summary card row).
+/// Supports both full card view (for charts section) and compact hero well (for summary card row).
 class CompletionPieChartCard extends ConsumerWidget {
   final bool isCompact;
+  final bool expanded;
+  final EdgeInsetsGeometry margin;
+  final VoidCallback? onTap;
 
   const CompletionPieChartCard({
     super.key,
     this.isCompact = false,
+    this.expanded = false,
+    this.margin = EdgeInsets.zero,
+    this.onTap,
   });
 
   const CompletionPieChartCard.compact({
     super.key,
+    this.expanded = true,
+    this.margin = const EdgeInsets.symmetric(horizontal: 4),
+    this.onTap,
   }) : isCompact = true;
 
   @override
@@ -32,158 +41,240 @@ class CompletionPieChartCard extends ConsumerWidget {
     final textTheme = theme.textTheme;
     final isDark = theme.brightness == Brightness.dark;
     final isPhone = ResponsiveUtils.isPhone(context);
+    final l10n = S.of(context);
 
-    final Color completedColor = colorScheme.primary; // Emerald
-    // "Not yet" is an engraved neutral track, not an error (no shame, CD8).
+    // Emerald & Teal semantic palette pairing harmoniously with Indigo & Amber
+    final Color emeraldPrimary = isDark
+        ? const Color(0xFF34D399)
+        : const Color(0xFF10B981);
+    final Color emeraldSecondary = isDark
+        ? const Color(0xFF2DD4BF)
+        : const Color(0xFF059669);
+
+    // "Not yet" is an engraved neutral track, not an error (no shame).
     final Color incompleteColor = isDark
-        ? Colors.black.withValues(alpha: 0.35)
-        : const Color(0xFFA3B1C6).withValues(alpha: 0.35);
+        ? Colors.black.withValues(alpha: 0.36)
+        : const Color(0xFFA3B1C6).withValues(alpha: 0.36);
 
-    if (stats == null || stats.totalHabits <= 0) {
-      if (isCompact) {
-        return Expanded(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 0),
-            padding: EdgeInsets.symmetric(
-              vertical: isPhone ? 1 : 18,
-              horizontal: isPhone ? 0 : 12,
-            ),
-            decoration: StatsNeumorphicTheme.wellDecoration(
-              context,
-              borderRadius: AppRadius.well,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 60,
-                  height: 80,
+    final bool isEmpty = stats == null || stats.totalHabits <= 0;
+    final int completedHabits = isEmpty ? 0 : stats.completedHabits;
+    final int totalHabits = isEmpty ? 0 : stats.totalHabits;
+    final int incompleteHabits = (totalHabits - completedHabits).clamp(
+      0,
+      totalHabits,
+    );
+    final double completionRate = isEmpty ? 0 : stats.completionRate;
+    final bool isPerfect = !isEmpty && completionRate >= 100;
+    final Color activeColor =
+        isEmpty ? colorScheme.onSurfaceVariant : emeraldPrimary;
+
+    // ── Compact Hero Mode for Summary Card Row ────────────────────────────
+    if (isCompact) {
+      final double progressRatio = isEmpty
+          ? 0.0
+          : (completionRate / 100.0).clamp(0.0, 1.0);
+
+      final Widget well = SummaryMetricWell(
+        semanticsLabel:
+            '${l10n.completedLabel}: $completedHabits / $totalHabits (${completionRate.toStringAsFixed(0)}%)',
+        accentColor: activeColor,
+        haloSecondaryColor: emeraldSecondary,
+        accentAlpha: isEmpty
+            ? (isDark ? 0.02 : 0.01)
+            : (isPerfect
+                ? (isDark ? 0.11 : 0.06)
+                : (isDark ? 0.065 : 0.035)),
+        hoverAccentAlpha: isEmpty
+            ? (isDark ? 0.02 : 0.01)
+            : (isPerfect
+                ? (isDark ? 0.14 : 0.08)
+                : (isDark ? 0.10 : 0.055)),
+        haloAlpha: isPerfect ? (isDark ? 0.24 : 0.15) : (isDark ? 0.16 : 0.10),
+        haloSize: isPerfect ? 104 : 94,
+        showHalo: !isEmpty,
+        margin: margin,
+        onTap: onTap,
+        builder: (context, isPressed, isHovered) => Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Band 1: Inlaid watch-dial circular progress ring (56x56 slot)
+            SizedBox(
+              width: 56,
+              height: 56,
+              child: Center(
+                child: Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isDark
+                        ? Colors.black.withValues(alpha: 0.20)
+                        : Colors.white.withValues(alpha: 0.55),
+                    border: Border.all(
+                      color: emeraldPrimary.withValues(
+                        alpha: isPerfect ? 0.45 : (isEmpty ? 0.08 : 0.20),
+                      ),
+                      width: isPerfect ? 1.2 : 0.9,
+                    ),
+                    boxShadow: [
+                      if (!isPressed)
+                        ...AppShadows.buttonResting(isDark: isDark),
+                      if (!isEmpty)
+                        BoxShadow(
+                          color: emeraldPrimary.withValues(
+                            alpha: isPerfect
+                                ? (isDark ? 0.28 : 0.18)
+                                : (isDark ? 0.16 : 0.10),
+                          ),
+                          blurRadius: isPerfect ? 10 : 7,
+                          offset: const Offset(0, 2),
+                        ),
+                    ],
+                  ),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
                       PieChart(
                         PieChartData(
-                          centerSpaceRadius: 21,
-                          sectionsSpace: 0,
-                          sections: [
-                            PieChartSectionData(
-                              value: 1,
-                              showTitle: false,
-                              radius: 6,
-                              color: colorScheme.onSurface.withValues(
-                                alpha: 0.12,
-                              ),
+                          centerSpaceRadius: 18,
+                          sectionsSpace:
+                              (!isEmpty && incompleteHabits > 0) ? 2 : 0,
+                          startDegreeOffset: -90,
+                          sections: isEmpty
+                              ? [
+                                  PieChartSectionData(
+                                    value: 1,
+                                    showTitle: false,
+                                    radius: 5.5,
+                                    color: colorScheme.onSurface
+                                        .withValues(alpha: 0.12),
+                                  ),
+                                ]
+                              : [
+                                  PieChartSectionData(
+                                    value: completedHabits.toDouble(),
+                                    showTitle: false,
+                                    radius: 6.8,
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        emeraldPrimary,
+                                        emeraldSecondary,
+                                      ],
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                    ),
+                                  ),
+                                  if (incompleteHabits > 0)
+                                    PieChartSectionData(
+                                      value: incompleteHabits.toDouble(),
+                                      showTitle: false,
+                                      radius: 4.8,
+                                      color: incompleteColor,
+                                    ),
+                                ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${completionRate.toStringAsFixed(0)}%',
+                            style: textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 11.5,
+                              color: isEmpty
+                                  ? colorScheme.onSurfaceVariant
+                                  : (isPerfect
+                                      ? emeraldPrimary
+                                      : colorScheme.onSurface),
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        );
-      }
+            SizedBox(height: isPhone ? 10 : 12),
 
-      return SoftCard(
-        child: NeumorphicEmptyState(
-          icon: Icons.donut_large_rounded,
-          message: S.current.pieChartIsEmpty,
-          height: 250,
-        ),
-      );
-    }
-
-    final int completedHabits = stats.completedHabits;
-    final int totalHabits = stats.totalHabits;
-    final int incompleteHabits = totalHabits - completedHabits;
-    final double completionRate = stats.completionRate;
-
-    // ── Compact Mode for Summary Card Row ─────────────────────────────────
-    if (isCompact) {
-      return Expanded(
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: EdgeInsets.symmetric(
-            vertical: isPhone ? 22 : 16,
-            horizontal: isPhone ? 6 : 10,
-          ),
-          decoration: StatsNeumorphicTheme.wellDecoration(
-            context,
-            borderRadius: AppRadius.well,
-            accentColor: completedColor,
-            accentAlpha: isDark ? 0.08 : 0.04,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: 60,
-                height: 80,
-                child: Stack(
-                  alignment: Alignment.center,
+            // Band 2: Rich Ratio Typography with AnimatedSwitcher
+            SummaryOdometerValue(
+              valueKey: ValueKey<String>('$completedHabits/$totalHabits'),
+              child: Text.rich(
+                TextSpan(
                   children: [
-                    PieChart(
-                      PieChartData(
-                        centerSpaceRadius: 25,
-                        sectionsSpace: 2,
-                        startDegreeOffset: -90,
-                        sections: [
-                          PieChartSectionData(
-                            value: completedHabits.toDouble(),
-                            showTitle: false,
-                            radius: 12,
-                            gradient: LinearGradient(
-                              colors: [
-                                Theme.of(context).colorScheme.primary,
-                                Theme.of(context).colorScheme.secondary,
-                              ],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
-                          ),
-                          if (incompleteHabits > 0)
-                            PieChartSectionData(
-                              value: incompleteHabits.toDouble(),
-                              showTitle: false,
-                              radius: 6,
-                              color: incompleteColor,
-                            ),
-                        ],
+                    TextSpan(
+                      text: '$completedHabits',
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontSize: isPhone ? 22 : 25,
+                        height: 1.05,
+                        color: isEmpty
+                            ? colorScheme.onSurfaceVariant
+                            : colorScheme.onSurface,
+                        letterSpacing: -0.5,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '${completionRate.toStringAsFixed(0)}%',
-                        style: textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                          letterSpacing: -0.3,
-                        ),
+                    TextSpan(
+                      text: '/$totalHabits',
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: isPhone ? 14.5 : 16.5,
+                        height: 1.05,
+                        color: colorScheme.onSurfaceVariant
+                            .withValues(alpha: 0.75),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
                 ),
+                maxLines: 1,
               ),
-              // const SizedBox(height: 6),
-              // Text(
-              //   S.current.success,
-              //   style: textTheme.labelSmall?.copyWith(
-              //     color: colorScheme.onSurfaceVariant,
-              //     fontWeight: FontWeight.w600,
-              //     letterSpacing: 0.1,
-              //   ),
-              //   maxLines: 1,
-              //   overflow: TextOverflow.ellipsis,
-              // ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 6),
+
+            // Band 3: Unified Micro Completion Track (8px slot)
+            SizedBox(
+              height: 8,
+              child: Center(
+                child: SummaryMicroProgressTrack(
+                  progress: progressRatio,
+                  active: !isEmpty,
+                  startColor: emeraldPrimary,
+                  endColor: emeraldSecondary,
+                  minVisibleFraction: 0.10,
+                ),
+              ),
+            ),
+            const SizedBox(height: 9),
+
+            // Band 4: Unified Emerald Accent Pill Label
+            SummaryMetricPill(
+              label: l10n.completedLabel,
+              color: activeColor,
+              active: !isEmpty,
+            ),
+          ],
+        ),
+      );
+
+      return expanded ? Expanded(child: well) : well;
+    }
+
+    // ── Empty State for Full Card Mode ─────────────────────────────────────
+    if (isEmpty) {
+      return SoftCard(
+        child: NeumorphicEmptyState(
+          svgPath: 'assets/svg/habitstats/stat_pie_chart.svg',
+          message: l10n.pieChartIsEmpty,
+          height: 250,
         ),
       );
     }
@@ -202,7 +293,7 @@ class CompletionPieChartCard extends ConsumerWidget {
                 PieChart(
                   PieChartData(
                     centerSpaceRadius: 62,
-                    sectionsSpace: 3,
+                    sectionsSpace: incompleteHabits > 0 ? 3 : 0,
                     startDegreeOffset: -90,
                     sections: [
                       PieChartSectionData(
@@ -234,13 +325,14 @@ class CompletionPieChartCard extends ConsumerWidget {
                     Text(
                       '${completionRate.toStringAsFixed(0)}%',
                       style: textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w800,
                         color: colorScheme.onSurface,
                         letterSpacing: -0.5,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     Text(
-                      S.current.success,
+                      l10n.success,
                       style: textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -251,113 +343,6 @@ class CompletionPieChartCard extends ConsumerWidget {
               ],
             ),
           ),
-
-          // const SizedBox(height: 16),
-          // Row(
-          //   children: [
-          //     Expanded(
-          //       child: Container(
-          //         padding: const EdgeInsets.symmetric(
-          //           vertical: 10,
-          //           horizontal: 12,
-          //         ),
-          //         decoration: StatsNeumorphicTheme.wellDecoration(
-          //           context,
-          //           borderRadius: AppRadius.md,
-          //           accentColor: completedColor,
-          //           accentAlpha: isDark ? 0.08 : 0.04,
-          //         ),
-          //         child: Row(
-          //           children: [
-          //             Container(
-          //               width: 10,
-          //               height: 10,
-          //               decoration: BoxDecoration(
-          //                 color: completedColor,
-          //                 shape: BoxShape.circle,
-          //                 boxShadow: [
-          //                   BoxShadow(
-          //                     color: completedColor.withValues(alpha: 0.5),
-          //                     blurRadius: 4,
-          //                   ),
-          //                 ],
-          //               ),
-          //             ),
-          //             const SizedBox(width: 8),
-          //             Expanded(
-          //               child: Text(
-          //                 S.current.completed,
-          //                 style: textTheme.bodySmall?.copyWith(
-          //                   fontWeight: FontWeight.w600,
-          //                   color: colorScheme.onSurface,
-          //                 ),
-          //                 overflow: TextOverflow.ellipsis,
-          //               ),
-          //             ),
-          //             Text(
-          //               '$completedHabits',
-          //               style: textTheme.bodyMedium?.copyWith(
-          //                 fontWeight: FontWeight.bold,
-          //                 color: completedColor,
-          //               ),
-          //             ),
-          //           ],
-          //         ),
-          //       ),
-          //     ),
-          //     const SizedBox(width: 10),
-          //     Expanded(
-          //       child: Container(
-          //         padding: const EdgeInsets.symmetric(
-          //           vertical: 10,
-          //           horizontal: 12,
-          //         ),
-          //         decoration: StatsNeumorphicTheme.wellDecoration(
-          //           context,
-          //           borderRadius: AppRadius.md,
-          //           accentColor: incompleteColor,
-          //           accentAlpha: isDark ? 0.08 : 0.04,
-          //         ),
-          //         child: Row(
-          //           children: [
-          //             Container(
-          //               width: 10,
-          //               height: 10,
-          //               decoration: BoxDecoration(
-          //                 color: incompleteColor,
-          //                 shape: BoxShape.circle,
-          //                 boxShadow: [
-          //                   BoxShadow(
-          //                     color: incompleteColor.withValues(alpha: 0.5),
-          //                     blurRadius: 4,
-          //                   ),
-          //                 ],
-          //               ),
-          //             ),
-          //             const SizedBox(width: 8),
-          //             Expanded(
-          //               child: Text(
-          //                 S.current.incomplete,
-          //                 style: textTheme.bodySmall?.copyWith(
-          //                   fontWeight: FontWeight.w600,
-          //                   color: colorScheme.onSurface,
-          //                 ),
-          //                 overflow: TextOverflow.ellipsis,
-          //               ),
-          //             ),
-          //             Text(
-          //               '$incompleteHabits',
-          //               style: textTheme.bodyMedium?.copyWith(
-          //                 fontWeight: FontWeight.bold,
-          //                 color: incompleteColor,
-          //               ),
-          //             ),
-          //           ],
-          //         ),
-          //       ),
-          //     ),
-          //   ],
-          // ),
         ],
       ),
     );

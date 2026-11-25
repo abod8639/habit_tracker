@@ -27,7 +27,7 @@ class TodayBarChartCard extends ConsumerWidget {
     if (chartData.isEmpty) {
       return SoftCard(
         child: NeumorphicEmptyState(
-          icon: Icons.bar_chart_rounded,
+          svgPath: 'assets/svg/habitstats/stat_bar_chart.svg',
           message: S.current.barChartIsEmpty,
           height: 240,
         ),

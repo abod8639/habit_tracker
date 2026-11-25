@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/my_app_bar.dart';
@@ -69,10 +70,14 @@ class _HabitStatsPageState extends ConsumerState<HabitStatsPage>
             SnackBar(
               content: Row(
                 children: [
-                  const Icon(
-                    Icons.error_outline_rounded,
-                    color: Colors.white,
-                    size: 20,
+                  SvgPicture.asset(
+                    'assets/svg/habitstats/stat_error.svg',
+                    width: 20,
+                    height: 20,
+                    colorFilter: const ColorFilter.mode(
+                      Colors.white,
+                      BlendMode.srcIn,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -163,10 +168,14 @@ class _HabitStatsPageState extends ConsumerState<HabitStatsPage>
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.error_outline_rounded,
-                            size: 56,
-                            color: theme.colorScheme.error,
+                          SvgPicture.asset(
+                            'assets/svg/habitstats/stat_error.svg',
+                            width: 56,
+                            height: 56,
+                            colorFilter: ColorFilter.mode(
+                              theme.colorScheme.error,
+                              BlendMode.srcIn,
+                            ),
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -222,10 +231,14 @@ class _HabitStatsPageState extends ConsumerState<HabitStatsPage>
                             ),
                             child: Row(
                               children: [
-                                Icon(
-                                  Icons.error_outline_rounded,
-                                  color: theme.colorScheme.error,
-                                  size: 20,
+                                SvgPicture.asset(
+                                  'assets/svg/habitstats/stat_error.svg',
+                                  width: 20,
+                                  height: 20,
+                                  colorFilter: ColorFilter.mode(
+                                    theme.colorScheme.error,
+                                    BlendMode.srcIn,
+                                  ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -347,10 +360,14 @@ class _NeumorphicAiFabState extends State<_NeumorphicAiFab> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.auto_awesome_rounded,
-              color: Colors.white,
-              size: 20,
+            SvgPicture.asset(
+              'assets/svg/habitstats/stat_ai_sparkle.svg',
+              width: 20,
+              height: 20,
+              colorFilter: const ColorFilter.mode(
+                Colors.white,
+                BlendMode.srcIn,
+              ),
             ),
             const SizedBox(width: 8),
             Text(

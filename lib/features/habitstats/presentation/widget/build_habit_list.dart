@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
@@ -100,12 +101,13 @@ class HabitSubList extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(
+                SvgPicture.asset(
                   isCompleted
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  color: statusColor,
-                  size: 20,
+                      ? 'assets/svg/habitstats/stat_check.svg'
+                      : 'assets/svg/habitstats/stat_unchecked.svg',
+                  width: 20,
+                  height: 20,
+                  colorFilter: ColorFilter.mode(statusColor, BlendMode.srcIn),
                 ),
               ],
             ),

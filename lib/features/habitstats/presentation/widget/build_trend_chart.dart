@@ -78,7 +78,7 @@ class TrendChartCard extends ConsumerWidget {
     if (isEmpty && !isLoading) {
       return SoftCard(
         child: NeumorphicEmptyState(
-          icon: Icons.trending_up_rounded,
+          svgPath: 'assets/svg/habitstats/stat_trend_up.svg',
           message: S.current.trendChartIsEmpty,
           height: 240,
         ),
@@ -107,9 +107,9 @@ class TrendChartCard extends ConsumerWidget {
                 NeumorphicIconButton(
                   customShadows: AppShadows.softCard(isDark: isDark),
                   size: 36,
-                  icon: showAllHabits
-                      ? Icons.stacked_line_chart_rounded
-                      : Icons.view_list_rounded,
+                  svgPath: showAllHabits
+                      ? 'assets/svg/habitstats/stat_stacked_chart.svg'
+                      : 'assets/svg/habitstats/stat_view_list.svg',
                   accentColor: colorScheme.primary,
                   tooltip: showAllHabits
                       ? 'Show individual habits'
