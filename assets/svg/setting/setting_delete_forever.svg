@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <path d="M4.5 7 H19.5" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
-  <path d="M9 7 V4.8 C9 4.3 9.4 4 9.9 4 H14.1 C14.6 4 15 4.3 15 4.8 V7" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
-  <path d="M6.5 7 L7.5 18.5 C7.6 19.4 8.4 20.2 9.4 20.2 H14.6 C15.6 20.2 16.4 19.4 16.5 18.5 L17.5 7" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M10 11 L14 15 M14 11 L10 15" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+  <g transform="rotate(-10 5 8.2)">
+    <path d="M4.2 7.8 H19.2" stroke="#000000" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M9 7.8 V5.6 C9 4.9 9.5 4.4 10.2 4.4 H13.2 C13.9 4.4 14.4 4.9 14.4 5.6 V7.8" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M6.4 9.5 L7.4 18.7 C7.5 19.8 8.4 20.6 9.5 20.6 H14.5 C15.6 20.6 16.5 19.8 16.6 18.7 L17.6 9.5 Z" fill="#000000" fill-opacity="0.18" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="12" cy="15" r="3.6" fill="#000000" fill-opacity="0.16"/>
+  <path d="M10.2 13.2 L13.8 16.8 M13.8 13.2 L10.2 16.8" stroke="#000000" stroke-width="2.1" stroke-linecap="round"/>
+  <circle cx="19.8" cy="3.1" r="0.95" fill="#000000" fill-opacity="0.8"/>
+  <circle cx="21.6" cy="5.5" r="0.65" fill="#000000" fill-opacity="0.5"/>
 </svg>
