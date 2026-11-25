@@ -18,7 +18,7 @@ class AboutSection extends StatelessWidget {
         AnimatedSettingTile(
           animationController: animationController,
           index: 12,
-          icon: Icons.info_outline_rounded,
+          svgPath: 'assets/svg/setting/setting_info.svg',
           title: s.about,
           subtitle: s.appVersionAndInformation,
           onTap: () {

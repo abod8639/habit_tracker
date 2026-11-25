@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -91,10 +92,16 @@ class _AiApiKeyDialogState extends ConsumerState<AiApiKeyDialog> {
                         width: 1,
                       ),
                     ),
-                    child: Icon(
-                      Icons.auto_awesome_rounded,
-                      color: primaryColor,
-                      size: 22,
+                    child: Center(
+                      child: SvgPicture.asset(
+                        'assets/svg/habitstats/stat_ai_sparkle.svg',
+                        width: 22,
+                        height: 22,
+                        colorFilter: ColorFilter.mode(
+                          primaryColor,
+                          BlendMode.srcIn,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -161,10 +168,14 @@ class _AiApiKeyDialogState extends ConsumerState<AiApiKeyDialog> {
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          size: 18,
-                          color: primaryColor,
+                        SvgPicture.asset(
+                          'assets/svg/setting/setting_info.svg',
+                          width: 18,
+                          height: 18,
+                          colorFilter: ColorFilter.mode(
+                            primaryColor,
+                            BlendMode.srcIn,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -178,10 +189,14 @@ class _AiApiKeyDialogState extends ConsumerState<AiApiKeyDialog> {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Icon(
-                          Icons.open_in_new_rounded,
-                          size: 16,
-                          color: primaryColor,
+                        SvgPicture.asset(
+                          'assets/svg/setting/setting_open_external.svg',
+                          width: 16,
+                          height: 16,
+                          colorFilter: ColorFilter.mode(
+                            primaryColor,
+                            BlendMode.srcIn,
+                          ),
                         ),
                       ],
                     ),
@@ -212,26 +227,51 @@ class _AiApiKeyDialogState extends ConsumerState<AiApiKeyDialog> {
                   decoration: InputDecoration(
                     labelText: s.aiApiKeyTitle,
                     hintText: s.apiKeyHint,
-                    prefixIcon: Icon(Icons.key_rounded, color: primaryColor),
+                    prefixIconConstraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 24,
+                    ),
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: SvgPicture.asset(
+                        'assets/svg/setting/setting_key.svg',
+                        width: 20,
+                        height: 20,
+                        colorFilter: ColorFilter.mode(
+                          primaryColor,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
                           tooltip: _obscureText ? 'Show' : 'Hide',
-                          icon: Icon(
+                          icon: SvgPicture.asset(
                             _obscureText
-                                ? Icons.visibility_off_rounded
-                                : Icons.visibility_rounded,
-                            size: 20,
+                                ? 'assets/svg/setting/setting_visibility_off.svg'
+                                : 'assets/svg/setting/setting_visibility.svg',
+                            width: 20,
+                            height: 20,
+                            colorFilter: ColorFilter.mode(
+                              colorScheme.onSurfaceVariant,
+                              BlendMode.srcIn,
+                            ),
                           ),
                           onPressed: () =>
                               setState(() => _obscureText = !_obscureText),
                         ),
                         IconButton(
                           tooltip: s.paste,
-                          icon: const Icon(
-                            Icons.paste_rounded,
-                            size: 20,
+                          icon: SvgPicture.asset(
+                            'assets/svg/setting/setting_paste.svg',
+                            width: 20,
+                            height: 20,
+                            colorFilter: ColorFilter.mode(
+                              colorScheme.onSurfaceVariant,
+                              BlendMode.srcIn,
+                            ),
                           ),
                           onPressed: () async {
                             final data = await Clipboard.getData(
@@ -291,10 +331,14 @@ class _AiApiKeyDialogState extends ConsumerState<AiApiKeyDialog> {
                               .read(aiSettingsNotifierProvider.notifier)
                               .clearApiKey();
                         },
-                        icon: const Icon(
-                          Icons.restore_rounded,
-                          size: 16,
-                          color: Colors.redAccent,
+                        icon: SvgPicture.asset(
+                          'assets/svg/setting/setting_restore.svg',
+                          width: 16,
+                          height: 16,
+                          colorFilter: const ColorFilter.mode(
+                            Colors.redAccent,
+                            BlendMode.srcIn,
+                          ),
                         ),
                         label: Text(
                           s.resetToDefault,

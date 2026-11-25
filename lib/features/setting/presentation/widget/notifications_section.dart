@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/animated_setting_tile.dart';
@@ -37,9 +38,9 @@ class NotificationsSection extends ConsumerWidget {
         AnimatedSettingTile(
           animationController: animationController,
           index: 8,
-          icon: isEnabled
-              ? Icons.notifications_active_rounded
-              : Icons.notifications_rounded,
+          svgPath: isEnabled
+              ? 'assets/svg/setting/setting_bell_active.svg'
+              : 'assets/svg/setting/setting_bell.svg',
           title: s.dailyReminder,
           subtitle: subtitleText,
           trailing: Row(
@@ -73,11 +74,14 @@ class NotificationsSection extends ConsumerWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.alarm_rounded,
-                          size: 13,
-                          color: primaryColor,
-                          shadows: AppShadows.buttonPressed(isDark: isDark),
+                        SvgPicture.asset(
+                          'assets/svg/setting/setting_alarm.svg',
+                          width: 14,
+                          height: 14,
+                          colorFilter: ColorFilter.mode(
+                            primaryColor,
+                            BlendMode.srcIn,
+                          ),
                         ),
                         const SizedBox(width: 5),
                         Text(

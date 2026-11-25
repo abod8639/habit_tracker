@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/animated_setting_tile.dart';
@@ -30,7 +31,7 @@ class AppUpdateTile extends ConsumerWidget {
       message: s.appUpdateDialogMessage(latestVersion, currentVersion),
       confirmText: s.appUpdateDownloadButton,
       cancelText: s.appUpdateLaterButton,
-      icon: Icons.system_update_rounded,
+      svgPath: 'assets/svg/setting/setting_update.svg',
     );
 
     if (confirmed == true) {
@@ -63,7 +64,7 @@ class AppUpdateTile extends ConsumerWidget {
         return AnimatedSettingTile(
           animationController: animationController,
           index: 14,
-          icon: Icons.system_update_rounded,
+          svgPath: 'assets/svg/setting/setting_update.svg',
           title: s.appUpdateAvailableTitle(updateInfo.latestVersion),
           subtitle: s.appUpdateAvailableSubtitle(updateInfo.currentVersion),
           textColor: primaryColor,
@@ -80,10 +81,11 @@ class AppUpdateTile extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.download_rounded,
-                  size: 15,
-                  color: primaryColor,
+                SvgPicture.asset(
+                  'assets/svg/setting/setting_download.svg',
+                  width: 15,
+                  height: 15,
+                  colorFilter: ColorFilter.mode(primaryColor, BlendMode.srcIn),
                 ),
                 const SizedBox(width: 4),
                 Text(

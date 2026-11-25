@@ -24,14 +24,14 @@ class AppearanceSection extends ConsumerWidget {
         AnimatedSettingTile(
           animationController: animationController,
           index: 5,
-          icon: Icons.palette_rounded,
+          svgPath: 'assets/svg/setting/setting_palette.svg',
           title: s.themepage,
           subtitle: s.changeAppTheme,
           onTap: () => context.push(AppRoutes.theme),
         ),
         buildAnimatedSettingLang(
           context,
-          icon: Icons.language_rounded,
+          svgPath: 'assets/svg/setting/setting_language.svg',
           currentValue: languageCode,
           entries: [
             DropdownMenuEntry(

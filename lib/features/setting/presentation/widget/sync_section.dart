@@ -50,11 +50,11 @@ class SyncSection extends ConsumerWidget {
         AnimatedSettingTile(
           animationController: animationController,
           index: 3,
-          icon: syncState.syncStatus == SyncStatus.syncing
-              ? Icons.sync_rounded
+          svgPath: syncState.syncStatus == SyncStatus.syncing
+              ? 'assets/svg/setting/setting_sync.svg'
               : (isError
-                    ? Icons.sync_problem_rounded
-                    : Icons.cloud_upload_outlined),
+                    ? 'assets/svg/setting/setting_sync_problem.svg'
+                    : 'assets/svg/setting/setting_cloud_upload.svg'),
           title: S.current.syncNow,
           subtitle: isError && syncState.activeFailure != null
               ? syncState.activeFailure!.toMessage()

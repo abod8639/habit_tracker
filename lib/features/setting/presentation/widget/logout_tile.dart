@@ -24,7 +24,7 @@ class LogoutTile extends ConsumerWidget {
     return AnimatedSettingTile(
       animationController: animationController,
       index: 2,
-      icon: Icons.logout_rounded,
+      svgPath: 'assets/svg/setting/setting_logout.svg',
       title: S.current.logout,
       subtitle: S.current.logoutFromAccount,
       textColor: themeColors.error,

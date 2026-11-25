@@ -18,7 +18,7 @@ class DataSection extends ConsumerWidget {
         AnimatedSettingTile(
           animationController: animationController,
           index: 10,
-          icon: Icons.delete_sweep_rounded,
+          svgPath: 'assets/svg/setting/setting_delete_sweep.svg',
           title: s.clearAllData,
           subtitle: s.deleteAllHabitsAndSettings,
           textColor: Colors.red,

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
@@ -7,12 +8,15 @@ Widget buildAnimatedSettingLang(
   BuildContext context, {
   required AnimationController animationController,
   required int index,
-  required IconData icon,
+  IconData? icon,
+  String? svgPath,
+  Color? svgColor,
   required String currentValue,
   required List<DropdownMenuEntry<String>> entries,
   required Function(String?) onChanged,
   Color? textColor,
 }) {
+  assert(icon != null || svgPath != null, 'Provide icon or svgPath.');
   final theme = Theme.of(context);
   final colorScheme = theme.colorScheme;
   final isDark = theme.brightness == Brightness.dark;
@@ -94,12 +98,22 @@ Widget buildAnimatedSettingLang(
                     ),
                   ),
                   child: Center(
-                    child: Icon(
-                      shadows: AppShadows.buttonPressed(isDark: isDark),
-                      icon,
-                      color: theme.primaryColor,
-                      size: 22,
-                    ),
+                    child: svgPath != null
+                        ? SvgPicture.asset(
+                            svgPath,
+                            width: 22,
+                            height: 22,
+                            colorFilter: ColorFilter.mode(
+                              svgColor ?? theme.primaryColor,
+                              BlendMode.srcIn,
+                            ),
+                          )
+                        : Icon(
+                            shadows: AppShadows.buttonPressed(isDark: isDark),
+                            icon,
+                            color: theme.primaryColor,
+                            size: 22,
+                          ),
                   ),
                 ),
                 // Container(
@@ -167,11 +181,23 @@ Widget buildAnimatedSettingLang(
                         ),
                       ),
                       child: Center(
-                        child: Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 20,
-                          color: colorScheme.onSurface.withValues(alpha: 0.6),
-                        ),
+                        child: svgPath != null
+                            ? SvgPicture.asset(
+                                'assets/svg/setting/setting_arrow_down.svg',
+                                width: 20,
+                                height: 20,
+                                colorFilter: ColorFilter.mode(
+                                  colorScheme.onSurface.withValues(alpha: 0.6),
+                                  BlendMode.srcIn,
+                                ),
+                              )
+                            : Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 20,
+                                color: colorScheme.onSurface.withValues(
+                                  alpha: 0.6,
+                                ),
+                              ),
                       ),
                     ),
                     items: entries

@@ -58,7 +58,7 @@ class ClearDataDialog {
       context: context,
       title: S.of(context).clearAllData,
       message: S.of(context).clearAllDataConfirm,
-      icon: Icons.delete_forever_rounded,
+      svgPath: 'assets/svg/setting/setting_delete_forever.svg',
       confirmText: S.of(context).delete,
       cancelText: S.of(context).cancel,
       isDestructive: true,

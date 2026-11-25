@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
@@ -14,61 +15,68 @@ class _ModelItem {
   final String id;
   final String title;
   final String Function(S s) getSubtitle;
-  final IconData icon;
+  final String svgPath;
 
   const _ModelItem({
     required this.id,
     required this.title,
     required this.getSubtitle,
-    required this.icon,
+    required this.svgPath,
   });
 }
 
 const List<_ModelItem> _presetModels = [
   _ModelItem(
+    id: 'gemini-4-hydrogen',
+    title: 'Gemini 4 Hydrogen',
+    getSubtitle: _getHydrogenSubtitle,
+    svgPath: 'assets/svg/habitstats/stat_ai_sparkle.svg',
+  ),
+  _ModelItem(
     id: 'gemini-3.5-flash-lite',
     title: 'Gemini 3.5 Flash Lite',
     getSubtitle: _getFastestSubtitle,
-    icon: Icons.bolt_rounded,
+    svgPath: 'assets/svg/setting/setting_bolt.svg',
   ),
   _ModelItem(
     id: 'gemini-3.5-flash',
     title: 'Gemini 3.5 Flash',
     getSubtitle: _getBalancedSubtitle,
-    icon: Icons.speed_rounded,
+    svgPath: 'assets/svg/setting/setting_speed.svg',
   ),
   _ModelItem(
     id: 'gemini-3.8-flash',
     title: 'Gemini 3.8 Flash',
     getSubtitle: _getSmartestSubtitle,
-    icon: Icons.auto_awesome_rounded,
+    svgPath: 'assets/svg/habitstats/stat_ai_sparkle.svg',
   ),
   _ModelItem(
     id: 'gemini-3.7-flash',
     title: 'Gemini 3.7 Flash',
     getSubtitle: _getReasoningSubtitle,
-    icon: Icons.psychology_rounded,
+    svgPath: 'assets/svg/setting/setting_brain.svg',
   ),
   _ModelItem(
     id: 'gemini-3.6-flash',
     title: 'Gemini 3.6 Flash',
     getSubtitle: _getVersatileSubtitle,
-    icon: Icons.widgets_rounded,
+    svgPath: 'assets/svg/setting/setting_widgets.svg',
   ),
   _ModelItem(
     id: 'gemini-flash-lite-latest',
     title: 'Gemini Flash Lite (Latest)',
     getSubtitle: _getLatestLiteSubtitle,
-    icon: Icons.update_rounded,
+    svgPath: 'assets/svg/setting/setting_update.svg',
   ),
   _ModelItem(
     id: 'gemini-flash-latest',
     title: 'Gemini Flash (Latest)',
     getSubtitle: _getLatestSubtitle,
-    icon: Icons.update_rounded,
+    svgPath: 'assets/svg/setting/setting_update.svg',
   ),
 ];
 
+String _getHydrogenSubtitle(S s) => 'Next-Gen High-Efficiency Model';
 String _getFastestSubtitle(S s) => s.fastestModel;
 String _getBalancedSubtitle(S s) => s.balancedModel;
 String _getSmartestSubtitle(S s) => s.smartestModel;
@@ -218,10 +226,16 @@ class _AiModelSelectionDialogState
                       width: 1,
                     ),
                   ),
-                  child: Icon(
-                    Icons.tune_rounded,
-                    color: primaryColor,
-                    size: 22,
+                  child: Center(
+                    child: SvgPicture.asset(
+                      'assets/svg/setting/setting_tune.svg',
+                      width: 22,
+                      height: 22,
+                      colorFilter: ColorFilter.mode(
+                        primaryColor,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -251,7 +265,15 @@ class _AiModelSelectionDialogState
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: SvgPicture.asset(
+                    'assets/svg/setting/setting_close.svg',
+                    width: 20,
+                    height: 20,
+                    colorFilter: ColorFilter.mode(
+                      theme.colorScheme.onSurfaceVariant,
+                      BlendMode.srcIn,
+                    ),
+                  ),
                   onPressed: () => Navigator.of(context).pop(),
                   splashRadius: 20,
                   tooltip: s.close,
@@ -266,10 +288,14 @@ class _AiModelSelectionDialogState
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 18,
-                    color: primaryColor,
+                  SvgPicture.asset(
+                    'assets/svg/setting/setting_info.svg',
+                    width: 18,
+                    height: 18,
+                    colorFilter: ColorFilter.mode(
+                      primaryColor,
+                      BlendMode.srcIn,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -302,6 +328,7 @@ class _AiModelSelectionDialogState
                         titleText: item.title,
                         subtitleText: item.getSubtitle(s),
                         accentColor: primaryColor,
+                        indicatorSvgPath: 'assets/svg/setting/setting_check.svg',
                         margin: const EdgeInsets.only(bottom: 8),
                         leading: Container(
                           width: 36,
@@ -317,12 +344,18 @@ class _AiModelSelectionDialogState
                             ),
                             borderRadius: AppRadius.smRadius,
                           ),
-                          child: Icon(
-                            item.icon,
-                            size: 18,
-                            color: isSelected
-                                ? primaryColor
-                                : theme.colorScheme.onSurfaceVariant,
+                          child: Center(
+                            child: SvgPicture.asset(
+                              item.svgPath,
+                              width: 18,
+                              height: 18,
+                              colorFilter: ColorFilter.mode(
+                                isSelected
+                                    ? primaryColor
+                                    : theme.colorScheme.onSurfaceVariant,
+                                BlendMode.srcIn,
+                              ),
+                            ),
                           ),
                         ),
                         onTap: () {
@@ -341,6 +374,7 @@ class _AiModelSelectionDialogState
                       titleText: s.customModel,
                       subtitleText: s.customModelDesc,
                       accentColor: primaryColor,
+                      indicatorSvgPath: 'assets/svg/setting/setting_check.svg',
                       margin: const EdgeInsets.only(bottom: 8),
                       leading: Container(
                         width: 36,
@@ -356,12 +390,18 @@ class _AiModelSelectionDialogState
                           ),
                           borderRadius: AppRadius.smRadius,
                         ),
-                        child: Icon(
-                          Icons.edit_rounded,
-                          size: 18,
-                          color: _isCustom
-                              ? primaryColor
-                              : theme.colorScheme.onSurfaceVariant,
+                        child: Center(
+                          child: SvgPicture.asset(
+                            'assets/svg/setting/setting_edit.svg',
+                            width: 18,
+                            height: 18,
+                            colorFilter: ColorFilter.mode(
+                              _isCustom
+                                  ? primaryColor
+                                  : theme.colorScheme.onSurfaceVariant,
+                              BlendMode.srcIn,
+                            ),
+                          ),
                         ),
                       ),
                       onTap: () {
@@ -383,7 +423,7 @@ class _AiModelSelectionDialogState
                         child: NeumorphicInput(
                           controller: _customController,
                           hintText: s.customModelHint,
-                          prefixIcon: Icons.code_rounded,
+                          prefixSvgPath: 'assets/svg/setting/setting_code.svg',
                           accentColor: primaryColor,
                           autofocus: true,
                           padding: const EdgeInsets.symmetric(
@@ -409,7 +449,7 @@ class _AiModelSelectionDialogState
                 Expanded(
                   child: NeumorphicButton(
                     text: s.resetToDefault,
-                    icon: Icons.restore_rounded,
+                    svgPath: 'assets/svg/setting/setting_restore.svg',
                     isPrimary: false,
                     height: 44,
                     onPressed: _handleReset,
@@ -419,7 +459,7 @@ class _AiModelSelectionDialogState
                 Expanded(
                   child: NeumorphicButton(
                     text: s.save,
-                    icon: Icons.check_rounded,
+                    svgPath: 'assets/svg/habitstats/stat_check.svg',
                     isPrimary: true,
                     height: 44,
                     onPressed: _handleSave,
