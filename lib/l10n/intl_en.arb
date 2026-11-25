@@ -635,5 +635,212 @@
         "type": "int"
       }
     }
-  }
+  },
+  "profileLeaguePromotedTitle": "Promoted to {league}!",
+  "@profileLeaguePromotedTitle": {
+    "placeholders": {
+      "league": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLeaguePromotedBanner": "Your weekly grind pushed you into {league}",
+  "@profileLeaguePromotedBanner": {
+    "placeholders": {
+      "league": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRankImprovedTitle": "Rank Up: #{rank}!",
+  "@profileRankImprovedTitle": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "profileRankImprovedBanner": "Climbing the weekly leaderboard",
+  "profileNewBestStreakTitle": "New Best Streak: {days}d!",
+  "@profileNewBestStreakTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNewBestStreakBanner": "Personal record broken — keep the flame alive",
+  "profileCustomizeButton": "Customize",
+  "profileCustomizeTitle": "Customize Identity",
+  "profileBioLabel": "Motto / Bio",
+  "profileBioHint": "Share your habit motto (max 80 chars)",
+  "profileTitlesSection": "Competitive Titles",
+  "profileFramesSection": "Avatar Frames (Unlock by Level)",
+  "profileFrameAutoLabel": "Auto (Highest)",
+  "profileFrameRequiredLevel": "Lv {level}",
+  "@profileFrameRequiredLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profilePinnedBadgesTitle": "Showcase Badges ({count}/3)",
+  "@profilePinnedBadgesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profilePinBadgeHint": "Pin up to 3 unlocked badges",
+  "profileCustomizationSaved": "Profile identity updated",
+  "profileShareCardTooltip": "Share profile card",
+  "profileShareCardTitle": "Achievement Card",
+  "profileShareCopySummary": "Copy Summary",
+  "profileShareCopied": "Profile summary copied to clipboard!",
+  "profileFriendCodeLabel": "Code: {code}",
+  "@profileFriendCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "profileFriendCodeCopied": "Friend code copied!",
+  "titleRookie": "Habit Rookie",
+  "titleRookieReq": "Unlocked at Level 1",
+  "titleHabitBuilder": "Habit Builder",
+  "titleHabitBuilderReq": "7 active days or Level 2",
+  "titleStreakWarrior": "Streak Warrior",
+  "titleStreakWarriorReq": "7-day streak",
+  "titlePerfectionist": "Perfectionist",
+  "titlePerfectionistReq": "5 perfect days",
+  "titleWeeklyTitan": "Weekly Titan",
+  "titleWeeklyTitanReq": "350 Weekly XP (Gold League)",
+  "titleDiamondElite": "Diamond Elite",
+  "titleDiamondEliteReq": "Diamond League or Level 10",
+  "titleCenturyLegend": "Century Legend",
+  "titleCenturyLegendReq": "30-day streak or 2,000 XP",
+  "frameClassic": "Classic",
+  "frameEmeraldAura": "Emerald Aura",
+  "frameSolarFlare": "Solar Flare",
+  "frameRoyalCobalt": "Royal Cobalt",
+  "frameCosmicAmethyst": "Cosmic Amethyst",
+  "frameMythicPrism": "Mythic Prism",
+  "leagueArenaTitle": "Weekly League Arena",
+  "leagueEndsIn": "Ends in {time}",
+  "@leagueEndsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leagueXpToNext": "{xp} XP to {league}",
+  "@leagueXpToNext": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "league": {
+        "type": "String"
+      }
+    }
+  },
+  "leagueMaxReached": "Highest league reached!",
+  "leagueNextRivalGap": "Need {xp} XP to pass {name} for #{rank}",
+  "@leagueNextRivalGap": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "leagueLeadingFirst": "Leading #1! Defend your crown",
+  "xpBreakdownTitle": "XP Breakdown",
+  "xpBreakdownBase": "Base Completions",
+  "xpBreakdownPerfect": "Perfect Day Bonus",
+  "xpBreakdownStreak": "Streak Multiplier ({mult}x)",
+  "@xpBreakdownStreak": {
+    "placeholders": {
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyQuestsTitle": "Weekly Quests",
+  "weeklyQuestsProgress": "{done} / {total} Done",
+  "@weeklyQuestsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "questWeeklyActiveTitle": "Weekly Runner",
+  "questWeeklyActiveDesc": "Complete habits on 5 days this week",
+  "questWeeklyPerfectTitle": "Weekly Perfection",
+  "questWeeklyPerfectDesc": "Achieve 2 perfect 100% days this week",
+  "questWeeklyFlameTitle": "Flame Multiplier",
+  "questWeeklyFlameDesc": "Keep a 7+ day streak for 1.1x+ XP",
+  "questWeeklyXpTitle": "Gold Contender",
+  "questWeeklyXpDesc": "Earn 350 XP this week for Gold League",
+  "profileTabMyLeague": "My League",
+  "profileTabRivals": "Rivals",
+  "leaderboardPromotionZone": "Promotion Zone",
+  "leaderboardTopThreeBadge": "Top 3",
+  "rivalsAddButton": "Add Rival",
+  "rivalsAddDialogTitle": "Add Rival by Friend Code",
+  "rivalsAddDialogHint": "Enter code (e.g. HT4K9M2P)",
+  "rivalsAddedSuccess": "Rival added!",
+  "rivalsRemoveTooltip": "Remove rival",
+  "rivalsEmptyHint": "Add friends with their Friend Code or from the leaderboard to track head-to-head progress.",
+  "cheerButtonLabel": "Cheer",
+  "cheeredTodayLabel": "Cheered",
+  "cheerSentSuccess": "Cheer sent!",
+  "cheersCountLabel": "{count} Cheers",
+  "@cheersCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duelChallengeButton": "1v1 Duel",
+  "duelSentSuccess": "Weekly 1v1 duel challenge sent!",
+  "duelsSectionTitle": "Weekly 1v1 Duels",
+  "duelStatusPending": "Pending",
+  "duelStatusActive": "Active",
+  "duelStatusDeclined": "Declined",
+  "duelAccept": "Accept",
+  "duelDecline": "Decline",
+  "duelIncomingInvite": "Challenged you to a weekly duel!",
+  "duelLeadingStatus": "Leading by {xp} XP",
+  "@duelLeadingStatus": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "duelTrailingStatus": "Behind by {xp} XP",
+  "@duelTrailingStatus": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "duelTiedStatus": "Tied!",
+  "competitorCompareYou": "You"
 }

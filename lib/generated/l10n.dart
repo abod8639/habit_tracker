@@ -3446,6 +3446,871 @@ class S {
       args: [count],
     );
   }
+
+  /// `Promoted to {league}!`
+  String profileLeaguePromotedTitle(String league) {
+    return Intl.message(
+      'Promoted to $league!',
+      name: 'profileLeaguePromotedTitle',
+      desc: '',
+      args: [league],
+    );
+  }
+
+  /// `Your weekly grind pushed you into {league}`
+  String profileLeaguePromotedBanner(String league) {
+    return Intl.message(
+      'Your weekly grind pushed you into $league',
+      name: 'profileLeaguePromotedBanner',
+      desc: '',
+      args: [league],
+    );
+  }
+
+  /// `Rank Up: #{rank}!`
+  String profileRankImprovedTitle(int rank) {
+    return Intl.message(
+      'Rank Up: #$rank!',
+      name: 'profileRankImprovedTitle',
+      desc: '',
+      args: [rank],
+    );
+  }
+
+  /// `Climbing the weekly leaderboard`
+  String get profileRankImprovedBanner {
+    return Intl.message(
+      'Climbing the weekly leaderboard',
+      name: 'profileRankImprovedBanner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New Best Streak: {days}d!`
+  String profileNewBestStreakTitle(int days) {
+    return Intl.message(
+      'New Best Streak: ${days}d!',
+      name: 'profileNewBestStreakTitle',
+      desc: '',
+      args: [days],
+    );
+  }
+
+  /// `Personal record broken — keep the flame alive`
+  String get profileNewBestStreakBanner {
+    return Intl.message(
+      'Personal record broken — keep the flame alive',
+      name: 'profileNewBestStreakBanner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Customize`
+  String get profileCustomizeButton {
+    return Intl.message(
+      'Customize',
+      name: 'profileCustomizeButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Customize Identity`
+  String get profileCustomizeTitle {
+    return Intl.message(
+      'Customize Identity',
+      name: 'profileCustomizeTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Motto / Bio`
+  String get profileBioLabel {
+    return Intl.message(
+      'Motto / Bio',
+      name: 'profileBioLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Share your habit motto (max 80 chars)`
+  String get profileBioHint {
+    return Intl.message(
+      'Share your habit motto (max 80 chars)',
+      name: 'profileBioHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Competitive Titles`
+  String get profileTitlesSection {
+    return Intl.message(
+      'Competitive Titles',
+      name: 'profileTitlesSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Avatar Frames (Unlock by Level)`
+  String get profileFramesSection {
+    return Intl.message(
+      'Avatar Frames (Unlock by Level)',
+      name: 'profileFramesSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto (Highest)`
+  String get profileFrameAutoLabel {
+    return Intl.message(
+      'Auto (Highest)',
+      name: 'profileFrameAutoLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lv {level}`
+  String profileFrameRequiredLevel(int level) {
+    return Intl.message(
+      'Lv $level',
+      name: 'profileFrameRequiredLevel',
+      desc: '',
+      args: [level],
+    );
+  }
+
+  /// `Showcase Badges ({count}/3)`
+  String profilePinnedBadgesTitle(int count) {
+    return Intl.message(
+      'Showcase Badges ($count/3)',
+      name: 'profilePinnedBadgesTitle',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Pin up to 3 unlocked badges`
+  String get profilePinBadgeHint {
+    return Intl.message(
+      'Pin up to 3 unlocked badges',
+      name: 'profilePinBadgeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Profile identity updated`
+  String get profileCustomizationSaved {
+    return Intl.message(
+      'Profile identity updated',
+      name: 'profileCustomizationSaved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Share profile card`
+  String get profileShareCardTooltip {
+    return Intl.message(
+      'Share profile card',
+      name: 'profileShareCardTooltip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Achievement Card`
+  String get profileShareCardTitle {
+    return Intl.message(
+      'Achievement Card',
+      name: 'profileShareCardTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copy Summary`
+  String get profileShareCopySummary {
+    return Intl.message(
+      'Copy Summary',
+      name: 'profileShareCopySummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Profile summary copied to clipboard!`
+  String get profileShareCopied {
+    return Intl.message(
+      'Profile summary copied to clipboard!',
+      name: 'profileShareCopied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Code: {code}`
+  String profileFriendCodeLabel(String code) {
+    return Intl.message(
+      'Code: $code',
+      name: 'profileFriendCodeLabel',
+      desc: '',
+      args: [code],
+    );
+  }
+
+  /// `Friend code copied!`
+  String get profileFriendCodeCopied {
+    return Intl.message(
+      'Friend code copied!',
+      name: 'profileFriendCodeCopied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Habit Rookie`
+  String get titleRookie {
+    return Intl.message(
+      'Habit Rookie',
+      name: 'titleRookie',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unlocked at Level 1`
+  String get titleRookieReq {
+    return Intl.message(
+      'Unlocked at Level 1',
+      name: 'titleRookieReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Habit Builder`
+  String get titleHabitBuilder {
+    return Intl.message(
+      'Habit Builder',
+      name: 'titleHabitBuilder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `7 active days or Level 2`
+  String get titleHabitBuilderReq {
+    return Intl.message(
+      '7 active days or Level 2',
+      name: 'titleHabitBuilderReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Streak Warrior`
+  String get titleStreakWarrior {
+    return Intl.message(
+      'Streak Warrior',
+      name: 'titleStreakWarrior',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `7-day streak`
+  String get titleStreakWarriorReq {
+    return Intl.message(
+      '7-day streak',
+      name: 'titleStreakWarriorReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Perfectionist`
+  String get titlePerfectionist {
+    return Intl.message(
+      'Perfectionist',
+      name: 'titlePerfectionist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `5 perfect days`
+  String get titlePerfectionistReq {
+    return Intl.message(
+      '5 perfect days',
+      name: 'titlePerfectionistReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Weekly Titan`
+  String get titleWeeklyTitan {
+    return Intl.message(
+      'Weekly Titan',
+      name: 'titleWeeklyTitan',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `350 Weekly XP (Gold League)`
+  String get titleWeeklyTitanReq {
+    return Intl.message(
+      '350 Weekly XP (Gold League)',
+      name: 'titleWeeklyTitanReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Diamond Elite`
+  String get titleDiamondElite {
+    return Intl.message(
+      'Diamond Elite',
+      name: 'titleDiamondElite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Diamond League or Level 10`
+  String get titleDiamondEliteReq {
+    return Intl.message(
+      'Diamond League or Level 10',
+      name: 'titleDiamondEliteReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Century Legend`
+  String get titleCenturyLegend {
+    return Intl.message(
+      'Century Legend',
+      name: 'titleCenturyLegend',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `30-day streak or 2,000 XP`
+  String get titleCenturyLegendReq {
+    return Intl.message(
+      '30-day streak or 2,000 XP',
+      name: 'titleCenturyLegendReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Classic`
+  String get frameClassic {
+    return Intl.message('Classic', name: 'frameClassic', desc: '', args: []);
+  }
+
+  /// `Emerald Aura`
+  String get frameEmeraldAura {
+    return Intl.message(
+      'Emerald Aura',
+      name: 'frameEmeraldAura',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Solar Flare`
+  String get frameSolarFlare {
+    return Intl.message(
+      'Solar Flare',
+      name: 'frameSolarFlare',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Royal Cobalt`
+  String get frameRoyalCobalt {
+    return Intl.message(
+      'Royal Cobalt',
+      name: 'frameRoyalCobalt',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cosmic Amethyst`
+  String get frameCosmicAmethyst {
+    return Intl.message(
+      'Cosmic Amethyst',
+      name: 'frameCosmicAmethyst',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mythic Prism`
+  String get frameMythicPrism {
+    return Intl.message(
+      'Mythic Prism',
+      name: 'frameMythicPrism',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Weekly League Arena`
+  String get leagueArenaTitle {
+    return Intl.message(
+      'Weekly League Arena',
+      name: 'leagueArenaTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ends in {time}`
+  String leagueEndsIn(String time) {
+    return Intl.message(
+      'Ends in $time',
+      name: 'leagueEndsIn',
+      desc: '',
+      args: [time],
+    );
+  }
+
+  /// `{xp} XP to {league}`
+  String leagueXpToNext(int xp, String league) {
+    return Intl.message(
+      '$xp XP to $league',
+      name: 'leagueXpToNext',
+      desc: '',
+      args: [xp, league],
+    );
+  }
+
+  /// `Highest league reached!`
+  String get leagueMaxReached {
+    return Intl.message(
+      'Highest league reached!',
+      name: 'leagueMaxReached',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Need {xp} XP to pass {name} for #{rank}`
+  String leagueNextRivalGap(int xp, String name, int rank) {
+    return Intl.message(
+      'Need $xp XP to pass $name for #$rank',
+      name: 'leagueNextRivalGap',
+      desc: '',
+      args: [xp, name, rank],
+    );
+  }
+
+  /// `Leading #1! Defend your crown`
+  String get leagueLeadingFirst {
+    return Intl.message(
+      'Leading #1! Defend your crown',
+      name: 'leagueLeadingFirst',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `XP Breakdown`
+  String get xpBreakdownTitle {
+    return Intl.message(
+      'XP Breakdown',
+      name: 'xpBreakdownTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Base Completions`
+  String get xpBreakdownBase {
+    return Intl.message(
+      'Base Completions',
+      name: 'xpBreakdownBase',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Perfect Day Bonus`
+  String get xpBreakdownPerfect {
+    return Intl.message(
+      'Perfect Day Bonus',
+      name: 'xpBreakdownPerfect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Streak Multiplier ({mult}x)`
+  String xpBreakdownStreak(String mult) {
+    return Intl.message(
+      'Streak Multiplier (${mult}x)',
+      name: 'xpBreakdownStreak',
+      desc: '',
+      args: [mult],
+    );
+  }
+
+  /// `Weekly Quests`
+  String get weeklyQuestsTitle {
+    return Intl.message(
+      'Weekly Quests',
+      name: 'weeklyQuestsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{done} / {total} Done`
+  String weeklyQuestsProgress(int done, int total) {
+    return Intl.message(
+      '$done / $total Done',
+      name: 'weeklyQuestsProgress',
+      desc: '',
+      args: [done, total],
+    );
+  }
+
+  /// `Weekly Runner`
+  String get questWeeklyActiveTitle {
+    return Intl.message(
+      'Weekly Runner',
+      name: 'questWeeklyActiveTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Complete habits on 5 days this week`
+  String get questWeeklyActiveDesc {
+    return Intl.message(
+      'Complete habits on 5 days this week',
+      name: 'questWeeklyActiveDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Weekly Perfection`
+  String get questWeeklyPerfectTitle {
+    return Intl.message(
+      'Weekly Perfection',
+      name: 'questWeeklyPerfectTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Achieve 2 perfect 100% days this week`
+  String get questWeeklyPerfectDesc {
+    return Intl.message(
+      'Achieve 2 perfect 100% days this week',
+      name: 'questWeeklyPerfectDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Flame Multiplier`
+  String get questWeeklyFlameTitle {
+    return Intl.message(
+      'Flame Multiplier',
+      name: 'questWeeklyFlameTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Keep a 7+ day streak for 1.1x+ XP`
+  String get questWeeklyFlameDesc {
+    return Intl.message(
+      'Keep a 7+ day streak for 1.1x+ XP',
+      name: 'questWeeklyFlameDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gold Contender`
+  String get questWeeklyXpTitle {
+    return Intl.message(
+      'Gold Contender',
+      name: 'questWeeklyXpTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Earn 350 XP this week for Gold League`
+  String get questWeeklyXpDesc {
+    return Intl.message(
+      'Earn 350 XP this week for Gold League',
+      name: 'questWeeklyXpDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `My League`
+  String get profileTabMyLeague {
+    return Intl.message(
+      'My League',
+      name: 'profileTabMyLeague',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rivals`
+  String get profileTabRivals {
+    return Intl.message('Rivals', name: 'profileTabRivals', desc: '', args: []);
+  }
+
+  /// `Promotion Zone`
+  String get leaderboardPromotionZone {
+    return Intl.message(
+      'Promotion Zone',
+      name: 'leaderboardPromotionZone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Top 3`
+  String get leaderboardTopThreeBadge {
+    return Intl.message(
+      'Top 3',
+      name: 'leaderboardTopThreeBadge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add Rival`
+  String get rivalsAddButton {
+    return Intl.message(
+      'Add Rival',
+      name: 'rivalsAddButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add Rival by Friend Code`
+  String get rivalsAddDialogTitle {
+    return Intl.message(
+      'Add Rival by Friend Code',
+      name: 'rivalsAddDialogTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter code (e.g. HT4K9M2P)`
+  String get rivalsAddDialogHint {
+    return Intl.message(
+      'Enter code (e.g. HT4K9M2P)',
+      name: 'rivalsAddDialogHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rival added!`
+  String get rivalsAddedSuccess {
+    return Intl.message(
+      'Rival added!',
+      name: 'rivalsAddedSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove rival`
+  String get rivalsRemoveTooltip {
+    return Intl.message(
+      'Remove rival',
+      name: 'rivalsRemoveTooltip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add friends with their Friend Code or from the leaderboard to track head-to-head progress.`
+  String get rivalsEmptyHint {
+    return Intl.message(
+      'Add friends with their Friend Code or from the leaderboard to track head-to-head progress.',
+      name: 'rivalsEmptyHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cheer`
+  String get cheerButtonLabel {
+    return Intl.message('Cheer', name: 'cheerButtonLabel', desc: '', args: []);
+  }
+
+  /// `Cheered`
+  String get cheeredTodayLabel {
+    return Intl.message(
+      'Cheered',
+      name: 'cheeredTodayLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cheer sent!`
+  String get cheerSentSuccess {
+    return Intl.message(
+      'Cheer sent!',
+      name: 'cheerSentSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} Cheers`
+  String cheersCountLabel(int count) {
+    return Intl.message(
+      '$count Cheers',
+      name: 'cheersCountLabel',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `1v1 Duel`
+  String get duelChallengeButton {
+    return Intl.message(
+      '1v1 Duel',
+      name: 'duelChallengeButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Weekly 1v1 duel challenge sent!`
+  String get duelSentSuccess {
+    return Intl.message(
+      'Weekly 1v1 duel challenge sent!',
+      name: 'duelSentSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Weekly 1v1 Duels`
+  String get duelsSectionTitle {
+    return Intl.message(
+      'Weekly 1v1 Duels',
+      name: 'duelsSectionTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pending`
+  String get duelStatusPending {
+    return Intl.message(
+      'Pending',
+      name: 'duelStatusPending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Active`
+  String get duelStatusActive {
+    return Intl.message('Active', name: 'duelStatusActive', desc: '', args: []);
+  }
+
+  /// `Declined`
+  String get duelStatusDeclined {
+    return Intl.message(
+      'Declined',
+      name: 'duelStatusDeclined',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Accept`
+  String get duelAccept {
+    return Intl.message('Accept', name: 'duelAccept', desc: '', args: []);
+  }
+
+  /// `Decline`
+  String get duelDecline {
+    return Intl.message('Decline', name: 'duelDecline', desc: '', args: []);
+  }
+
+  /// `Challenged you to a weekly duel!`
+  String get duelIncomingInvite {
+    return Intl.message(
+      'Challenged you to a weekly duel!',
+      name: 'duelIncomingInvite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Leading by {xp} XP`
+  String duelLeadingStatus(int xp) {
+    return Intl.message(
+      'Leading by $xp XP',
+      name: 'duelLeadingStatus',
+      desc: '',
+      args: [xp],
+    );
+  }
+
+  /// `Behind by {xp} XP`
+  String duelTrailingStatus(int xp) {
+    return Intl.message(
+      'Behind by $xp XP',
+      name: 'duelTrailingStatus',
+      desc: '',
+      args: [xp],
+    );
+  }
+
+  /// `Tied!`
+  String get duelTiedStatus {
+    return Intl.message('Tied!', name: 'duelTiedStatus', desc: '', args: []);
+  }
+
+  /// `You`
+  String get competitorCompareYou {
+    return Intl.message(
+      'You',
+      name: 'competitorCompareYou',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

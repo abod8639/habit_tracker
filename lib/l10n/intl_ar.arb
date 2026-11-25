@@ -551,5 +551,212 @@
         "type": "int"
       }
     }
-  }
+  },
+  "profileLeaguePromotedTitle": "ترقية إلى {league}!",
+  "@profileLeaguePromotedTitle": {
+    "placeholders": {
+      "league": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLeaguePromotedBanner": "أداؤك الأسبوعي صعد بك إلى {league}",
+  "@profileLeaguePromotedBanner": {
+    "placeholders": {
+      "league": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRankImprovedTitle": "تقدمت للمركز #{rank}!",
+  "@profileRankImprovedTitle": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "profileRankImprovedBanner": "تتقدم بثبات في الترتيب الأسبوعي",
+  "profileNewBestStreakTitle": "رقم قياسي جديد: {days} يوم!",
+  "@profileNewBestStreakTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNewBestStreakBanner": "حطمت رقمك القياسي — واصل الاشتعال",
+  "profileCustomizeButton": "تخصيص الهوية",
+  "profileCustomizeTitle": "تخصيص الهوية التنافسية",
+  "profileBioLabel": "الشعار الشخصي",
+  "profileBioHint": "اكتب شعارك التحفيزي (حتى 80 حرفاً)",
+  "profileTitlesSection": "الألقاب التنافسية",
+  "profileFramesSection": "إطارات الأفاتار (تفتح مع المستوى)",
+  "profileFrameAutoLabel": "تلقائي (الأعلى)",
+  "profileFrameRequiredLevel": "م {level}",
+  "@profileFrameRequiredLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profilePinnedBadgesTitle": "الأوسمة المثبتة ({count}/3)",
+  "@profilePinnedBadgesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profilePinBadgeHint": "ثبّت حتى 3 أوسمة مفتوحة",
+  "profileCustomizationSaved": "تم تحديث هويتك التنافسية",
+  "profileShareCardTooltip": "مشاركة بطاقة البروفايل",
+  "profileShareCardTitle": "بطاقة الإنجاز",
+  "profileShareCopySummary": "نسخ الملخص",
+  "profileShareCopied": "تم نسخ ملخص البروفايل للمشاركة!",
+  "profileFriendCodeLabel": "الكود: {code}",
+  "@profileFriendCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "profileFriendCodeCopied": "تم نسخ كود الصديق!",
+  "titleRookie": "مبتدئ العادات",
+  "titleRookieReq": "مفتوح من المستوى 1",
+  "titleHabitBuilder": "صانع العادات",
+  "titleHabitBuilderReq": "7 أيام نشاط أو المستوى 2",
+  "titleStreakWarrior": "محارب الاستمرارية",
+  "titleStreakWarriorReq": "سلسلة 7 أيام",
+  "titlePerfectionist": "سيد الإتقان",
+  "titlePerfectionistReq": "5 أيام مثالية",
+  "titleWeeklyTitan": "عملاق الأسبوع",
+  "titleWeeklyTitanReq": "350 نقطة أسبوعية (الذهبي)",
+  "titleDiamondElite": "نخبة الماس",
+  "titleDiamondEliteReq": "الدوري الماسي أو المستوى 10",
+  "titleCenturyLegend": "أسطورة الانضباط",
+  "titleCenturyLegendReq": "سلسلة 30 يوماً أو 2,000 نقطة",
+  "frameClassic": "كلاسيكي",
+  "frameEmeraldAura": "هالة الزمرد",
+  "frameSolarFlare": "توهج الشمس",
+  "frameRoyalCobalt": "الكوبالت الملكي",
+  "frameCosmicAmethyst": "الجمشت الكوني",
+  "frameMythicPrism": "المنشور الأسطوري",
+  "leagueArenaTitle": "حلبة الدوري الأسبوعي",
+  "leagueEndsIn": "ينتهي خلال {time}",
+  "@leagueEndsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leagueXpToNext": "تبقى {xp} XP للوصول إلى {league}",
+  "@leagueXpToNext": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "league": {
+        "type": "String"
+      }
+    }
+  },
+  "leagueMaxReached": "وصلت إلى أعلى دوري!",
+  "leagueNextRivalGap": "تحتاج {xp} XP لتجاوز {name} والوصول للمركز #{rank}",
+  "@leagueNextRivalGap": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "leagueLeadingFirst": "أنت المتصدر #1! حافظ على الصدارة",
+  "xpBreakdownTitle": "تفصيل مصدر النقاط",
+  "xpBreakdownBase": "نقاط الإنجاز الأساسية",
+  "xpBreakdownPerfect": "بونص الأيام المثالية",
+  "xpBreakdownStreak": "مضاعف الاستمرارية ({mult}x)",
+  "@xpBreakdownStreak": {
+    "placeholders": {
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyQuestsTitle": "المهام الأسبوعية",
+  "weeklyQuestsProgress": "أنجزت {done} / {total}",
+  "@weeklyQuestsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "questWeeklyActiveTitle": "متسابق الأسبوع",
+  "questWeeklyActiveDesc": "أنجز عاداتك في 5 أيام هذا الأسبوع",
+  "questWeeklyPerfectTitle": "الكمال الأسبوعي",
+  "questWeeklyPerfectDesc": "حقق يومين مثاليين (100%) هذا الأسبوع",
+  "questWeeklyFlameTitle": "مضاعف الشعلة",
+  "questWeeklyFlameDesc": "حافظ على سلسلة 7+ أيام لمضاعف 1.1x+",
+  "questWeeklyXpTitle": "صائد النقاط",
+  "questWeeklyXpDesc": "اجمع 350 XP أسبوعياً للدوري الذهبي",
+  "profileTabMyLeague": "دوريي",
+  "profileTabRivals": "المنافسون",
+  "leaderboardPromotionZone": "منطقة الترقية",
+  "leaderboardTopThreeBadge": "أفضل 3",
+  "rivalsAddButton": "إضافة منافس",
+  "rivalsAddDialogTitle": "إضافة منافس بكود الصديق",
+  "rivalsAddDialogHint": "أدخل الكود (مثال: HT4K9M2P)",
+  "rivalsAddedSuccess": "تمت إضافة المنافس!",
+  "rivalsRemoveTooltip": "إزالة المنافس",
+  "rivalsEmptyHint": "أضف أصدقاءك عبر كود الصديق أو من لوحة المتصدرين للمنافسة المباشرة.",
+  "cheerButtonLabel": "تشجيع",
+  "cheeredTodayLabel": "تم التشجيع",
+  "cheerSentSuccess": "تم إرسال التشجيع!",
+  "cheersCountLabel": "{count} تشجيع",
+  "@cheersCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duelChallengeButton": "تحدي 1v1",
+  "duelSentSuccess": "تم إرسال تحدي 1 ضد 1 الأسبوعي!",
+  "duelsSectionTitle": "تحديات 1 ضد 1 الأسبوعية",
+  "duelStatusPending": "قيد الانتظار",
+  "duelStatusActive": "جاري",
+  "duelStatusDeclined": "مرفوض",
+  "duelAccept": "قبول",
+  "duelDecline": "رفض",
+  "duelIncomingInvite": "تحداك في مبارزة أسبوعية!",
+  "duelLeadingStatus": "متقدم بفارق {xp} XP",
+  "@duelLeadingStatus": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "duelTrailingStatus": "متأخر بفارق {xp} XP",
+  "@duelTrailingStatus": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "duelTiedStatus": "تعادل!",
+  "competitorCompareYou": "أنت"
 }
