@@ -85,6 +85,7 @@ class GeminiService {
 
   /// Ordered strictly by response speed (fastest, lowest latency models first)
   static const List<String> supportedCandidateModels = [
+    'gemini-4-hydrogen',
     'gemini-3.5-flash-lite',
     'gemini-flash-lite-latest',
     'gemini-3-flash-preview',

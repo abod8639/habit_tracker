@@ -185,10 +185,10 @@ class FirestoreService {
 
       batch.set(_userDoc!, userData, SetOptions(merge: true));
 
-      // 2. Upload Habits using professional toFirestore()
+      // 2. Upload Habits using canonical schema (replaces legacy fields stripped by rules)
       for (var habit in habits) {
         final habitDoc = _habitsCollection!.doc(habit.id);
-        batch.set(habitDoc, habit.toFirestore(), SetOptions(merge: true));
+        batch.set(habitDoc, habit.toFirestore());
       }
 
       await batch.commit();
@@ -334,7 +334,16 @@ class FirestoreService {
         mergedHabits.add(selected);
       }
 
-      await uploadHabits(mergedHabits, startDay: finalStartDay);
+      try {
+        await uploadHabits(mergedHabits, startDay: finalStartDay);
+      } catch (uploadError, uploadStack) {
+        AppLogger.warning(
+          'Merged cloud habits downloaded, but failed to upload merged state back to Firestore: $uploadError',
+          tag: 'FirestoreService',
+          error: uploadError,
+          stackTrace: uploadStack,
+        );
+      }
       unawaited(cleanupExpiredTombstones());
 
       return mergedHabits;
@@ -801,7 +810,20 @@ class FirestoreService {
         await batch.commit();
       }
 
-      // 5. Delete root user document
+      // 5. Delete unlocked badge dates in batch
+      final badgesSnapshot = await _userDoc!.collection('badges').get();
+      if (badgesSnapshot.docs.isNotEmpty) {
+        final batch = _firestore.batch();
+        for (var doc in badgesSnapshot.docs) {
+          batch.delete(doc.reference);
+        }
+        await batch.commit();
+      }
+
+      // 6. Delete public profile if present
+      await _firestore.collection('public_profiles').doc(_userId).delete();
+
+      // 7. Delete root user document
       await _userDoc!.delete();
     } catch (e, stack) {
       AppLogger.error(
