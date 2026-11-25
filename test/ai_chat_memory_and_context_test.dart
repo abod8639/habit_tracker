@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/database/app_database.dart';
 import 'package:habit_tracker/core/database/daos/ai_chat_dao.dart';
 import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_local_datasource.dart';
+import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_payload_processor.dart';
 import 'package:habit_tracker/features/ai_chat/data/datasources/ai_chat_tools.dart';
 import 'package:habit_tracker/features/ai_chat/data/models/chat_message_model.dart';
 import 'package:habit_tracker/features/ai_chat/domain/entities/chat_message_entity.dart';
@@ -167,6 +168,32 @@ void main() {
       expect(names, contains(AiChatTools.fnGetHabitDetailedStats));
       expect(names, contains(AiChatTools.fnSaveUserMemoryFact));
       expect(names, contains(AiChatTools.fnSearchPastDiscussions));
+    });
+  });
+
+  group('AiChatPayloadProcessor Streaming Chunk Tests', () {
+    test('Preserves leading/trailing spaces and newlines across streamed Markdown chunks', () async {
+      final chunks = [
+        'That is solid ',
+        'behavioural equity!\n\n',
+        '| العادة | الحالة |\n',
+        '| :--- | :--- |\n',
+        '| **تمارين** | قيد الانتظار |\n',
+      ];
+
+      final buffer = StringBuffer();
+      for (final chunk in chunks) {
+        final processed = await AiChatPayloadProcessor.processMarkdown(chunk);
+        buffer.write(processed);
+      }
+
+      expect(
+        buffer.toString(),
+        'That is solid behavioural equity!\n\n'
+        '| العادة | الحالة |\n'
+        '| :--- | :--- |\n'
+        '| **تمارين** | قيد الانتظار |\n',
+      );
     });
   });
 }

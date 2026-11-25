@@ -190,12 +190,13 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify header and options render
+        expect(find.text('Gemini 4 Hydrogen'), findsOneWidget);
         expect(find.text('Gemini 3.5 Flash Lite'), findsOneWidget);
         expect(find.text('Gemini 3.5 Flash'), findsOneWidget);
         expect(find.text('Gemini 3.8 Flash'), findsOneWidget);
 
-        // Tap on Gemini 3.8 Flash
-        await tester.tap(find.text('Gemini 3.8 Flash'));
+        // Tap on Gemini 4 Hydrogen
+        await tester.tap(find.text('Gemini 4 Hydrogen'));
         await tester.pumpAndSettle();
 
         // Tap Save button
@@ -204,7 +205,7 @@ void main() {
 
         expect(
           container.read(aiSettingsNotifierProvider).selectedModel,
-          'gemini-3.8-flash',
+          'gemini-4-hydrogen',
         );
       },
     );

@@ -173,46 +173,46 @@ class _AiActionCardState extends State<AiActionCard>
     }
   }
 
-  String? _resolveBadgeText(BuildContext context, bool isArabic) {
-    if (_isUndone) return S.of(context).aiActionUndone;
-    if (_isFailed) {
-      final hasHabitName = widget.action.habitName?.trim().isNotEmpty == true;
-      if (hasHabitName && widget.action.title.isNotEmpty) {
-        return widget.action.title;
-      }
-      return null;
-    }
+  // String? _resolveBadgeText(BuildContext context, bool isArabic) {
+  //   if (_isUndone) return S.of(context).aiActionUndone;
+  //   if (_isFailed) {
+  //     final hasHabitName = widget.action.habitName?.trim().isNotEmpty == true;
+  //     if (hasHabitName && widget.action.title.isNotEmpty) {
+  //       return widget.action.title;
+  //     }
+  //     return null;
+  //   }
 
-    switch (widget.action.type) {
-      case AiActionType.completeHabit:
-        return _isMarkedIncomplete
-            ? S.of(context).incomplete
-            : (isArabic ? 'تم' : 'Done');
-      case AiActionType.createHabit:
-        return isArabic ? 'جديدة' : 'New';
-      case AiActionType.createRoutine:
-        final count = widget.action.habitNames?.length ?? 0;
-        if (count > 0) {
-          return isArabic ? '$count عادات' : '$count habits';
-        }
-        return null;
-      case AiActionType.updateHabit:
-        return isArabic ? 'معدّلة' : 'Edited';
-      case AiActionType.deleteHabit:
-        return isArabic ? 'محذوفة' : 'Deleted';
-      case AiActionType.scheduleReminder:
-        final reminderTime = widget.action.payload['time']?.toString().trim();
-        if (reminderTime != null && reminderTime.isNotEmpty) {
-          return reminderTime;
-        }
-        return null;
-      case AiActionType.analyzePerformance:
-        final payload = widget.action.payload;
-        final completedToday = payload['completedToday']?.toString() ?? '0';
-        final totalHabits = payload['totalHabits']?.toString() ?? '0';
-        return '$completedToday/$totalHabits';
-    }
-  }
+  //   switch (widget.action.type) {
+  //     case AiActionType.completeHabit:
+  //       return _isMarkedIncomplete
+  //           ? S.of(context).incomplete
+  //           : (isArabic ? 'تم' : 'Done');
+  //     case AiActionType.createHabit:
+  //       return isArabic ? 'جديدة' : 'New';
+  //     case AiActionType.createRoutine:
+  //       final count = widget.action.habitNames?.length ?? 0;
+  //       if (count > 0) {
+  //         return isArabic ? '$count عادات' : '$count habits';
+  //       }
+  //       return null;
+  //     case AiActionType.updateHabit:
+  //       return isArabic ? 'معدّلة' : 'Edited';
+  //     case AiActionType.deleteHabit:
+  //       return isArabic ? 'محذوفة' : 'Deleted';
+  //     case AiActionType.scheduleReminder:
+  //       final reminderTime = widget.action.payload['time']?.toString().trim();
+  //       if (reminderTime != null && reminderTime.isNotEmpty) {
+  //         return reminderTime;
+  //       }
+  //       return null;
+  //     case AiActionType.analyzePerformance:
+  //       final payload = widget.action.payload;
+  //       final completedToday = payload['completedToday']?.toString() ?? '0';
+  //       final totalHabits = payload['totalHabits']?.toString() ?? '0';
+  //       return '$completedToday/$totalHabits';
+  //   }
+  // }
 
   String _resolveSubtitle(BuildContext context, bool isArabic) {
     final timeStr = _formatTime(widget.action.timestamp, isArabic);
@@ -275,7 +275,7 @@ class _AiActionCardState extends State<AiActionCard>
         : ThemeUtils.getContrastColor(accentColor);
 
     final title = _resolveTitle(context);
-    final badgeText = _resolveBadgeText(context, isArabic);
+    // final badgeText = _resolveBadgeText(context, isArabic);
     final subtitle = _resolveSubtitle(context, isArabic);
 
     final showRetry = _isFailed && widget.onRetry != null;
@@ -346,7 +346,34 @@ class _AiActionCardState extends State<AiActionCard>
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        
+                        // if (badgeText != null && badgeText.isNotEmpty) ...[
+                        //   const SizedBox(width: 6),
+                        //   Container(
+                        //     padding: const EdgeInsets.symmetric(
+                        //       horizontal: 7,
+                        //       vertical: 2,
+                        //     ),
+                        //     decoration: BoxDecoration(
+                        //       color: (_isUndone
+                        //               ? theme.disabledColor
+                        //               : accentColor)
+                        //           .withValues(alpha: isDark ? 0.22 : 0.14),
+                        //       borderRadius: AppRadius.smRadius,
+                        //     ),
+                        //     child: Text(
+                        //       badgeText,
+                        //       style: TextStyle(
+                        //         fontSize: 10.5,
+                        //         fontWeight: FontWeight.w700,
+                        //         color: _isUndone
+                        //             ? theme.disabledColor
+                        //             : accentColor,
+                        //       ),
+                        //       maxLines: 1,
+                        //       overflow: TextOverflow.ellipsis,
+                        //     ),
+                        //   ),
+                        // ],
                       ],
                     ),
                     const SizedBox(height: 2),

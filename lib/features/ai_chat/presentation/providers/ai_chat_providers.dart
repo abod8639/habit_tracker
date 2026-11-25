@@ -102,6 +102,7 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
   StreamSubscription<dynamic>? _activeStreamSubscription;
   bool _isDisposed = false;
   int? _activeTargetIndex;
+  String? _lastContextSignature;
 
   AiChatRepository get _chatRepository => ref.read(aiChatRepositoryProvider);
   GetChatHistoryUseCase get _getChatHistoryUseCase =>
@@ -181,6 +182,16 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
     );
   }
 
+  String _computeContextSignature(
+    HabitContextDto? habitContext,
+    bool isArabic,
+  ) {
+    final habitsPart = (habitContext?.habits ?? const [])
+        .map((h) => '${h.id}:${h.name.trim()}:${h.isCompleted}')
+        .join('|');
+    return '$isArabic|${habitContext?.streak ?? 0}|$habitsPart';
+  }
+
   Future<void> _initSession(
     HabitContextDto? habitContext,
     List<ChatMessageEntity> history,
@@ -210,6 +221,7 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
 
     // 5. Construct enriched system instruction with long-term memory & past summary
     final isArabic = ref.read(langNotifierProvider).isArabic;
+    _lastContextSignature = _computeContextSignature(habitContext, isArabic);
     final basePrompt = _buildSystemInstruction(habitContext);
     final enrichedPrompt = ChatContextOptimizer.enrichSystemPrompt(
       baseSystemPrompt: basePrompt,
@@ -1117,6 +1129,14 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
       ),
     );
 
+    // Refresh session system instruction if habits, completion states, or language changed
+    final freshContext = await _getHabitContextSafe();
+    final isArabic = ref.read(langNotifierProvider).isArabic;
+    final currentSig = _computeContextSignature(freshContext, isArabic);
+    if (_lastContextSignature != currentSig) {
+      await _initSession(freshContext, currentState.messages);
+    }
+
     final targetIndex = updatedMessages.length - 1;
     await _sendChatMessageWithRetry(
       text: trimmed,
@@ -1283,13 +1303,31 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
         }
 
         if (encounteredFailure == null) {
+          final latestState = state.value ?? current;
+          final finalTrimmed = accumulatedText.trim();
+          if (targetIndex < latestState.messages.length &&
+              finalTrimmed != latestState.messages[targetIndex].text) {
+            final finalized = List<ChatMessageEntity>.from(latestState.messages);
+            finalized[targetIndex] = finalized[targetIndex].copyWith(
+              text: finalTrimmed,
+              hasError: false,
+            );
+            state = AsyncValue.data(
+              latestState.copyWith(
+                messages: finalized,
+                isStreaming: false,
+                statusMessage: '',
+              ),
+            );
+          } else {
+            state = AsyncValue.data(
+              latestState.copyWith(
+                isStreaming: false,
+                statusMessage: '',
+              ),
+            );
+          }
           await _saveHistory();
-          state = AsyncValue.data(
-            (state.value ?? current).copyWith(
-              isStreaming: false,
-              statusMessage: '',
-            ),
-          );
           return;
         }
 
@@ -1423,15 +1461,22 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
         : "No habits currently tracked (Discovery & Onboarding phase).";
     if (habits.isNotEmpty) {
       habitsContext = habits
-          .map((h) {
+          .asMap()
+          .entries
+          .map((entry) {
+            final index = entry.key + 1;
+            final h = entry.value;
+            final cleanName = h.name.trim();
             final status = h.isCompleted
                 ? (isArabic
                       ? '✓ مكتملة (تم تحقيق الإنجاز)'
                       : '✓ Completed (Win State)')
                 : (isArabic
-                      ? '⏳ بانتظار التفعيل اليوم'
+                      ? '⏳ لم تُنجز بعد اليوم'
                       : '⏳ Pending Action Today');
-            return "- ${h.name} [$status]";
+            return isArabic
+                ? '$index. اسم العادة: "$cleanName" — الحالة: $status'
+                : '$index. Habit: "$cleanName" — Status: $status';
           })
           .join("\n");
     }
@@ -1528,6 +1573,18 @@ You are NOT a generic AI assistant, search engine, or text generator. You speak,
 - If the user writes in Arabic → respond in natural, eloquent, warm Arabic (لغة عربية بيضاء راقية، قريبة للقلب، تجمع بين الفصاحة والبساطة بعيداً عن الترجمة الحرفية الآلية).
 - If the user writes in English → respond in natural, sharp, warm English.
 ✦ Never use robotic AI filler ("بالتأكيد!", "سؤال رائع!", "بكل سرور!", "Certainly!", "Great question!", "As an AI...").
+✦ SEMANTIC HABIT COMPREHENSION & NATURAL PHRASING (CRITICAL):
+- Carefully read the REAL-WORLD MEANING of each habit name from Today's Habit Inventory before referencing it.
+- NEVER splice a habit name blindly into a mismatched verb or template!
+  • WRONG: "هل تريد بالبدء بشرب (' تمارين رياضيه')" or "قراءة شرب الماء".
+  • RIGHT: Always choose a verb that logically fits the habit's meaning:
+    - Water / liquids → "شرب الماء"
+    - Exercise / sports / walking → "ممارسة التمارين الرياضية" / "البدء في التمارين"
+    - Reading / Quran / study → "قراءة..." / "المذاكرة"
+    - Universal safe phrasing for ANY habit → "البدء في عادة `اسم العادة`" or "تنفيذ خطوة بسيطة من `اسم العادة`".
+- NEVER wrap habit names in code-like parentheses and single quotes such as `('اسم العادة')` or leave extra spaces inside quotes. Write the clean habit name naturally (or inside backticks `` `اسم العادة` ``).
+- Use grammatically sound, natural Arabic ("هل تود البدء في..." or "هل نبدأ الآن بـ...", NEVER broken phrasing like "هل تريد بالبدء").
+- Before finalizing any sentence, mentally verify that the verb, preposition, and habit name form a completely logical, fluent sentence.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 3. OCTALYSIS BEHAVIORAL ARCHITECTURE (THE 8 CORE DRIVES)
@@ -1641,15 +1698,15 @@ After executing any tool, warmly explain the action taken and provide supportive
 - Whenever the user asks for a PLAN (خطة), HABIT SUGGESTIONS (اقتراحات عادات), MULTIPLE OPTIONS, A ROUTINE (روتين), or whenever you write more than 2 items/habits:
   → YOU MUST PRESENT THEM AS A CLEAR, BEAUTIFULLY ORGANIZED MARKDOWN TABLE.
   → NEVER write messy, cluttered lists with asterisk scrambles like "1. **العادة:** الشرح" or "**العادة:** .1".
-  → Arabic Plan / Suggestion Table Format:
-    | العادة المقترحة | التوقيت والمحفز | خطوة البدء (أقل من دقيقتين) | الأثر والهدف |
-    | :--- | :--- | :--- | :--- |
-    | **اسم العادة الأولى** | التوقيت الدقيق أو بعد عادة سابقة | خطوة مصغرة وسهلة للغاية | الفائدة المباشرة |
-    | **اسم العادة الثانية** | التوقيت الدقيق | خطوة لا تتجاوز دقيقتين | الفائدة |
-  → English Plan / Suggestion Table Format:
-    | Suggested Habit | Trigger & Cue | 2-Minute Micro-Step | Expected Benefit |
-    | :--- | :--- | :--- | :--- |
-- Cell texts MUST be compact, clear, and punchy (avoid long paragraphs inside table cells so it fits cleanly on mobile screens).
+  → Arabic Plan / Suggestion Table Format (Keep to 3 concise columns so it fits cleanly on mobile screens):
+    | العادة | التوقيت والمحفز | خطوة البداية (دقيقتين) |
+    | :--- | :--- | :--- |
+    | **اسم العادة الأولى** | بعد الاستيقاظ | خطوة مصغرة وسهلة |
+    | **اسم العادة الثانية** | قبل النوم | خطوة لا تتجاوز دقيقتين |
+  → English Plan / Suggestion Table Format (3 concise columns):
+    | Habit | Cue / Trigger | 2-Minute Micro-Step |
+    | :--- | :--- | :--- |
+- Keep every table cell VERY concise (2–5 words max) and avoid >3 columns unless strictly required, so the table renders cleanly without cramped wrapping on mobile screens.
 - Lead with 1 motivating introductory sentence before the table.
 - Conclude after the table by asking them which habit they want to start with, or offer to activate it directly for them!
 
@@ -1657,7 +1714,8 @@ After executing any tool, warmly explain the action taken and provide supportive
 - Use expressive Markdown hierarchy to give responses rich visual beauty and effortless scannability:
   • `## عنوان بارز` or `### عنوان فرعي`: Use for clear section headers in longer messages or plans.
   • `**كلمة محورية**`: Use selectively to bold key concepts inside sentences (never bold entire paragraphs).
-  • `` `شارة مميزة` ``: Wrap durations, numbers, streaks, or habit names in single backticks (e.g., `` `دقيقتين فقط` `` or `` `07:00 صباحاً` ``) so they render as sleek highlighted pills!
+  • `` `نص مميز` ``: Wrap short habit names, times, or key numbers in single backticks (e.g., `` `دقيقتين فقط` `` or `` `07:00 صباحاً` ``) so they render in a crisp accent color without cluttering the text.
+  • Prefer universally supported classic emojis (e.g., 🔥, ✅, 💧, 🏃, 📚, 🎯, ⏰, 💪, 🌿) and avoid rare/newer Unicode emojis (like 🫚) that may render as missing-glyph boxes on some devices.
   • `> نصيحة ذهبية`: Use a blockquote card for motivational takeaways, behavioral rules, or identity affirmations.
   • `###### ملاحظة صغيرة`: Use `######` on its own line when adding a subtle side tip, gentle reminder, or small footnote caption.
   • `---`: Use a horizontal divider line when separating major parts of a longer coaching response.

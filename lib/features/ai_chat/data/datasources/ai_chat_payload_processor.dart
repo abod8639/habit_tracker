@@ -28,8 +28,9 @@ List<Map<String, dynamic>> _serializeMessagesWorker(
 
 String _sanitizeMarkdownWorker(String rawText) {
   if (rawText.isEmpty) return '';
-  // Normalize Windows/Unix line endings and trim trailing whitespace
-  return rawText.replaceAll('\r\n', '\n').replaceAll('\r', '\n').trim();
+  // Normalize Windows/Unix line endings WITHOUT trimming, so leading/trailing spaces
+  // and newlines between streaming chunks are preserved (essential for Markdown tables & word boundaries).
+  return rawText.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 }
 
 /// Helper service delegating heavy JSON parsing, message serialization,

@@ -228,12 +228,12 @@ class AiMessageBubble extends StatelessWidget {
         ),
       ),
       code: TextStyle(
-        fontSize: 13.0,
-        fontWeight: FontWeight.w600,
-        color: isUser ? theme.colorScheme.onPrimary : primary,
-        backgroundColor: isUser
-            ? Colors.white.withValues(alpha: 0.18)
-            : primary.withValues(alpha: isDark ? 0.16 : 0.10),
+        fontSize: 13.8,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.0,
+        color: isUser
+            ? theme.colorScheme.onPrimary
+            : primary,
       ),
       codeblockPadding: const EdgeInsets.all(12),
       codeblockDecoration: BoxDecoration(
