@@ -1,0 +1,370 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // 1. Collection: users
+    //    Document ID: {uid} (Firebase Auth UID)
+    //    Access: Owner-only read, create, update, delete
+    //    Fields (written via SetOptions(merge: true)):
+    //      - email: string | null (optional, <= 320 chars)
+    //      - displayName: string | null (optional, <= 120 chars)
+    //      - lastSync: timestamp (optional, must equal request.time when created/modified)
+    //      - metadata: map (optional, keys: platform <= 32 chars, lastAppVersion <= 32 chars)
+    //      - startDay: string (optional, 1..32 chars)
+    //      - fcmToken: string (optional, 1..4096 chars; removable via FieldValue.delete())
+    //      - fcmTokenUpdatedAt: timestamp (optional, must equal request.time when created/modified)
+    //
+    //    1a. Subcollection: users/{uid}/habits
+    //        Document ID: {habitId} (1..128 chars)
+    //        Access: Owner-only read, create, update, delete
+    //        Fields:
+    //          - name: string (required, 1..200 chars)
+    //          - isCompleted: bool (required)
+    //          - createdAt: timestamp (required, immutable after creation)
+    //          - completedAt: timestamp | null (optional)
+    //          - colorValue: int | null (optional, 0..4294967295)
+    //          - index: int | null (optional, 0..10000)
+    //          - updatedAt: timestamp (required, must equal request.time)
+    //
+    //    1b. Subcollection: users/{uid}/deleted_habits
+    //        Document ID: {habitId} (1..128 chars)
+    //        Access: Owner-only read, create, update, delete
+    //        Fields:
+    //          - deletedAt: timestamp (required, must equal request.time)
+    //
+    //    1c. Subcollection: users/{uid}/habitHistory
+    //        Document ID: {dateStr} (1..32 chars, e.g. YYYY-MM-DD)
+    //        Access: Owner-only read, create, update, delete
+    //        Fields:
+    //          - date: string (required, must equal {dateStr}, 1..32 chars)
+    //          - completionRate: string (optional, <= 32 chars)
+    //          - completions: map (optional, <= 500 entries of habitId -> bool)
+    //          - updatedAt: timestamp (required, must equal request.time)
+    //
+    //    1d. Subcollection: users/{uid}/settings
+    //        Document ID: 'theme' | 'ai'
+    //        Access: Owner-only read, delete; create/update restricted to known settingId schemas
+    //        Fields for 'theme':
+    //          - themeName: string (required, 1..64 chars)
+    //          - themeMode: int (required, 0..2)
+    //          - useCustomBg: bool (required)
+    //          - customBgColor: int | null (optional, 0..4294967295)
+    //          - updatedAt: timestamp (required, must equal request.time)
+    //        Fields for 'ai':
+    //          - apiKey: string (required, <= 512 chars)
+    //          - updatedAt: timestamp (required, must equal request.time)
+    //
+    //    Note: Subcollections under users/{uid} intentionally do not require parent
+    //    users/{uid} existence because theme, AI settings, and habitHistory may be
+    //    written before the initial habit sync creates the users/{uid} document.
+    //
+    // 2. Collection: public_profiles
+    //    Document ID: {uid} (Firebase Auth UID)
+    //    Access: Read (get/list) by any authenticated user; create/update/delete by owner only
+    //    Fields (sanitized public leaderboard projection; PII forbidden):
+    //      - uid: string (required, immutable, must equal {uid} path param)
+    //      - displayName: string (required, 1..80 chars)
+    //      - photoUrl: string | null (optional, <= 1024 chars, http/https URL if non-empty)
+    //      - totalXp: int (required, 0..10000000)
+    //      - weeklyXp: int (required, 0..2000)
+    //      - weekKey: string (required, 1..16 chars, format YYYY-WNN)
+    //      - level: int (required, 1..999)
+    //      - currentStreak: int (required, 0..10000)
+    //      - bestStreak: int (required, 0..10000)
+    //      - league: string (required, one of ['bronze', 'silver', 'gold', 'platinum', 'diamond'])
+    //      - unlockedBadgesCount: int (required, 0..100)
+    //      - updatedAt: timestamp (required, must equal request.time)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path {uid}
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Verify UID field in payload matches authenticated user on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure UID field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist in the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the resulting document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string length bounds
+    function validStringLength(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate optional server-timestamp field (must be request.time when written or changed)
+    function isValidServerTimestampField(field, isUpdate) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is timestamp &&
+          (request.resource.data[field] == request.time ||
+           (isUpdate && field in resource.data && request.resource.data[field] == resource.data[field])));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserMetadata(metadata) {
+      return metadata is map &&
+        metadata.keys().hasOnly(['platform', 'lastAppVersion']) &&
+        (!('platform' in metadata) || validStringLength(metadata.platform, 1, 32)) &&
+        (!('lastAppVersion' in metadata) || validStringLength(metadata.lastAppVersion, 1, 32));
+    }
+
+    function isValidUserDoc(data, isUpdate) {
+      return hasOnlyAllowedFields([
+          'email',
+          'displayName',
+          'lastSync',
+          'metadata',
+          'startDay',
+          'fcmToken',
+          'fcmTokenUpdatedAt'
+        ]) &&
+        (!('email' in data) || data.email == null || validStringLength(data.email, 0, 320)) &&
+        (!('displayName' in data) || data.displayName == null || validStringLength(data.displayName, 0, 120)) &&
+        isValidServerTimestampField('lastSync', isUpdate) &&
+        (!('metadata' in data) || isValidUserMetadata(data.metadata)) &&
+        (!('startDay' in data) || validStringLength(data.startDay, 1, 32)) &&
+        (!('fcmToken' in data) || validStringLength(data.fcmToken, 1, 4096)) &&
+        isValidServerTimestampField('fcmTokenUpdatedAt', isUpdate);
+    }
+
+    function isValidHabit(data, habitId, isUpdate) {
+      return validStringLength(habitId, 1, 128) &&
+        hasOnlyAllowedFields([
+          'name',
+          'isCompleted',
+          'createdAt',
+          'completedAt',
+          'colorValue',
+          'index',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(['name', 'isCompleted', 'createdAt', 'updatedAt']) &&
+        validStringLength(data.name, 1, 200) &&
+        data.isCompleted is bool &&
+        data.createdAt is timestamp &&
+        (!isUpdate || data.createdAt == resource.data.createdAt) &&
+        (!('completedAt' in data) || data.completedAt == null || data.completedAt is timestamp) &&
+        (!('colorValue' in data) || data.colorValue == null ||
+          (data.colorValue is int && data.colorValue >= 0 && data.colorValue <= 4294967295)) &&
+        (!('index' in data) || data.index == null ||
+          (data.index is int && data.index >= 0 && data.index <= 10000)) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidDeletedHabit(data, habitId) {
+      return validStringLength(habitId, 1, 128) &&
+        hasOnlyAllowedFields(['deletedAt']) &&
+        hasRequiredFields(['deletedAt']) &&
+        data.deletedAt is timestamp &&
+        data.deletedAt == request.time;
+    }
+
+    function isValidHabitHistory(data, dateStr) {
+      return validStringLength(dateStr, 1, 32) &&
+        hasOnlyAllowedFields(['date', 'completionRate', 'completions', 'updatedAt']) &&
+        hasRequiredFields(['date', 'updatedAt']) &&
+        validStringLength(data.date, 1, 32) &&
+        data.date == dateStr &&
+        (!('completionRate' in data) || validStringLength(data.completionRate, 0, 32)) &&
+        (!('completions' in data) || (data.completions is map && data.completions.size() <= 500)) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidThemeSettings(data) {
+      return hasOnlyAllowedFields([
+          'themeName',
+          'themeMode',
+          'useCustomBg',
+          'customBgColor',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(['themeName', 'themeMode', 'useCustomBg', 'updatedAt']) &&
+        validStringLength(data.themeName, 1, 64) &&
+        data.themeMode is int &&
+        data.themeMode >= 0 &&
+        data.themeMode <= 2 &&
+        data.useCustomBg is bool &&
+        (!('customBgColor' in data) || data.customBgColor == null ||
+          (data.customBgColor is int && data.customBgColor >= 0 && data.customBgColor <= 4294967295)) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAiSettings(data) {
+      return hasOnlyAllowedFields(['apiKey', 'updatedAt']) &&
+        hasRequiredFields(['apiKey', 'updatedAt']) &&
+        validStringLength(data.apiKey, 0, 512) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidPublicProfile(data, uid) {
+      return hasOnlyAllowedFields([
+          'uid',
+          'displayName',
+          'photoUrl',
+          'totalXp',
+          'weeklyXp',
+          'weekKey',
+          'level',
+          'currentStreak',
+          'bestStreak',
+          'league',
+          'unlockedBadgesCount',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'uid',
+          'displayName',
+          'totalXp',
+          'weeklyXp',
+          'weekKey',
+          'level',
+          'currentStreak',
+          'bestStreak',
+          'league',
+          'unlockedBadgesCount',
+          'updatedAt'
+        ]) &&
+        validStringLength(data.uid, 1, 128) &&
+        data.uid == uid &&
+        validStringLength(data.displayName, 1, 80) &&
+        (!('photoUrl' in data) || data.photoUrl == null ||
+          (validStringLength(data.photoUrl, 0, 1024) &&
+           (data.photoUrl.size() == 0 || isValidUrl(data.photoUrl)))) &&
+        data.totalXp is int &&
+        data.totalXp >= 0 &&
+        data.totalXp <= 10000000 &&
+        data.weeklyXp is int &&
+        data.weeklyXp >= 0 &&
+        data.weeklyXp <= 2000 &&
+        validStringLength(data.weekKey, 1, 16) &&
+        data.weekKey.matches("^\\d{4}-W\\d{2}$") &&
+        data.level is int &&
+        data.level >= 1 &&
+        data.level <= 999 &&
+        data.currentStreak is int &&
+        data.currentStreak >= 0 &&
+        data.currentStreak <= 10000 &&
+        data.bestStreak is int &&
+        data.bestStreak >= 0 &&
+        data.bestStreak <= 10000 &&
+        data.league is string &&
+        data.league in ['bronze', 'silver', 'gold', 'platinum', 'diamond'] &&
+        data.unlockedBadgesCount is int &&
+        data.unlockedBadgesCount >= 0 &&
+        data.unlockedBadgesCount <= 100 &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Private User Data: users/{uid}
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUserDoc(request.resource.data, false);
+      allow update: if isOwner(uid) && isValidUserDoc(request.resource.data, true);
+      allow delete: if isOwner(uid);
+
+      match /habits/{habitId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidHabit(request.resource.data, habitId, false);
+        allow update: if isOwner(uid) && isValidHabit(request.resource.data, habitId, true);
+        allow delete: if isOwner(uid);
+      }
+
+      match /deleted_habits/{habitId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidDeletedHabit(request.resource.data, habitId);
+        allow update: if isOwner(uid) && isValidDeletedHabit(request.resource.data, habitId);
+        allow delete: if isOwner(uid);
+      }
+
+      match /habitHistory/{dateStr} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidHabitHistory(request.resource.data, dateStr);
+        allow update: if isOwner(uid) && isValidHabitHistory(request.resource.data, dateStr);
+        allow delete: if isOwner(uid);
+      }
+
+      match /settings/{settingId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) &&
+          ((settingId == 'theme' && isValidThemeSettings(request.resource.data)) ||
+           (settingId == 'ai' && isValidAiSettings(request.resource.data)));
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // ===============================================================
+    // Public Leaderboard Profiles: public_profiles/{uid}
+    // ===============================================================
+
+    match /public_profiles/{uid} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidPublicProfile(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        isValidPublicProfile(request.resource.data, uid);
+      allow delete: if isOwner(uid);
+    }
+  }
+}

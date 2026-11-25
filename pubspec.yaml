@@ -62,6 +62,9 @@ flutter:
     - assets/
     - assets/icon/
     - assets/svg/
+    - assets/svg/badges/
+    - assets/svg/habitstats/
+    - assets/svg/setting/
     - .env
 
   uses-material-design: true

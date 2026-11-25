@@ -1,1 +1,24 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"habit-tracker-71c8d","appId":"1:575224289908:android:51389921715054e4a5cf21","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"habit-tracker-71c8d","configurations":{"android":"1:575224289908:android:51389921715054e4a5cf21"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "habit-tracker-71c8d",
+          "appId": "1:575224289908:android:51389921715054e4a5cf21",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "habit-tracker-71c8d",
+          "configurations": {
+            "android": "1:575224289908:android:51389921715054e4a5cf21"
+          }
+        }
+      }
+    }
+  }
+}
