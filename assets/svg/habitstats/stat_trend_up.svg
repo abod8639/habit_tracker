@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="trendLine" x1="10" y1="46" x2="54" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="trendArea" x1="32" y1="16" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 46 L23 34 L34 39 L52 17 L52 50 L10 50 Z" fill="url(#trendArea)"/>
+  <path d="M10 46 L23 34 L34 39 L52 17" stroke="url(#trendLine)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43 17 H52 V26" stroke="#34D399" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="23" cy="34" r="3.5" fill="#FFFFFF" stroke="#6366F1" stroke-width="2.5"/>
+  <circle cx="34" cy="39" r="3.5" fill="#FFFFFF" stroke="#6366F1" stroke-width="2.5"/>
+</svg>

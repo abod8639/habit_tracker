@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pieA" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="pieB" x1="34" y1="8" x2="56" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="20" stroke="#94A3B8" stroke-opacity="0.22" stroke-width="9"/>
+  <path d="M32 12 A20 20 0 1 1 13.4 39.4" stroke="url(#pieA)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M37.5 12.8 A20 20 0 0 1 51.2 26.5" stroke="url(#pieB)" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="5" fill="#6366F1" fill-opacity="0.25"/>
+</svg>

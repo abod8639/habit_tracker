@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="pw_bg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E879F9"/>
+      <stop offset="50%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#6B21A8"/>
+    </linearGradient>
+    <linearGradient id="pw_gold" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="27" fill="url(#pw_bg)" stroke="url(#pw_gold)" stroke-width="3"/>
+  <circle cx="32" cy="32" r="21" fill="#3B0764" opacity="0.3"/>
+  <path d="M32 14 L36.5 24.5 L48 25.5 L39.2 33 L42 44.5 L32 38.2 L22 44.5 L24.8 33 L16 25.5 L27.5 24.5 Z" fill="url(#pw_gold)"/>
+  <circle cx="19" cy="18" r="2.2" fill="#FEF08A"/>
+  <circle cx="45" cy="18" r="2.2" fill="#FEF08A"/>
+  <circle cx="32" cy="50" r="2.2" fill="#FEF08A"/>
+</svg>

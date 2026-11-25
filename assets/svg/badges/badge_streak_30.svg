@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="s30_bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="s30_rim" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#93C5FD"/>
+    </linearGradient>
+    <linearGradient id="s30_gold" x1="20" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <polygon points="32,4 54,16 54,44 32,59 10,44 10,16" fill="url(#s30_bg)" stroke="url(#s30_rim)" stroke-width="2.5"/>
+  <polygon points="32,10 48,19 48,41 32,53 16,41 16,19" fill="#0F172A" opacity="0.28"/>
+  <path d="M21 40 C17 34 17 25 22 20 M43 40 C47 34 47 25 42 20" fill="none" stroke="url(#s30_gold)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 16 L36 25.5 L46 26.5 L38.5 33 L40.8 43 L32 37.8 L23.2 43 L25.5 33 L18 26.5 L28 25.5 Z" fill="url(#s30_gold)"/>
+</svg>

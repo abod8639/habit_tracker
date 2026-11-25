@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="s7_shield" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="50%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#9F1239"/>
+    </linearGradient>
+    <linearGradient id="s7_rim" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="s7_fire" x1="32" y1="15" x2="32" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="50%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4 L54 13 V31 C54 45 44 55 32 60 C20 55 10 45 10 31 V13 Z" fill="url(#s7_shield)" stroke="url(#s7_rim)" stroke-width="2.5"/>
+  <path d="M32 15 C36 22 45 26 45 36 C45 44 39 50 32 50 C25 50 19 44 19 36 C19 30 22.5 25 25 22 C24.5 26 26.5 28.5 28.5 28.5 C27.8 22.5 29.8 18 32 15 Z" fill="url(#s7_fire)"/>
+  <path d="M32 28 L33.9 33.2 L39.5 33.5 L35.1 37 L36.6 42.5 L32 39.4 L27.4 42.5 L28.9 37 L24.5 33.5 L30.1 33.2 Z" fill="#881337"/>
+</svg>

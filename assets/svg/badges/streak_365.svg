@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="st365_bg" cx="50%" cy="50%" r="54%">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="45%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </radialGradient>
+    <linearGradient id="st365_planet" x1="22" y1="22" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="url(#st365_bg)"/>
+  <ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-22 32 32)" fill="none" stroke="#E0E7FF" stroke-width="1.4" opacity="0.55"/>
+  <ellipse cx="32" cy="32" rx="18" ry="22" transform="rotate(28 32 32)" fill="none" stroke="#FDE047" stroke-width="1" opacity="0.4"/>
+  <circle cx="32" cy="32" r="9.5" fill="url(#st365_planet)"/>
+  <ellipse cx="32" cy="32" rx="15" ry="4" transform="rotate(-18 32 32)" fill="none" stroke="#FDE047" stroke-width="2"/>
+  <circle cx="16" cy="22" r="3.4" fill="#67E8F9"/>
+  <circle cx="49" cy="24" r="2.6" fill="#F472B6"/>
+  <circle cx="44" cy="47" r="3" fill="#FBBF24"/>
+  <circle cx="19" cy="45" r="1.5" fill="#FFFFFF"/>
+  <circle cx="35" cy="12" r="1.6" fill="#FEF08A"/>
+</svg>

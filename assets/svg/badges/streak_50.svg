@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="st50_bg" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#020617"/>
+      <stop offset="32%" stop-color="#020617"/>
+      <stop offset="48%" stop-color="#38BDF8"/>
+      <stop offset="70%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </radialGradient>
+    <linearGradient id="st50_disc" x1="6" y1="24" x2="58" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.2"/>
+      <stop offset="50%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="url(#st50_bg)"/>
+  <ellipse cx="32" cy="32" rx="25" ry="7" transform="rotate(-14 32 32)" fill="none" stroke="url(#st50_disc)" stroke-width="3.2"/>
+  <circle cx="32" cy="32" r="10.5" fill="#020617" stroke="#7DD3FC" stroke-width="1.4"/>
+  <ellipse cx="32" cy="32" rx="22" ry="5.5" transform="rotate(-14 32 32)" fill="none" stroke="#BAE6FD" stroke-width="1.2" opacity="0.7"/>
+  <circle cx="16" cy="18" r="1.4" fill="#E0F2FE"/>
+  <circle cx="49" cy="45" r="1.6" fill="#A5F3FC"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ld_bg" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DDD6FE"/>
+      <stop offset="50%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#4C1D95"/>
+    </linearGradient>
+    <linearGradient id="ld_gem" x1="20" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 5 L53 14 V31 C53 45 43.5 54.5 32 59 C20.5 54.5 11 45 11 31 V14 Z" fill="url(#ld_bg)" stroke="#EDE9FE" stroke-width="2.5"/>
+  <polygon points="23,19 41,19 48,29 32,48 16,29" fill="url(#ld_gem)"/>
+  <polyline points="16,29 48,29" fill="none" stroke="#A78BFA" stroke-width="1.6"/>
+  <polyline points="23,19 27,29 32,48 37,29 41,19" fill="none" stroke="#A78BFA" stroke-width="1.6"/>
+</svg>

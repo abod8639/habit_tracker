@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="xm_bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="xm_gold" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="45%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="xm_gem" x1="24" y1="18" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="url(#xm_bg)" stroke="url(#xm_gold)" stroke-width="3.2"/>
+  <path d="M12 24 L21 28 L19 37 L11 33 Z M52 24 L43 28 L45 37 L53 33 Z" fill="url(#xm_gold)"/>
+  <polygon points="32,14 45,27 32,49 19,27" fill="url(#xm_gem)" stroke="#FEF08A" stroke-width="2"/>
+  <polygon points="32,14 38,27 32,49 26,27" fill="#E0F2FE" opacity="0.35"/>
+</svg>

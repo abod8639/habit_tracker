@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="lp_bg" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="55%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#155E75"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 5 L53 14 V31 C53 45 43.5 54.5 32 59 C20.5 54.5 11 45 11 31 V14 Z" fill="url(#lp_bg)" stroke="#CFFAFE" stroke-width="2.5"/>
+  <polygon points="32,15 44,28 32,47 20,28" fill="#ECFEFF"/>
+  <polygon points="32,15 37,28 32,47 27,28" fill="#A5F3FC"/>
+</svg>
