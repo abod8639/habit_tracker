@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
 
@@ -9,6 +10,7 @@ class NeumorphicCheckbox extends StatelessWidget {
   final Color? activeColor;
   final double size;
   final BorderRadius? borderRadius;
+  final String? checkSvgPath;
 
   const NeumorphicCheckbox({
     super.key,
@@ -17,6 +19,7 @@ class NeumorphicCheckbox extends StatelessWidget {
     this.activeColor,
     this.size = 24.0,
     this.borderRadius,
+    this.checkSvgPath,
   });
 
   @override
@@ -59,12 +62,25 @@ class NeumorphicCheckbox extends StatelessWidget {
             transitionBuilder: (child, animation) =>
                 ScaleTransition(scale: animation, child: child),
             child: value
-                ? Icon(
-                    Icons.check_rounded,
-                    key: const ValueKey('checked'),
-                    size: size * 0.68,
-                    color: colorScheme.onPrimary,
-                  )
+                ? (checkSvgPath != null
+                      ? Center(
+                          key: const ValueKey('checked'),
+                          child: SvgPicture.asset(
+                            checkSvgPath!,
+                            width: size * 0.65,
+                            height: size * 0.65,
+                            colorFilter: ColorFilter.mode(
+                              colorScheme.onPrimary,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        )
+                      : Icon(
+                          Icons.check_rounded,
+                          key: const ValueKey('checked'),
+                          size: size * 0.68,
+                          color: colorScheme.onPrimary,
+                        ))
                 : const SizedBox.shrink(key: ValueKey('unchecked')),
           ),
         ),

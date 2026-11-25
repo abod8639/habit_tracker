@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
@@ -9,7 +10,10 @@ class NeumorphicButton extends StatefulWidget {
   final String text;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final String? svgPath;
+  final Color? svgColor;
   final IconData? trailingIcon;
+  final String? trailingSvgPath;
   final bool isLoading;
   final bool isPrimary;
   final Color? accentColor;
@@ -25,7 +29,10 @@ class NeumorphicButton extends StatefulWidget {
     required this.text,
     required this.onPressed,
     this.icon,
+    this.svgPath,
+    this.svgColor,
     this.trailingIcon,
+    this.trailingSvgPath,
     this.isLoading = false,
     this.isPrimary = true,
     this.accentColor,
@@ -231,7 +238,18 @@ class _NeumorphicButtonState extends State<NeumorphicButton> {
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            if (widget.icon != null) ...[
+                            if (widget.svgPath != null) ...[
+                              SvgPicture.asset(
+                                widget.svgPath!,
+                                width: 19,
+                                height: 19,
+                                colorFilter: ColorFilter.mode(
+                                  widget.svgColor ?? effectiveTextColor,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ] else if (widget.icon != null) ...[
                               Icon(
                                 widget.icon,
                                 size: 19,
@@ -284,7 +302,18 @@ class _NeumorphicButtonState extends State<NeumorphicButton> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            if (widget.trailingIcon != null) ...[
+                            if (widget.trailingSvgPath != null) ...[
+                              const SizedBox(width: 8),
+                              SvgPicture.asset(
+                                widget.trailingSvgPath!,
+                                width: 19,
+                                height: 19,
+                                colorFilter: ColorFilter.mode(
+                                  widget.svgColor ?? effectiveTextColor,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                            ] else if (widget.trailingIcon != null) ...[
                               const SizedBox(width: 8),
                               Icon(
                                 widget.trailingIcon,

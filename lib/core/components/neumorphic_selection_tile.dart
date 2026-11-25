@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
 
@@ -18,6 +19,7 @@ class NeumorphicSelectionTile extends StatefulWidget {
   final EdgeInsetsGeometry? margin;
   final BorderRadius? borderRadius;
   final bool showDefaultIndicator;
+  final String? indicatorSvgPath;
   final bool isMultiple;
 
   const NeumorphicSelectionTile({
@@ -35,6 +37,7 @@ class NeumorphicSelectionTile extends StatefulWidget {
     this.margin,
     this.borderRadius,
     this.showDefaultIndicator = true,
+    this.indicatorSvgPath,
     this.isMultiple = false,
   });
 
@@ -101,11 +104,21 @@ class _NeumorphicSelectionTileState extends State<NeumorphicSelectionTile> {
                 ),
                 child: widget.isSelected
                     ? Center(
-                        child: Icon(
-                          Icons.check_rounded,
-                          size: 14,
-                          color: colorScheme.onPrimary,
-                        ),
+                        child: widget.indicatorSvgPath != null
+                            ? SvgPicture.asset(
+                                widget.indicatorSvgPath!,
+                                width: 14,
+                                height: 14,
+                                colorFilter: ColorFilter.mode(
+                                  colorScheme.onPrimary,
+                                  BlendMode.srcIn,
+                                ),
+                              )
+                            : Icon(
+                                Icons.check_rounded,
+                                size: 14,
+                                color: colorScheme.onPrimary,
+                              ),
                       )
                     : null,
               )

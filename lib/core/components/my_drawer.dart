@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
@@ -100,6 +101,29 @@ class _DrawerListState extends State<DrawerList> {
     return ListView(
       children: [
         const SizedBox(height: 20),
+        MyDrawerListTile(
+          icon: SvgPicture.asset(
+            'assets/svg/badges/badge_weekly_champ.svg',
+            width: 24,
+            height: 24,
+          ),
+          onTap: () {
+            Navigator.of(context).pop();
+            context.push(AppRoutes.profile);
+          },
+          title: S.current.drawerProfile,
+        ),
+        MyDrawerListTile(
+          icon: const Icon(
+            color: Color(0xFF06B6D4),
+            Icons.leaderboard_rounded,
+          ),
+          onTap: () {
+            Navigator.of(context).pop();
+            context.push(AppRoutes.leaderboard);
+          },
+          title: S.current.drawerTopTenRank,
+        ),
         MyDrawerListTile(
           icon: _isScanning
               ? SizedBox(

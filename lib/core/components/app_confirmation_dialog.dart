@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/routes/app_router.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
@@ -11,6 +12,8 @@ class AppConfirmationDialog extends StatefulWidget {
   final String title;
   final String message;
   final IconData? icon;
+  final String? svgPath;
+  final Color? svgColor;
   final String? confirmText;
   final String? cancelText;
   final bool isDestructive;
@@ -23,6 +26,8 @@ class AppConfirmationDialog extends StatefulWidget {
     required this.title,
     required this.message,
     this.icon,
+    this.svgPath,
+    this.svgColor,
     this.confirmText,
     this.cancelText,
     this.isDestructive = false,
@@ -37,6 +42,8 @@ class AppConfirmationDialog extends StatefulWidget {
     required String title,
     required String message,
     IconData? icon,
+    String? svgPath,
+    Color? svgColor,
     String? confirmText,
     String? cancelText,
     bool isDestructive = false,
@@ -55,6 +62,8 @@ class AppConfirmationDialog extends StatefulWidget {
         title: title,
         message: message,
         icon: icon,
+        svgPath: svgPath,
+        svgColor: svgColor,
         confirmText: confirmText,
         cancelText: cancelText,
         isDestructive: isDestructive,
@@ -151,7 +160,7 @@ class _AppConfirmationDialogState extends State<AppConfirmationDialog>
               mainAxisSize: MainAxisSize.min,
               children: [
                 // ── Tactile Neumorphic Header Badge ─────────────────────────
-                if (widget.icon != null) ...[
+                if (widget.svgPath != null || widget.icon != null) ...[
                   Container(
                     width: 54,
                     height: 54,
@@ -170,11 +179,21 @@ class _AppConfirmationDialogState extends State<AppConfirmationDialog>
                       ),
                     ),
                     child: Center(
-                      child: Icon(
-                        widget.icon,
-                        color: primaryColor,
-                        size: 26,
-                      ),
+                      child: widget.svgPath != null
+                          ? SvgPicture.asset(
+                              widget.svgPath!,
+                              width: 26,
+                              height: 26,
+                              colorFilter: ColorFilter.mode(
+                                widget.svgColor ?? primaryColor,
+                                BlendMode.srcIn,
+                              ),
+                            )
+                          : Icon(
+                              widget.icon,
+                              color: primaryColor,
+                              size: 26,
+                            ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -219,6 +238,9 @@ class _AppConfirmationDialogState extends State<AppConfirmationDialog>
                       child: _NeumorphicDialogButton(
                         label: widget.cancelText ?? S.of(context).cancel,
                         icon: Icons.close_rounded,
+                        svgPath: widget.svgPath != null
+                            ? 'assets/svg/setting/setting_close.svg'
+                            : null,
                         isPrimary: false,
                         onPressed: () {
                           Navigator.of(context).pop(false);
@@ -237,6 +259,11 @@ class _AppConfirmationDialogState extends State<AppConfirmationDialog>
                         icon: widget.isDestructive
                             ? Icons.delete_outline_rounded
                             : Icons.check_rounded,
+                        svgPath: widget.svgPath != null
+                            ? (widget.isDestructive
+                                  ? 'assets/svg/setting/setting_delete_forever.svg'
+                                  : 'assets/svg/habitstats/stat_check.svg')
+                            : null,
                         isPrimary: true,
                         primaryColor: primaryColor,
                         onPressed: () {
@@ -260,6 +287,7 @@ class _AppConfirmationDialogState extends State<AppConfirmationDialog>
 class _NeumorphicDialogButton extends StatefulWidget {
   final String label;
   final IconData icon;
+  final String? svgPath;
   final bool isPrimary;
   final Color? primaryColor;
   final VoidCallback onPressed;
@@ -267,6 +295,7 @@ class _NeumorphicDialogButton extends StatefulWidget {
   const _NeumorphicDialogButton({
     required this.label,
     required this.icon,
+    this.svgPath,
     required this.isPrimary,
     this.primaryColor,
     required this.onPressed,
@@ -352,11 +381,19 @@ class _NeumorphicDialogButtonState extends State<_NeumorphicDialogButton> {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                widget.icon,
-                size: 18,
-                color: iconColor,
-              ),
+              if (widget.svgPath != null)
+                SvgPicture.asset(
+                  widget.svgPath!,
+                  width: 18,
+                  height: 18,
+                  colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+                )
+              else
+                Icon(
+                  widget.icon,
+                  size: 18,
+                  color: iconColor,
+                ),
               const SizedBox(width: 7),
               Flexible(
                 child: Text(

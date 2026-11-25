@@ -75,8 +75,9 @@ class _NeumorphicPillToggleState extends State<NeumorphicPillToggle> {
       return LayoutBuilder(
         builder: (context, constraints) {
           final horizontalPadding = resolvedPadding.horizontal;
+          // Subtract 2.0 to account for the 1.0px Border.all on both horizontal edges.
           final segmentWidth =
-              (constraints.maxWidth - horizontalPadding) /
+              (constraints.maxWidth - horizontalPadding - 2.0) /
               widget.options.length;
           return _buildToggle(
             context: context,

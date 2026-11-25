@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
 
@@ -6,7 +7,9 @@ import 'package:habit_tracker/core/theme/app_theme.dart';
 /// smooth press-in physical depth feedback, adaptive lighting gradients,
 /// and unified shadows from [AppShadows].
 class NeumorphicIconButton extends StatefulWidget {
-  final IconData icon;
+  final IconData? icon;
+  final String? svgPath;
+  final Color? svgColor;
   final VoidCallback onPressed;
   final String? tooltip;
   final Color? accentColor;
@@ -21,7 +24,9 @@ class NeumorphicIconButton extends StatefulWidget {
 
   const NeumorphicIconButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.svgPath,
+    this.svgColor,
     required this.onPressed,
     this.tooltip,
     this.accentColor,
@@ -33,11 +38,13 @@ class NeumorphicIconButton extends StatefulWidget {
     this.shape = BoxShape.rectangle,
     this.glowWithAccent = false,
     this.customShadows,
-  });
+  }) : assert(icon != null || svgPath != null, 'Provide icon or svgPath.');
 
   const NeumorphicIconButton.circle({
     super.key,
-    required this.icon,
+    this.icon,
+    this.svgPath,
+    this.svgColor,
     required this.onPressed,
     this.tooltip,
     this.accentColor,
@@ -48,11 +55,14 @@ class NeumorphicIconButton extends StatefulWidget {
     this.glowWithAccent = false,
     this.customShadows,
   }) : shape = BoxShape.circle,
-       borderRadius = null;
+       borderRadius = null,
+       assert(icon != null || svgPath != null, 'Provide icon or svgPath.');
 
   const NeumorphicIconButton.square({
     super.key,
-    required this.icon,
+    this.icon,
+    this.svgPath,
+    this.svgColor,
     required this.onPressed,
     this.tooltip,
     this.accentColor,
@@ -63,7 +73,8 @@ class NeumorphicIconButton extends StatefulWidget {
     this.borderRadius = const BorderRadius.all(Radius.circular(16.0)),
     this.glowWithAccent = false,
     this.customShadows,
-  }) : shape = BoxShape.rectangle;
+  }) : shape = BoxShape.rectangle,
+       assert(icon != null || svgPath != null, 'Provide icon or svgPath.');
 
   @override
   State<NeumorphicIconButton> createState() => _NeumorphicIconButtonState();
@@ -160,12 +171,22 @@ class _NeumorphicIconButtonState extends State<NeumorphicIconButton> {
             boxShadow: effectiveShadows,
           ),
           child: Center(
-            child: Icon(
-              widget.icon,
-              size: 22,
-              color: effectiveIconColor,
-              shadows: AppShadows.buttonResting(isDark: isDark),
-            ),
+            child: widget.svgPath != null
+                ? SvgPicture.asset(
+                    widget.svgPath!,
+                    width: widget.iconSize ?? 22,
+                    height: widget.iconSize ?? 22,
+                    colorFilter: ColorFilter.mode(
+                      widget.svgColor ?? effectiveIconColor,
+                      BlendMode.srcIn,
+                    ),
+                  )
+                : Icon(
+                    widget.icon,
+                    size: 22,
+                    color: effectiveIconColor,
+                    shadows: AppShadows.buttonResting(isDark: isDark),
+                  ),
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
@@ -24,7 +25,10 @@ class NeumorphicInput extends StatefulWidget {
   final Widget? prefix;
   final Widget? suffix;
   final IconData? prefixIcon;
+  final String? prefixSvgPath;
   final IconData? suffixIcon;
+  final String? suffixSvgPath;
+  final String? clearSvgPath;
   final VoidCallback? onSuffixTap;
   final bool showClearButton;
 
@@ -48,7 +52,10 @@ class NeumorphicInput extends StatefulWidget {
     this.prefix,
     this.suffix,
     this.prefixIcon,
+    this.prefixSvgPath,
     this.suffixIcon,
+    this.suffixSvgPath,
+    this.clearSvgPath,
     this.onSuffixTap,
     this.showClearButton = true,
   });
@@ -163,6 +170,19 @@ class _NeumorphicInputState extends State<NeumorphicInput> {
             children: [
               if (widget.prefix != null) ...[
                 widget.prefix!,
+                const SizedBox(width: 8),
+              ] else if (widget.prefixSvgPath != null) ...[
+                SvgPicture.asset(
+                  widget.prefixSvgPath!,
+                  width: 18,
+                  height: 18,
+                  colorFilter: ColorFilter.mode(
+                    effectiveAccent.withValues(
+                      alpha: _hasText ? 0.85 : 0.4,
+                    ),
+                    BlendMode.srcIn,
+                  ),
+                ),
                 const SizedBox(width: 8),
               ] else if (widget.prefixIcon != null) ...[
                 Icon(
@@ -287,17 +307,46 @@ class _NeumorphicInputState extends State<NeumorphicInput> {
                   },
                   child: Padding(
                     padding: const EdgeInsets.all(4.0),
-                    child: Icon(
-                      Icons.cancel_rounded,
-                      size: 18,
-                      color: colorScheme.onSurface.withValues(alpha: 0.38),
-                    ),
+                    child: (widget.clearSvgPath != null ||
+                            widget.prefixSvgPath != null)
+                        ? SvgPicture.asset(
+                            widget.clearSvgPath ??
+                                'assets/svg/setting/setting_close.svg',
+                            width: 18,
+                            height: 18,
+                            colorFilter: ColorFilter.mode(
+                              colorScheme.onSurface.withValues(alpha: 0.38),
+                              BlendMode.srcIn,
+                            ),
+                          )
+                        : Icon(
+                            Icons.cancel_rounded,
+                            size: 18,
+                            color: colorScheme.onSurface.withValues(alpha: 0.38),
+                          ),
                   ),
                 ),
               ],
               if (widget.suffix != null) ...[
                 const SizedBox(width: 8),
                 widget.suffix!,
+              ] else if (widget.suffixSvgPath != null) ...[
+                const SizedBox(width: 6),
+                GestureDetector(
+                  onTap: widget.onSuffixTap,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: SvgPicture.asset(
+                      widget.suffixSvgPath!,
+                      width: 20,
+                      height: 20,
+                      colorFilter: ColorFilter.mode(
+                        _isFocused ? effectiveAccent : theme.hintColor,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                  ),
+                ),
               ] else if (widget.suffixIcon != null) ...[
                 const SizedBox(width: 6),
                 GestureDetector(

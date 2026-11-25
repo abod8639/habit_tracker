@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
 
@@ -7,7 +8,10 @@ import 'package:habit_tracker/core/theme/app_theme.dart';
 class AnimatedSettingTile extends StatefulWidget {
   final AnimationController? animationController;
   final int index;
-  final IconData icon;
+  final IconData? icon;
+  final String? svgPath;
+  final Color? svgColor;
+  final String? trailingSvgPath;
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
@@ -18,13 +22,16 @@ class AnimatedSettingTile extends StatefulWidget {
     super.key,
     this.animationController,
     this.index = 0,
-    required this.icon,
+    this.icon,
+    this.svgPath,
+    this.svgColor,
+    this.trailingSvgPath,
     required this.title,
     required this.subtitle,
     this.onTap,
     this.trailing,
     this.textColor,
-  });
+  }) : assert(icon != null || svgPath != null, 'Provide icon or svgPath.');
 
   @override
   State<AnimatedSettingTile> createState() => _AnimatedSettingTileState();
@@ -227,12 +234,22 @@ class _AnimatedSettingTileState extends State<AnimatedSettingTile>
         ),
       ),
       child: Center(
-        child: Icon(
-          shadows: AppShadows.buttonPressed(isDark: isDark),
-          widget.icon,
-          color: primaryColor,
-          size: 22,
-        ),
+        child: widget.svgPath != null
+            ? SvgPicture.asset(
+                widget.svgPath!,
+                width: 22,
+                height: 22,
+                colorFilter: ColorFilter.mode(
+                  widget.svgColor ?? primaryColor,
+                  BlendMode.srcIn,
+                ),
+              )
+            : Icon(
+                shadows: AppShadows.buttonPressed(isDark: isDark),
+                widget.icon,
+                color: primaryColor,
+                size: 22,
+              ),
       ),
     );
   }
@@ -262,11 +279,22 @@ class _AnimatedSettingTileState extends State<AnimatedSettingTile>
           ),
         ),
         child: Center(
-          child: Icon(
-            Icons.chevron_right_rounded,
-            size: 18,
-            color: colorScheme.onSurface.withValues(alpha: 0.45),
-          ),
+          child: (widget.trailingSvgPath != null || widget.svgPath != null)
+              ? SvgPicture.asset(
+                  widget.trailingSvgPath ??
+                      'assets/svg/setting/setting_chevron_right.svg',
+                  width: 18,
+                  height: 18,
+                  colorFilter: ColorFilter.mode(
+                    colorScheme.onSurface.withValues(alpha: 0.45),
+                    BlendMode.srcIn,
+                  ),
+                )
+              : Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: colorScheme.onSurface.withValues(alpha: 0.45),
+                ),
         ),
       );
     }
