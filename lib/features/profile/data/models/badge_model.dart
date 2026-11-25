@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/badge_entity.dart';
 
 class BadgeModel {
@@ -66,6 +67,43 @@ class BadgeModel {
       'currentValue': currentValue,
       'isUnlocked': isUnlocked,
       if (unlockedAt != null) 'unlockedAt': unlockedAt!.toIso8601String(),
+    };
+  }
+
+  factory BadgeModel.fromFirestoreUnlockMap(
+    Map<String, dynamic> map, {
+    required String docId,
+  }) {
+    final rawUnlockedAt = map['unlockedAt'];
+    DateTime? unlockedAt;
+    if (rawUnlockedAt is Timestamp) {
+      unlockedAt = rawUnlockedAt.toDate();
+    } else if (rawUnlockedAt is DateTime) {
+      unlockedAt = rawUnlockedAt;
+    } else if (rawUnlockedAt is String) {
+      unlockedAt = DateTime.tryParse(rawUnlockedAt);
+    }
+
+    return BadgeModel(
+      id: (map['id'] as String?)?.trim().isNotEmpty == true
+          ? (map['id'] as String).trim()
+          : docId,
+      category: BadgeCategory.fromName(map['category'] as String?),
+      rarity: BadgeRarity.fromName(map['rarity'] as String?),
+      targetValue: 1,
+      currentValue: 1,
+      isUnlocked: unlockedAt != null,
+      unlockedAt: unlockedAt,
+    );
+  }
+
+  Map<String, dynamic> toFirestoreUnlockMap() {
+    return {
+      'id': id,
+      'category': category.name,
+      'rarity': rarity.name,
+      'unlockedAt': Timestamp.fromDate(unlockedAt ?? DateTime.now()),
+      'updatedAt': FieldValue.serverTimestamp(),
     };
   }
 }

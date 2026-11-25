@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:habit_tracker/core/utils/app_logger.dart';
+import '../models/badge_model.dart';
 import '../models/leaderboard_entry_model.dart';
 import '../models/user_profile_model.dart';
 
@@ -14,6 +15,13 @@ abstract class ProfileRemoteDataSource {
     required String weekKey,
     int limit = 30,
     String? currentUid,
+  });
+
+  Future<Map<String, DateTime>> fetchUnlockedBadgeDates({required String uid});
+
+  Future<void> upsertUnlockedBadges({
+    required String uid,
+    required List<BadgeModel> badges,
   });
 }
 
@@ -99,5 +107,59 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       );
       rethrow;
     }
+  }
+
+  CollectionReference<Map<String, dynamic>> _userBadgesCollection(String uid) =>
+      _firestore.collection('users').doc(uid).collection('badges');
+
+  @override
+  Future<Map<String, DateTime>> fetchUnlockedBadgeDates({
+    required String uid,
+  }) async {
+    if (uid.isEmpty || uid == 'guest') return const {};
+
+    final snapshot = await _userBadgesCollection(uid).get().timeout(remoteTimeout);
+    final result = <String, DateTime>{};
+
+    for (final doc in snapshot.docs) {
+      final badge = BadgeModel.fromFirestoreUnlockMap(
+        doc.data(),
+        docId: doc.id,
+      );
+      if (badge.id.isNotEmpty && badge.unlockedAt != null) {
+        result[badge.id] = badge.unlockedAt!;
+      }
+    }
+
+    return result;
+  }
+
+  @override
+  Future<void> upsertUnlockedBadges({
+    required String uid,
+    required List<BadgeModel> badges,
+  }) async {
+    if (uid.isEmpty || uid == 'guest' || badges.isEmpty) return;
+
+    final deduplicated = <String, BadgeModel>{};
+    for (final badge in badges) {
+      if (!badge.isUnlocked || badge.unlockedAt == null || badge.id.isEmpty) {
+        continue;
+      }
+      final existing = deduplicated[badge.id];
+      if (existing == null ||
+          badge.unlockedAt!.isBefore(existing.unlockedAt!)) {
+        deduplicated[badge.id] = badge;
+      }
+    }
+
+    if (deduplicated.isEmpty) return;
+
+    final batch = _firestore.batch();
+    final col = _userBadgesCollection(uid);
+    for (final badge in deduplicated.values) {
+      batch.set(col.doc(badge.id), badge.toFirestoreUnlockMap());
+    }
+    await batch.commit().timeout(remoteTimeout);
   }
 }

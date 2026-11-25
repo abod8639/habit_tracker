@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/auth/domain/entities/auth_entity.dart';
 import 'package:habit_tracker/features/home/domain/entities/habit_entity.dart';
 import 'package:habit_tracker/features/home/domain/repositories/habit_repository.dart';
+import '../../domain/entities/badge_entity.dart';
 import '../../domain/entities/leaderboard_entry_entity.dart';
 import '../../domain/entities/profile_bundle_entity.dart';
 import '../../domain/entities/user_profile_entity.dart';
@@ -12,6 +13,7 @@ import '../../domain/repositories/profile_repository.dart';
 import '../datasources/profile_local_datasource.dart';
 import '../datasources/profile_remote_datasource.dart';
 import '../datasources/profile_score_calculator.dart';
+import '../models/badge_model.dart';
 import '../models/user_profile_model.dart';
 
 class ProfileRepositoryImpl implements ProfileRepository {
@@ -37,9 +39,14 @@ class ProfileRepositoryImpl implements ProfileRepository {
     bool syncRemote = true,
   }) {
     return NetworkErrorHandler.guard(() async {
-      final cached = localDataSource.getCachedProfileBundle()?.toEntity();
+      final rawCached = localDataSource.getCachedProfileBundle()?.toEntity();
       final user = currentUserProvider();
       final bool isGuest = user == null;
+      final String currentUid = user?.uid ?? 'guest';
+      final cached =
+          (rawCached != null && rawCached.profile.uid == currentUid)
+          ? rawCached
+          : null;
 
       final results = await Future.wait([
         habitRepository.getHabits(),
@@ -55,19 +62,46 @@ class ProfileRepositoryImpl implements ProfileRepository {
         (map) => map,
       );
 
+      Map<String, DateTime> cloudBadgeDates = const {};
+      bool fetchedCloudBadges = false;
+      if (!isGuest && syncRemote) {
+        try {
+          cloudBadgeDates = await remoteDataSource.fetchUnlockedBadgeDates(
+            uid: user.uid,
+          );
+          fetchedCloudBadges = true;
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Failed to fetch unlocked badge dates from Firestore: $e',
+            tag: 'ProfileRepositoryImpl',
+            error: e,
+            stackTrace: stack,
+          );
+        }
+      }
+
+      final seedBadges = _mergeSeedBadges(
+        localBadges: cached?.profile.badges ?? const [],
+        cloudDates: cloudBadgeDates,
+      );
+      final seedMilestones = _mergeSeedBadges(
+        localBadges: cached?.profile.streakMilestones ?? const [],
+        cloudDates: cloudBadgeDates,
+      );
+
       final now = DateTime.now();
       final weekKey = ProfileScoreCalculator.weekKeyFor(now);
 
       UserProfileEntity profile = ProfileScoreCalculator.calculate(
-        uid: user?.uid ?? 'guest',
+        uid: currentUid,
         displayName: _resolveDisplayName(user),
         email: user?.email,
         photoUrl: user?.photoUrl,
         isGuest: isGuest,
         habits: habits,
         heatmapData: heatmap,
-        previousBadges: cached?.profile.badges ?? const [],
-        previousStreakMilestones: cached?.profile.streakMilestones ?? const [],
+        previousBadges: seedBadges,
+        previousStreakMilestones: seedMilestones,
         now: now,
         lastSyncedAt: cached?.profile.lastSyncedAt,
       );
@@ -81,10 +115,25 @@ class ProfileRepositoryImpl implements ProfileRepository {
       if (!isGuest && syncRemote) {
         try {
           final profileModel = UserProfileModel.fromEntity(profile);
-          await remoteDataSource.upsertPublicProfile(
-            profileModel,
-            weekKey: weekKey,
-          );
+          final badgesToUpload = fetchedCloudBadges
+              ? _collectMissingCloudBadges(
+                  badges: profile.badges,
+                  milestones: profile.streakMilestones,
+                  cloudDates: cloudBadgeDates,
+                )
+              : const <BadgeModel>[];
+
+          await Future.wait([
+            remoteDataSource.upsertPublicProfile(
+              profileModel,
+              weekKey: weekKey,
+            ),
+            if (badgesToUpload.isNotEmpty)
+              remoteDataSource.upsertUnlockedBadges(
+                uid: profile.uid,
+                badges: badgesToUpload,
+              ),
+          ]);
 
           final boardResults = await Future.wait([
             remoteDataSource.fetchLeaderboard(
@@ -224,5 +273,66 @@ class ProfileRepositoryImpl implements ProfileRepository {
     return [
       for (int i = 0; i < updated.length; i++) updated[i].copyWith(rank: i + 1),
     ];
+  }
+
+  List<BadgeEntity> _mergeSeedBadges({
+    required List<BadgeEntity> localBadges,
+    required Map<String, DateTime> cloudDates,
+  }) {
+    if (cloudDates.isEmpty) return localBadges;
+
+    final merged = <BadgeEntity>[];
+    final seenIds = <String>{};
+
+    for (final badge in localBadges) {
+      seenIds.add(badge.id);
+      final cloudDate = cloudDates[badge.id];
+      if (cloudDate != null) {
+        final localDate = badge.unlockedAt;
+        final earliest =
+            (localDate != null && localDate.isBefore(cloudDate))
+            ? localDate
+            : cloudDate;
+        merged.add(badge.copyWith(isUnlocked: true, unlockedAt: earliest));
+      } else {
+        merged.add(badge);
+      }
+    }
+
+    for (final entry in cloudDates.entries) {
+      if (seenIds.contains(entry.key)) continue;
+      merged.add(
+        BadgeEntity(
+          id: entry.key,
+          category: BadgeCategory.milestone,
+          rarity: BadgeRarity.common,
+          targetValue: 1,
+          currentValue: 1,
+          isUnlocked: true,
+          unlockedAt: entry.value,
+        ),
+      );
+    }
+
+    return merged;
+  }
+
+  List<BadgeModel> _collectMissingCloudBadges({
+    required List<BadgeEntity> badges,
+    required List<BadgeEntity> milestones,
+    required Map<String, DateTime> cloudDates,
+  }) {
+    final toUpload = <String, BadgeModel>{};
+    for (final item in [...badges, ...milestones]) {
+      if (!item.isUnlocked || item.unlockedAt == null) continue;
+      if (cloudDates.containsKey(item.id)) continue;
+
+      final existing = toUpload[item.id];
+      if (existing == null ||
+          item.unlockedAt!.isBefore(existing.unlockedAt!)) {
+        toUpload[item.id] = BadgeModel.fromEntity(item);
+      }
+    }
+    return toUpload.values.toList();
   }
 }
