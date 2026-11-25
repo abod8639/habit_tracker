@@ -12,13 +12,13 @@ service cloud.firestore {
     // 1. Collection: users
     //    Document ID: {uid} (Firebase Auth UID)
     //    Access: Owner-only read, create, update, delete
-    //    Fields (written via SetOptions(merge: true)):
+    //    Fields (written via SetOptions(merge: true); legacy fields untouched by merge are tolerated on update):
     //      - email: string | null (optional, <= 320 chars)
     //      - displayName: string | null (optional, <= 120 chars)
     //      - lastSync: timestamp (optional, must equal request.time when created/modified)
     //      - metadata: map (optional, keys: platform <= 32 chars, lastAppVersion <= 32 chars)
-    //      - startDay: string (optional, 1..32 chars)
-    //      - fcmToken: string (optional, 1..4096 chars; removable via FieldValue.delete())
+    //      - startDay: string | null (optional, <= 32 chars)
+    //      - fcmToken: string | null (optional, 1..4096 chars; removable via FieldValue.delete())
     //      - fcmTokenUpdatedAt: timestamp (optional, must equal request.time when created/modified)
     //
     //    1a. Subcollection: users/{uid}/habits
@@ -59,6 +59,16 @@ service cloud.firestore {
     //          - updatedAt: timestamp (required, must equal request.time)
     //        Fields for 'ai':
     //          - apiKey: string (required, <= 512 chars)
+    //          - updatedAt: timestamp (required, must equal request.time)
+    //
+    //    1e. Subcollection: users/{uid}/badges
+    //        Document ID: {badgeId} (1..64 chars)
+    //        Access: Owner-only read, create, update, delete
+    //        Fields:
+    //          - id: string (required, must equal {badgeId}, 1..64 chars)
+    //          - category: string (required, one of ['streak', 'consistency', 'milestone', 'competition'])
+    //          - rarity: string (required, one of ['common', 'rare', 'epic', 'legendary'])
+    //          - unlockedAt: timestamp (required, immutable after creation)
     //          - updatedAt: timestamp (required, must equal request.time)
     //
     //    Note: Subcollections under users/{uid} intentionally do not require parent
@@ -136,38 +146,43 @@ service cloud.firestore {
     // Validate optional server-timestamp field (must be request.time when written or changed)
     function isValidServerTimestampField(field, isUpdate) {
       return !(field in request.resource.data) ||
-        (request.resource.data[field] is timestamp &&
-          (request.resource.data[field] == request.time ||
-           (isUpdate && field in resource.data && request.resource.data[field] == resource.data[field])));
+        (request.resource.data[field] is timestamp && request.resource.data[field] == request.time) ||
+        (isUpdate && field in resource.data && request.resource.data[field] == resource.data[field]);
     }
 
     // ===============================================================
     // Domain Validators
     // ===============================================================
 
-    function isValidUserMetadata(metadata) {
+    function isValidUserMetadata(metadata, isUpdate) {
+      let allowedMetadataKeys = ['platform', 'lastAppVersion'];
       return metadata is map &&
-        metadata.keys().hasOnly(['platform', 'lastAppVersion']) &&
+        ((!isUpdate || !('metadata' in resource.data) || !(resource.data.metadata is map))
+          ? metadata.keys().hasOnly(allowedMetadataKeys)
+          : metadata.diff(resource.data.metadata).affectedKeys().hasOnly(allowedMetadataKeys)) &&
         (!('platform' in metadata) || validStringLength(metadata.platform, 1, 32)) &&
         (!('lastAppVersion' in metadata) || validStringLength(metadata.lastAppVersion, 1, 32));
     }
 
     function isValidUserDoc(data, isUpdate) {
-      return hasOnlyAllowedFields([
-          'email',
-          'displayName',
-          'lastSync',
-          'metadata',
-          'startDay',
-          'fcmToken',
-          'fcmTokenUpdatedAt'
-        ]) &&
+      let allowedKeys = [
+        'email',
+        'displayName',
+        'lastSync',
+        'metadata',
+        'startDay',
+        'fcmToken',
+        'fcmTokenUpdatedAt'
+      ];
+      return (isUpdate
+          ? request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys)
+          : hasOnlyAllowedFields(allowedKeys)) &&
         (!('email' in data) || data.email == null || validStringLength(data.email, 0, 320)) &&
         (!('displayName' in data) || data.displayName == null || validStringLength(data.displayName, 0, 120)) &&
         isValidServerTimestampField('lastSync', isUpdate) &&
-        (!('metadata' in data) || isValidUserMetadata(data.metadata)) &&
-        (!('startDay' in data) || validStringLength(data.startDay, 1, 32)) &&
-        (!('fcmToken' in data) || validStringLength(data.fcmToken, 1, 4096)) &&
+        (!('metadata' in data) || isValidUserMetadata(data.metadata, isUpdate)) &&
+        (!('startDay' in data) || data.startDay == null || validStringLength(data.startDay, 0, 32)) &&
+        (!('fcmToken' in data) || data.fcmToken == null || validStringLength(data.fcmToken, 1, 4096)) &&
         isValidServerTimestampField('fcmTokenUpdatedAt', isUpdate);
     }
 
@@ -186,7 +201,11 @@ service cloud.firestore {
         validStringLength(data.name, 1, 200) &&
         data.isCompleted is bool &&
         data.createdAt is timestamp &&
-        (!isUpdate || data.createdAt == resource.data.createdAt) &&
+        (!isUpdate ||
+          !('createdAt' in resource.data) ||
+          !(resource.data.createdAt is timestamp) ||
+          data.createdAt == resource.data.createdAt ||
+          data.createdAt.toMillis() == resource.data.createdAt.toMillis()) &&
         (!('completedAt' in data) || data.completedAt == null || data.completedAt is timestamp) &&
         (!('colorValue' in data) || data.colorValue == null ||
           (data.colorValue is int && data.colorValue >= 0 && data.colorValue <= 4294967295)) &&
@@ -240,6 +259,26 @@ service cloud.firestore {
       return hasOnlyAllowedFields(['apiKey', 'updatedAt']) &&
         hasRequiredFields(['apiKey', 'updatedAt']) &&
         validStringLength(data.apiKey, 0, 512) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidUserBadge(data, badgeId, isUpdate) {
+      return validStringLength(badgeId, 1, 64) &&
+        hasOnlyAllowedFields(['id', 'category', 'rarity', 'unlockedAt', 'updatedAt']) &&
+        hasRequiredFields(['id', 'category', 'rarity', 'unlockedAt', 'updatedAt']) &&
+        validStringLength(data.id, 1, 64) &&
+        data.id == badgeId &&
+        data.category is string &&
+        data.category in ['streak', 'consistency', 'milestone', 'competition'] &&
+        data.rarity is string &&
+        data.rarity in ['common', 'rare', 'epic', 'legendary'] &&
+        data.unlockedAt is timestamp &&
+        (!isUpdate ||
+          !('unlockedAt' in resource.data) ||
+          !(resource.data.unlockedAt is timestamp) ||
+          data.unlockedAt == resource.data.unlockedAt ||
+          data.unlockedAt.toMillis() == resource.data.unlockedAt.toMillis()) &&
         data.updatedAt is timestamp &&
         data.updatedAt == request.time;
     }
@@ -348,6 +387,13 @@ service cloud.firestore {
         allow create, update: if isOwner(uid) &&
           ((settingId == 'theme' && isValidThemeSettings(request.resource.data)) ||
            (settingId == 'ai' && isValidAiSettings(request.resource.data)));
+        allow delete: if isOwner(uid);
+      }
+
+      match /badges/{badgeId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidUserBadge(request.resource.data, badgeId, false);
+        allow update: if isOwner(uid) && isValidUserBadge(request.resource.data, badgeId, true);
         allow delete: if isOwner(uid);
       }
     }
