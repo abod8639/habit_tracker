@@ -1,4 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-  <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1c1.97-.47 3.5-2.07 3.9-4.06C19.12 11.49 21 9.49 21 7V6c0-1.1-.9-1-2-1zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tr_cup" x1="16" y1="8" x2="48" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="40%" stop-color="#FACC15"/>
+      <stop offset="80%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="tr_rim" x1="15" y1="8" x2="49" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="50%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="tr_handle" x1="7" y1="15" x2="57" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="tr_stem" x1="32" y1="40" x2="32" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="tr_base" x1="17" y1="51" x2="47" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="50%" stop-color="#B45309"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <linearGradient id="tr_gem" x1="25" y1="17" x2="39" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <path d="M19 15 H11 C8.5 15 7 17.5 7 21 C7 27.5 11.5 32 18.5 32.5" stroke="url(#tr_handle)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M45 15 H53 C55.5 15 57 17.5 57 21 C57 27.5 52.5 32 45.5 32.5" stroke="url(#tr_handle)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M28.5 40 H35.5 L37 48 H27 Z" fill="url(#tr_stem)"/>
+  <rect x="22" y="47.5" width="20" height="4" rx="2" fill="url(#tr_rim)"/>
+  <rect x="17" y="51.5" width="30" height="5.5" rx="2.75" fill="url(#tr_base)" stroke="#FDE68A" stroke-width="1.2"/>
+  <path d="M18 10 H46 V24 C46 33.5 39.8 40.5 32 40.5 C24.2 40.5 18 33.5 18 24 Z" fill="url(#tr_cup)" stroke="#FFFBEB" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M21.5 13 H27 V24 C27 30 29.2 34.8 31.8 37.6 C25.8 36.4 21.5 30.8 21.5 24 Z" fill="#FFFFFF" opacity="0.35"/>
+  <rect x="15.5" y="7.5" width="33" height="4.5" rx="2.25" fill="url(#tr_rim)"/>
+  <path d="M32 17 L34.1 21.8 L39.2 22.3 L35.4 25.7 L36.5 30.8 L32 28.1 L27.5 30.8 L28.6 25.7 L24.8 22.3 L29.9 21.8 Z" fill="url(#tr_gem)" stroke="#FFFBEB" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M11 6 L12.2 8.8 L15 10 L12.2 11.2 L11 14 L9.8 11.2 L7 10 L9.8 8.8 Z" fill="#FEF08A"/>
+  <path d="M53 7 L54 9.2 L56.2 10.2 L54 11.2 L53 13.4 L52 11.2 L49.8 10.2 L52 9.2 Z" fill="#67E8F9"/>
+  <circle cx="53.5" cy="42" r="1.8" fill="#FDE047"/>
 </svg>
-

@@ -1,9 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <rect x="3" y="3" width="18" height="18" rx="4"/>
-  <circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/>
-  <circle cx="16" cy="8" r="1.5" fill="currentColor" stroke="none"/>
-  <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
-  <circle cx="8" cy="16" r="1.5" fill="currentColor" stroke="none"/>
-  <circle cx="16" cy="16" r="1.5" fill="currentColor" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="dc_body" x1="10" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C084FC"/>
+      <stop offset="50%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+    <linearGradient id="dc_rim" x1="10" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D0FE"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#3730A3"/>
+    </linearGradient>
+    <linearGradient id="dc_pip" x1="20" y1="20" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FEF08A"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="12" width="42" height="42" rx="12" transform="rotate(-6 31 33)" fill="url(#dc_body)" stroke="url(#dc_rim)" stroke-width="2.4"/>
+  <path d="M16 17 H34 C38 17 40 19 41 22 C33 20 22 22 15 29 V20 C15 18 15.5 17 16 17 Z" transform="rotate(-6 31 33)" fill="#FFFFFF" opacity="0.22"/>
+  <g transform="rotate(-6 31 33)">
+    <circle cx="21" cy="23" r="3.4" fill="url(#dc_pip)"/>
+    <circle cx="41" cy="23" r="3.4" fill="url(#dc_pip)"/>
+    <circle cx="31" cy="33" r="3.8" fill="#FEF08A"/>
+    <circle cx="21" cy="43" r="3.4" fill="url(#dc_pip)"/>
+    <circle cx="41" cy="43" r="3.4" fill="url(#dc_pip)"/>
+  </g>
+  <path d="M53 7 L54.4 10.4 L57.8 11.8 L54.4 13.2 L53 16.6 L51.6 13.2 L48.2 11.8 L51.6 10.4 Z" fill="#FEF08A"/>
+  <circle cx="10" cy="49" r="2.2" fill="#38BDF8"/>
+  <circle cx="53" cy="47" r="1.8" fill="#F472B6"/>
 </svg>
-

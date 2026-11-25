@@ -1,4 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-  <path d="M13 2L3 14h8l-2 8 10-12h-8l2-8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="lt_body" x1="16" y1="6" x2="48" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="35%" stop-color="#FACC15"/>
+      <stop offset="75%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="lt_rim" x1="14" y1="4" x2="50" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#FB923C"/>
+    </linearGradient>
+    <linearGradient id="lt_core" x1="24" y1="11" x2="38" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+  </defs>
+  <path d="M37 4 L13 35 H29 L22 60 L51 26 H34 L37 4 Z" fill="url(#lt_body)" stroke="url(#lt_rim)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M35 11 L20 32 H32 L27 51 L44 29 H32 L35 11 Z" fill="url(#lt_core)" opacity="0.88"/>
+  <path d="M14 11 L15.4 14.2 L18.6 15.6 L15.4 17 L14 20.2 L12.6 17 L9.4 15.6 L12.6 14.2 Z" fill="#38BDF8"/>
+  <path d="M49 41 L50.2 43.8 L53 45 L50.2 46.2 L49 49 L47.8 46.2 L45 45 L47.8 43.8 Z" fill="#FEF08A"/>
+  <circle cx="49" cy="13" r="2.1" fill="#38BDF8"/>
+  <circle cx="15" cy="48" r="1.8" fill="#FB923C"/>
 </svg>
-
