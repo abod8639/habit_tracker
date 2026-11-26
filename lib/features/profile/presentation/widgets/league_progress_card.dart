@@ -12,7 +12,9 @@ import '../../domain/entities/user_profile_entity.dart';
 import '../providers/profile_providers.dart';
 import 'profile_ui_helpers.dart';
 
-class LeagueProgressCard extends StatefulWidget {
+/// Displays the user's weekly league tier stepper, progress toward the next
+/// tier, next-rival gap, and weekly XP breakdown.
+class LeagueProgressCard extends StatelessWidget {
   final UserProfileEntity profile;
   final NextRivalChallenge? nextRival;
   final VoidCallback? onTapLeague;
@@ -25,37 +27,11 @@ class LeagueProgressCard extends StatefulWidget {
   });
 
   @override
-  State<LeagueProgressCard> createState() => _LeagueProgressCardState();
-}
-
-class _LeagueProgressCardState extends State<LeagueProgressCard> {
-  Timer? _timer;
-  late Duration _remaining;
-
-  @override
-  void initState() {
-    super.initState();
-    _remaining = ProfileScoreCalculator.timeRemainingInWeek(DateTime.now());
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (!mounted) return;
-      setState(() {
-        _remaining = ProfileScoreCalculator.timeRemainingInWeek(DateTime.now());
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = S.of(context);
-    final profile = widget.profile;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final currentLeague = profile.league;
     final currentMeta = ProfileUiHelpers.leagueMeta(context, currentLeague);
     final nextLeague = currentLeague.nextTier;
@@ -68,7 +44,7 @@ class _LeagueProgressCardState extends State<LeagueProgressCard> {
 
     return SoftCard(
       padding: const EdgeInsets.all(18),
-      onTap: widget.onTapLeague,
+      onTap: onTapLeague,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -76,12 +52,23 @@ class _LeagueProgressCardState extends State<LeagueProgressCard> {
             svgPath: currentMeta.svgPath,
             accentColor: currentMeta.color,
             title: l10n.leagueArenaTitle,
-            trailing: NeuChip(
-              label: l10n.leagueEndsIn(
-                ProfileUiHelpers.formatCountdown(context, _remaining),
-              ),
-              icon: Icons.timer_outlined,
-              color: currentMeta.color,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: _LeagueCountdownChip(accentColor: currentMeta.color),
+                ),
+                if (onTapLeague != null) ...[
+                  const SizedBox(width: 4),
+                  Icon(
+                    isRtl
+                        ? Icons.chevron_left_rounded
+                        : Icons.chevron_right_rounded,
+                    size: 18,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ],
             ),
           ),
 
@@ -179,7 +166,7 @@ class _LeagueProgressCardState extends State<LeagueProgressCard> {
           ),
 
           // Next-Rival Challenge Well
-          if (widget.nextRival != null || profile.weeklyRank == 1) ...[
+          if (nextRival != null || profile.weeklyRank == 1) ...[
             const SizedBox(height: 14),
             NeuSurface(
               depth: NeuDepth.inset,
@@ -195,11 +182,11 @@ class _LeagueProgressCardState extends State<LeagueProgressCard> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      widget.nextRival != null
+                      nextRival != null
                           ? l10n.leagueNextRivalGap(
-                              widget.nextRival!.xpGap,
-                              widget.nextRival!.rival.displayName,
-                              widget.nextRival!.targetRank,
+                              nextRival!.xpGap,
+                              nextRival!.rival.displayName,
+                              nextRival!.targetRank,
                             )
                           : l10n.leagueLeadingFirst,
                       style: theme.textTheme.labelMedium?.copyWith(
@@ -240,6 +227,51 @@ class _LeagueProgressCardState extends State<LeagueProgressCard> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Isolated countdown timer chip so periodic 30-second updates do not rebuild
+/// the entire [LeagueProgressCard].
+class _LeagueCountdownChip extends StatefulWidget {
+  final Color accentColor;
+
+  const _LeagueCountdownChip({required this.accentColor});
+
+  @override
+  State<_LeagueCountdownChip> createState() => _LeagueCountdownChipState();
+}
+
+class _LeagueCountdownChipState extends State<_LeagueCountdownChip> {
+  Timer? _timer;
+  late Duration _remaining;
+
+  @override
+  void initState() {
+    super.initState();
+    _remaining = ProfileScoreCalculator.timeRemainingInWeek(DateTime.now());
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (!mounted) return;
+      setState(() {
+        _remaining = ProfileScoreCalculator.timeRemainingInWeek(DateTime.now());
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NeuChip(
+      label: S.of(context).leagueEndsIn(
+        ProfileUiHelpers.formatCountdown(context, _remaining),
+      ),
+      icon: Icons.timer_outlined,
+      color: widget.accentColor,
     );
   }
 }

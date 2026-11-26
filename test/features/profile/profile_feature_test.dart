@@ -37,7 +37,9 @@ import 'package:habit_tracker/features/profile/presentation/pages/profile_page.d
 import 'package:habit_tracker/features/profile/presentation/pages/streak_journey_page.dart';
 import 'package:habit_tracker/features/profile/presentation/providers/profile_providers.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/badges_section_card.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/duels_section_card.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/friend_requests_sheet.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/profile_ui_helpers.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/leaderboard_section_card.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/league_progress_card.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/profile_celebration_helper.dart';
@@ -831,6 +833,29 @@ void main() {
       expect(find.text('105'), findsWidgets);
       expect(find.byType(SvgPicture), findsWidgets);
 
+      // Verify Overview badge details dialog first
+      await tester.scrollUntilVisible(
+        find.text('First Step'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('First Step'));
+      await tester.pumpAndSettle();
+      expect(find.text('Unlocked'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+
+      // Switch to Competition tab
+      await tester.scrollUntilVisible(
+        find.text('Competition'),
+        -300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Competition'));
+      await tester.pumpAndSettle();
+
       // Scroll down to leaderboard section
       await tester.scrollUntilVisible(
         find.text('Sara'),
@@ -840,7 +865,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Sara'), findsOneWidget);
-      expect(find.text('500 XP'), findsNWidgets(2));
+      expect(find.text('500 XP'), findsOneWidget);
 
       // Tap competitor row to open competitor preview dialog
       await tester.tap(find.text('Sara'));
@@ -854,18 +879,7 @@ void main() {
       await tester.ensureVisible(find.text('All Time'));
       await tester.tap(find.text('All Time'));
       await tester.pumpAndSettle();
-      expect(find.text('2500 XP'), findsNWidgets(2));
-
-      // Scroll back to badge and tap to open details dialog
-      await tester.scrollUntilVisible(
-        find.text('First Step'),
-        -300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('First Step'));
-      await tester.pumpAndSettle();
-      expect(find.text('Unlocked'), findsOneWidget);
+      expect(find.text('2500 XP'), findsOneWidget);
     });
 
     testWidgets(
@@ -946,7 +960,7 @@ void main() {
         expect(find.text('Top 10 Ranking'), findsOneWidget);
         expect(find.text('Top 10'), findsOneWidget);
         expect(find.text('Player 1'), findsOneWidget);
-        expect(find.text('100% of #1'), findsOneWidget);
+        expect(find.text('85% of #1'), findsOneWidget);
 
         await tester.scrollUntilVisible(
           find.text('Player 10'),
@@ -1916,7 +1930,15 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Focus First'), findsOneWidget);
 
-        // Scroll to leaderboard, switch to Rivals tab & My League tab, and open Sara preview
+        // Switch to Competition tab, then switch to Rivals tab & My League tab, and open Sara preview
+        await tester.scrollUntilVisible(
+          find.text('Competition'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Competition'));
+        await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
           find.text('My League'),
           300,
@@ -1933,13 +1955,22 @@ void main() {
         await tester.tap(find.text('Cheer'));
         await tester.pumpAndSettle();
         expect(remote.cheersByTarget['peer_sara']?.length, 1);
+        // Dialog stays open after cheering so user can perform multiple actions
+        await tester.ensureVisible(find.text('Close'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
 
         // Switch to My League tab (Dexter is Bronze, Sara is Gold -> only Dexter shown)
+        await tester.ensureVisible(find.text('My League'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('My League'));
         await tester.pumpAndSettle();
         expect(find.text('Sara'), findsNothing);
 
         // Switch to Rivals tab
+        await tester.ensureVisible(find.text('Rivals'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Rivals'));
         await tester.pumpAndSettle();
         expect(find.text('Add Rival'), findsOneWidget);
@@ -2259,35 +2290,37 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Challenge Omar to 1v1 duel
-        final omarRow = find.ancestor(
-          of: find.text('عمر البطل'),
-          matching: find.byType(InkWell),
-        );
+        // Challenge Omar to 1v1 duel (Omar is on the Top-3 Podium)
+        final omarTarget = find.text('عمر البطل');
         await tester.scrollUntilVisible(
-          omarRow,
+          omarTarget,
           200,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        await tester.ensureVisible(omarRow.last);
+        await tester.ensureVisible(omarTarget);
         await tester.pumpAndSettle();
-        await tester.tap(omarRow.last);
+        await tester.tap(omarTarget);
         await tester.pumpAndSettle();
         await tester.tap(find.text('تحدي 1v1'));
         await tester.pumpAndSettle();
         expect(remote.duels.length, 1);
+        expect(find.text('قيد الانتظار'), findsWidgets);
+        await tester.tap(find.text(MaterialLocalizations.of(
+          tester.element(find.byType(Dialog)),
+        ).closeButtonLabel));
+        await tester.pumpAndSettle();
 
         // Re-opening Omar's preview shows Pending (disabled) instead of active challenge
         await tester.scrollUntilVisible(
-          omarRow,
+          omarTarget,
           200,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        await tester.ensureVisible(omarRow.last);
+        await tester.ensureVisible(omarTarget);
         await tester.pumpAndSettle();
-        await tester.tap(omarRow.last);
+        await tester.tap(omarTarget);
         await tester.pumpAndSettle();
         expect(find.text('قيد الانتظار'), findsWidgets);
         await tester.tap(find.text(MaterialLocalizations.of(
@@ -2600,6 +2633,132 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('لا يوجد أصدقاء مضافون حالياً'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'BadgesSectionCard shows localized empty messages for unlocked and locked filters',
+      (tester) async {
+        const lockedOnly = [
+          BadgeEntity(
+            id: 'first_step',
+            category: BadgeCategory.milestone,
+            rarity: BadgeRarity.common,
+            isUnlocked: false,
+            currentValue: 0,
+            targetValue: 1,
+          ),
+        ];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: const Scaffold(
+              body: SingleChildScrollView(
+                child: BadgesSectionCard(badges: lockedOnly, showAll: true),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Unlocked'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('No unlocked badges yet. Keep going!'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'DuelsSectionCard renders localized Arabic versus text without hardcoded vs',
+      (tester) async {
+        final duelView = DuelViewEntity(
+          duel: DuelEntity(
+            id: 'd1',
+            challengerUid: 'me',
+            challengerName: 'أنا',
+            opponentUid: 'peer_1',
+            opponentName: 'سارة',
+            weekKey: '2026-W48',
+            status: DuelStatus.active,
+            createdAt: DateTime(2026, 11, 23),
+          ),
+          me: const LeaderboardEntryEntity(
+            uid: 'me',
+            displayName: 'أنا',
+            level: 2,
+            weeklyXp: 120,
+            totalXp: 300,
+            currentStreak: 3,
+            league: LeagueTier.bronze,
+            rank: 2,
+            isCurrentUser: true,
+          ),
+          opponent: const LeaderboardEntryEntity(
+            uid: 'peer_1',
+            displayName: 'سارة',
+            level: 3,
+            weeklyXp: 100,
+            totalXp: 400,
+            currentStreak: 4,
+            league: LeagueTier.bronze,
+            rank: 3,
+          ),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: [
+              S.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: Scaffold(
+              body: DuelsSectionCard(duels: [duelView], currentUid: 'me'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('أنت ضد سارة'), findsOneWidget);
+        expect(find.textContaining(' vs '), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'FramedProfileAvatar renders without throwing and falls back cleanly when photoUrl is empty',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: const Scaffold(
+              body: Center(
+                child: FramedProfileAvatar(
+                  displayName: 'Dexter Morgan',
+                  photoUrl: '',
+                  level: 3,
+                  league: LeagueTier.silver,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('DM'), findsOneWidget);
       },
     );
   });

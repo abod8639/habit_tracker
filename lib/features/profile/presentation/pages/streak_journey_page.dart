@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/my_app_bar.dart';
@@ -30,16 +31,6 @@ class _StreakJourneyPageState extends ConsumerState<StreakJourneyPage> {
   final FocusNode _focusNode = FocusNode();
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        ref.read(profileNotifierProvider.notifier).refreshProfile();
-      }
-    });
-  }
-
-  @override
   void dispose() {
     _focusNode.dispose();
     super.dispose();
@@ -50,13 +41,24 @@ class _StreakJourneyPageState extends ConsumerState<StreakJourneyPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = S.of(context);
-    final asyncVal = ref.watch(profileNotifierProvider);
-    final state = asyncVal.value ?? const ProfileState();
 
-    final bool isInitialLoading =
-        state.bundle == null && (asyncVal.isLoading || state.isLoading);
-    final bool isFatalError =
-        state.bundle == null && (asyncVal.hasError || state.hasError);
+    final bool isInitialLoading = ref.watch(
+      profileNotifierProvider.select((asyncVal) {
+        final state = asyncVal.value;
+        return state?.bundle == null &&
+            (asyncVal.isLoading || (state?.isLoading ?? false));
+      }),
+    );
+    final bool isFatalError = ref.watch(
+      profileNotifierProvider.select((asyncVal) {
+        final state = asyncVal.value;
+        return state?.bundle == null &&
+            (asyncVal.hasError || (state?.hasError ?? false));
+      }),
+    );
+    final profile = ref.watch(
+      profileNotifierProvider.select((s) => s.value?.bundle?.profile),
+    );
 
     return KeyboardListener(
       autofocus: true,
@@ -95,23 +97,55 @@ class _StreakJourneyPageState extends ConsumerState<StreakJourneyPage> {
               else if (isFatalError)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Center(
-                    child: NeumorphicButton(
-                      text: l10n.retry,
-                      width: 160,
-                      height: 48,
-                      onPressed: () => ref
-                          .read(profileNotifierProvider.notifier)
-                          .refreshProfile(),
-                    ),
+                  child: Consumer(
+                    builder: (context, ref, _) {
+                      final activeFailure = ref.watch(
+                        profileNotifierProvider.select(
+                          (s) => s.value?.activeFailure,
+                        ),
+                      );
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.error_outline_rounded,
+                                size: 56,
+                                color: colorScheme.error,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                kReleaseMode
+                                    ? l10n.somethingWentWrong
+                                    : (activeFailure?.toMessage() ??
+                                          l10n.unexpectedError),
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge,
+                              ),
+                              const SizedBox(height: 20),
+                              NeumorphicButton(
+                                text: l10n.retry,
+                                width: 160,
+                                height: 48,
+                                onPressed: () => ref
+                                    .read(profileNotifierProvider.notifier)
+                                    .refreshProfile(),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 )
-              else if (state.bundle != null) ...[
+              else if (profile != null) ...[
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     child: _HeroStreakHeader(
-                      currentStreak: state.bundle!.profile.currentStreak,
+                      currentStreak: profile.currentStreak,
                     ),
                   ),
                 ),
@@ -122,7 +156,7 @@ class _StreakJourneyPageState extends ConsumerState<StreakJourneyPage> {
                   ),
                   sliver: _StreakGridSliver(
                     items: StreakSectionCard.buildOrderedStreakItems(
-                      state.bundle!.profile.streakMilestones,
+                      profile.streakMilestones,
                     ),
                   ),
                 ),

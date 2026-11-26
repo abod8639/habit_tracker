@@ -17,11 +17,13 @@ import 'profile_ui_helpers.dart';
 /// milestone silhouette, and unlocked gold-rimmed cosmic medallions.
 class StreakSectionCard extends StatelessWidget {
   final int currentStreak;
+  final int? bestStreak;
   final List<BadgeEntity> milestones;
 
   const StreakSectionCard({
     super.key,
     required this.currentStreak,
+    this.bestStreak,
     required this.milestones,
   });
 
@@ -62,6 +64,13 @@ class StreakSectionCard extends StatelessWidget {
                       color: const Color(0xFFFF6D00),
                       iconSize: 14,
                     ),
+                    if (bestStreak != null && bestStreak! > currentStreak) ...[
+                      const SizedBox(width: 6),
+                      NeuChip(
+                        label: '${l10n.profileBestStreak}: ${l10n.streakDayShort(bestStreak!)}',
+                        color: const Color(0xFF10B981),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -95,7 +104,9 @@ class StreakSectionCard extends StatelessWidget {
           const SizedBox(height: 16),
 
           SizedBox(
-            height: 175,
+            height:
+                175 *
+                MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35),
             child: ListView.separated(padding: EdgeInsets.only(top: 8),
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
@@ -275,7 +286,7 @@ class StreakSectionCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      formatShortDate(milestone.unlockedAt!),
+                      formatShortDate(milestone.unlockedAt!, context),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -297,7 +308,16 @@ class StreakSectionCard extends StatelessWidget {
     );
   }
 
-  static String formatShortDate(DateTime date) {
+  static String formatShortDate(DateTime date, [BuildContext? context]) {
+    if (context != null) {
+      final localizations = Localizations.of<MaterialLocalizations>(
+        context,
+        MaterialLocalizations,
+      );
+      if (localizations != null) {
+        return localizations.formatShortDate(date);
+      }
+    }
     final yr = (date.year % 100).toString().padLeft(2, '0');
     return '${date.month}/${date.day}/$yr';
   }
@@ -336,9 +356,9 @@ class _StreakCarouselItem extends StatelessWidget {
         ? l10n.streakMysteryTitle
         : meta.title;
 
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
+      borderRadius: AppRadius.wellRadius,
       child: SizedBox(
         width: 100,
         child: Column(
@@ -365,7 +385,10 @@ class _StreakCarouselItem extends StatelessWidget {
             const SizedBox(height: 2),
             if (milestone.isUnlocked && milestone.unlockedAt != null)
               Text(
-                StreakSectionCard.formatShortDate(milestone.unlockedAt!),
+                StreakSectionCard.formatShortDate(
+                  milestone.unlockedAt!,
+                  context,
+                ),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

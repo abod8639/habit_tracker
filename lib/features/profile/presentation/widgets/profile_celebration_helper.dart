@@ -111,7 +111,10 @@ abstract final class ProfileCelebrationHelper {
           _dismissEntry(entry);
           if (context.mounted) {
             try {
-              context.push(AppRoutes.profile);
+              final currentLoc = GoRouterState.of(context).matchedLocation;
+              if (currentLoc != AppRoutes.profile) {
+                context.push(AppRoutes.profile);
+              }
             } catch (_) {}
           }
         },

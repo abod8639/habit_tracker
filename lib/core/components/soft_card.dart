@@ -90,13 +90,48 @@ class SoftCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      card = GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: card,
-      );
+      return _TappableCardWrapper(onTap: onTap!, child: card);
     }
 
     return card;
+  }
+}
+
+class _TappableCardWrapper extends StatefulWidget {
+  final VoidCallback onTap;
+  final Widget child;
+
+  const _TappableCardWrapper({required this.onTap, required this.child});
+
+  @override
+  State<_TappableCardWrapper> createState() => _TappableCardWrapperState();
+}
+
+class _TappableCardWrapperState extends State<_TappableCardWrapper> {
+  bool _isPressed = false;
+
+  void _setPressed(bool value) {
+    if (_isPressed == value) return;
+    setState(() => _isPressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        onTap: widget.onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedScale(
+          scale: _isPressed ? 0.985 : 1.0,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOutCubic,
+          child: widget.child,
+        ),
+      ),
+    );
   }
 }

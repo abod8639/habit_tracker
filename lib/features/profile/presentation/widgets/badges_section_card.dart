@@ -86,6 +86,150 @@ class BadgesSectionCard extends StatefulWidget {
     );
   }
 
+  /// Opens the detailed Neumorphic modal for a single [badge].
+  static void showBadgeDetails(BuildContext context, BadgeEntity badge) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final l10n = S.of(context);
+    final meta = ProfileUiHelpers.badgeMeta(context, badge.id);
+    final rarityColor = ProfileUiHelpers.rarityColor(badge.rarity);
+    final rarityLabel = ProfileUiHelpers.rarityLabel(context, badge.rarity);
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 360),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.dialogRadius,
+            gradient: ThemeUtils.softGradient(
+              baseColor: theme.cardColor,
+              isDark: isDark,
+            ),
+            border: Border.all(
+              color: badge.isUnlocked
+                  ? rarityColor.withValues(alpha: isDark ? 0.50 : 0.35)
+                  : ThemeUtils.subtleBorderColor(isDark),
+              width: 1.4,
+            ),
+            boxShadow: AppShadows.softCard(isDark: isDark),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgBadgeEmblem(
+                svgPath: meta.svgPath,
+                accentColor: rarityColor,
+                size: 96,
+                isUnlocked: badge.isUnlocked,
+                progress: badge.progress,
+                showProgressRing: !badge.isUnlocked,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                meta.title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                alignment: WrapAlignment.center,
+                children: [
+                  NeuChip(label: rarityLabel, color: rarityColor),
+                  SvgNeuPill(
+                    label: badge.isUnlocked
+                        ? l10n.badgeUnlockedStatus
+                        : l10n.badgeLockedStatus,
+                    svgPath: badge.isUnlocked
+                        ? 'assets/svg/badges/badge_perfect_day.svg'
+                        : ProfileUiHelpers.lockSvg,
+                    color: badge.isUnlocked
+                        ? const Color(0xFF10B981)
+                        : theme.colorScheme.onSurfaceVariant,
+                    iconSize: 14,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                meta.description,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.badgeProgressLabel(
+                      badge.currentValue,
+                      badge.targetValue,
+                    ),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: rarityColor,
+                    ),
+                  ),
+                  Text(
+                    '${(badge.progress * 100).round()}%',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: rarityColor,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              NeumorphicProgressBar(
+                value: badge.progress,
+                height: 8,
+                accentColor: rarityColor,
+              ),
+              if (badge.isUnlocked && badge.unlockedAt != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _formatUnlockedDate(context, badge.unlockedAt!),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(
+                  MaterialLocalizations.of(dialogContext).closeButtonLabel,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String _formatUnlockedDate(BuildContext context, DateTime date) {
+    final localizations = Localizations.of<MaterialLocalizations>(
+      context,
+      MaterialLocalizations,
+    );
+    if (localizations != null) {
+      return localizations.formatMediumDate(date);
+    }
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '${date.year}-$m-$d';
+  }
+
   /// Orders unlocked badges first (highest rarity first), followed by
   /// closest-to-unlock locked badges (highest progress first).
   static List<BadgeEntity> sortForDisplay(List<BadgeEntity> badges) {
@@ -263,7 +407,9 @@ class _BadgesSectionCardState extends State<BadgesSectionCard> {
             _buildEmptyState(theme, l10n.badgeLockedStatus)
           else
             SizedBox(
-              height: 170,
+              height:
+                  170 *
+                  MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35),
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 scrollDirection: Axis.horizontal,
@@ -278,7 +424,8 @@ class _BadgesSectionCardState extends State<BadgesSectionCard> {
                       width: 128,
                       child: _BadgeTile(
                         badge: badge,
-                        onTap: () => _showBadgeDetails(context, badge),
+                        onTap: () =>
+                            BadgesSectionCard.showBadgeDetails(context, badge),
                       ),
                     );
                   }
@@ -358,8 +505,10 @@ class _BadgesSectionCardState extends State<BadgesSectionCard> {
             _buildEmptyState(
               theme,
               _filterIndex == 1
-                  ? l10n.badgeLockedStatus
-                  : l10n.badgeUnlockedStatus,
+                  ? l10n.badgesEmptyUnlocked
+                  : (_filterIndex == 2
+                        ? l10n.badgesEmptyLocked
+                        : l10n.badgeLockedStatus),
             )
           else
             LayoutBuilder(
@@ -378,7 +527,8 @@ class _BadgesSectionCardState extends State<BadgesSectionCard> {
                       width: itemWidth,
                       child: _BadgeTile(
                         badge: badge,
-                        onTap: () => _showBadgeDetails(context, badge),
+                        onTap: () =>
+                            BadgesSectionCard.showBadgeDetails(context, badge),
                       ),
                     );
                   }).toList(),
@@ -402,149 +552,6 @@ class _BadgesSectionCardState extends State<BadgesSectionCard> {
         ),
       ),
     );
-  }
-
-  void _showBadgeDetails(BuildContext context, BadgeEntity badge) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final l10n = S.of(context);
-    final meta = ProfileUiHelpers.badgeMeta(context, badge.id);
-    final rarityColor = ProfileUiHelpers.rarityColor(badge.rarity);
-    final rarityLabel = ProfileUiHelpers.rarityLabel(context, badge.rarity);
-
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 360),
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.dialogRadius,
-            gradient: ThemeUtils.softGradient(
-              baseColor: theme.cardColor,
-              isDark: isDark,
-            ),
-            border: Border.all(
-              color: badge.isUnlocked
-                  ? rarityColor.withValues(alpha: isDark ? 0.50 : 0.35)
-                  : ThemeUtils.subtleBorderColor(isDark),
-              width: 1.4,
-            ),
-            boxShadow: AppShadows.softCard(isDark: isDark),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SvgBadgeEmblem(
-                svgPath: meta.svgPath,
-                accentColor: rarityColor,
-                size: 96,
-                isUnlocked: badge.isUnlocked,
-                progress: badge.progress,
-                showProgressRing: !badge.isUnlocked,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                meta.title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                alignment: WrapAlignment.center,
-                children: [
-                  NeuChip(label: rarityLabel, color: rarityColor),
-                  SvgNeuPill(
-                    label: badge.isUnlocked
-                        ? l10n.badgeUnlockedStatus
-                        : l10n.badgeLockedStatus,
-                    svgPath: badge.isUnlocked
-                        ? 'assets/svg/badges/badge_perfect_day.svg'
-                        : ProfileUiHelpers.lockSvg,
-                    color: badge.isUnlocked
-                        ? const Color(0xFF10B981)
-                        : theme.colorScheme.onSurfaceVariant,
-                    iconSize: 14,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                meta.description,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.badgeProgressLabel(
-                      badge.currentValue,
-                      badge.targetValue,
-                    ),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: rarityColor,
-                    ),
-                  ),
-                  Text(
-                    '${(badge.progress * 100).round()}%',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: rarityColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              NeumorphicProgressBar(
-                value: badge.progress,
-                height: 8,
-                accentColor: rarityColor,
-              ),
-              if (badge.isUnlocked && badge.unlockedAt != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _formatUnlockedDate(context, badge.unlockedAt!),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(
-                  MaterialLocalizations.of(dialogContext).closeButtonLabel,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _formatUnlockedDate(BuildContext context, DateTime date) {
-    final localizations = Localizations.of<MaterialLocalizations>(
-      context,
-      MaterialLocalizations,
-    );
-    if (localizations != null) {
-      return localizations.formatMediumDate(date);
-    }
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    return '${date.year}-$m-$d';
   }
 }
 

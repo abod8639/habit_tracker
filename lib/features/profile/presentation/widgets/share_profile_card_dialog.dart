@@ -24,7 +24,6 @@ class ShareProfileCardDialog extends StatelessWidget {
 
   void _copySummary(BuildContext context) {
     final l10n = S.of(context);
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final leagueMeta = ProfileUiHelpers.leagueMeta(context, profile.league);
     final titleMeta = ProfileUiHelpers.titleMeta(
       context,
@@ -34,20 +33,20 @@ class ShareProfileCardDialog extends StatelessWidget {
         ? profile.friendCode!
         : '';
 
-    final codeLineAr = code.isNotEmpty ? '\n🤝 كود الصديق للمنافسة: $code' : '';
-    final codeLineEn = code.isNotEmpty
-        ? '\n🤝 Add me with Friend Code: $code'
+    final codeLine = code.isNotEmpty
+        ? l10n.profileShareSummaryFriendLine(code)
         : '';
-
-    final text = isAr
-        ? '''🏆 ${profile.displayName} — ${titleMeta.title}
-🎖️ ${leagueMeta.title} • ${l10n.profileLevelLabel(profile.level)}
-⚡ ${profile.weeklyXp} XP أسبوعياً | ${profile.totalXp} XP إجمالي
-🔥 السلسلة الحالية: ${profile.currentStreak} يوم (الأفضل: ${profile.bestStreak})$codeLineAr'''
-        : '''🏆 ${profile.displayName} — ${titleMeta.title}
-🎖️ ${leagueMeta.title} • ${l10n.profileLevelLabel(profile.level)}
-⚡ ${profile.weeklyXp} Weekly XP | ${profile.totalXp} Total XP
-🔥 Streak: ${profile.currentStreak}d (Best: ${profile.bestStreak}d)$codeLineEn''';
+    final baseText = l10n.profileShareSummaryText(
+      profile.displayName,
+      titleMeta.title,
+      leagueMeta.title,
+      l10n.profileLevelLabel(profile.level),
+      profile.weeklyXp,
+      profile.totalXp,
+      profile.currentStreak,
+      profile.bestStreak,
+    );
+    final text = '$baseText$codeLine';
 
     Clipboard.setData(ClipboardData(text: text));
     Navigator.of(context).pop();

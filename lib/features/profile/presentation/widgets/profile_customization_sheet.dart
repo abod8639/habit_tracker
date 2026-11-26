@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
 import 'package:habit_tracker/core/components/neumorphic_input.dart';
+import 'package:habit_tracker/core/components/neumorphic_switch.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -62,6 +63,8 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
   late List<String> _pinnedIds;
   late bool _isPrivate;
   bool _isSaving = false;
+  String? _feedbackMessage;
+  bool _feedbackIsError = false;
 
   @override
   void initState() {
@@ -102,21 +105,35 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
 
   Future<void> _submit() async {
     if (_isSaving) return;
-    setState(() => _isSaving = true);
+    setState(() {
+      _isSaving = true;
+      _feedbackMessage = null;
+    });
     final ok = await widget.onSave(
       bio: _bioController.text.trim(),
       equippedTitleId: _selectedTitleId,
       equippedFrameId: _selectedFrameId,
       resetFrameToAuto: _selectedFrameId == null,
       pinnedBadgeIds: _pinnedIds,
-      isPrivate: _isPrivate,
+      isPrivate: widget.profile.isGuest ? false : _isPrivate,
     );
     if (!mounted) return;
     if (ok) {
       Navigator.of(context).pop(true);
     } else {
-      setState(() => _isSaving = false);
+      setState(() {
+        _isSaving = false;
+        _feedbackMessage = S.of(context).somethingWentWrong;
+        _feedbackIsError = true;
+      });
     }
+  }
+
+  void _showLockedHint(String requirement) {
+    setState(() {
+      _feedbackMessage = S.of(context).profileLockedItemHint(requirement);
+      _feedbackIsError = false;
+    });
   }
 
   @override
@@ -179,6 +196,12 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                         ),
                       ),
                     ),
+                    IconButton(
+                      onPressed: _isSaving
+                          ? null
+                          : () => Navigator.of(context).pop(false),
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                    ),
                   ],
                 ),
               ),
@@ -188,76 +211,142 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                   children: [
                     // ── Account Privacy ──
-                    NeuSurface(
-                      borderRadius: AppRadius.cardRadius,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: (_isPrivate
-                                      ? const Color(0xFFF59E0B)
-                                      : const Color(0xFF10B981))
-                                  .withValues(alpha: 0.16),
-                            ),
-                            child: Icon(
-                              _isPrivate
-                                  ? Icons.lock_rounded
-                                  : Icons.public_rounded,
-                              color: _isPrivate
-                                  ? const Color(0xFFF59E0B)
-                                  : const Color(0xFF10B981),
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _isPrivate
-                                      ? l10n.profilePrivateAccount
-                                      : l10n.profilePublicAccount,
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                    if (widget.profile.isGuest)
+                      NeuSurface(
+                        depth: NeuDepth.inset,
+                        borderRadius: AppRadius.cardRadius,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.14,
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _isPrivate
-                                      ? l10n.profilePrivateAccountDesc
-                                      : l10n.profilePublicAccountDesc,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
+                              ),
+                              child: Icon(
+                                Icons.public_rounded,
+                                color: colorScheme.primary,
+                                size: 18,
+                              ),
                             ),
-                          ),
-                          Switch.adaptive(
-                            value: _isPrivate,
-                            activeTrackColor: const Color(0xFFF59E0B),
-                            activeThumbColor: Colors.white,
-                            onChanged: (val) => setState(() => _isPrivate = val),
-                          ),
-                        ],
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.profilePrivacyTitle,
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.profileGuestPrivacyNote,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      NeuSurface(
+                        borderRadius: AppRadius.cardRadius,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: (_isPrivate
+                                        ? const Color(0xFFF59E0B)
+                                        : const Color(0xFF10B981))
+                                    .withValues(alpha: 0.16),
+                              ),
+                              child: Icon(
+                                _isPrivate
+                                    ? Icons.lock_rounded
+                                    : Icons.public_rounded,
+                                color: _isPrivate
+                                    ? const Color(0xFFF59E0B)
+                                    : const Color(0xFF10B981),
+                                size: 18,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _isPrivate
+                                        ? l10n.profilePrivateAccount
+                                        : l10n.profilePublicAccount,
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    _isPrivate
+                                        ? l10n.profilePrivateAccountDesc
+                                        : l10n.profilePublicAccountDesc,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            NeumorphicSwitch(
+                              value: _isPrivate,
+                              activeColor: const Color(0xFFF59E0B),
+                              onChanged: (val) =>
+                                  setState(() => _isPrivate = val),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 18),
 
                     // ── Bio / Motto ──
-                    Text(
-                      l10n.profileBioLabel,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          l10n.profileBioLabel,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _bioController,
+                          builder: (_, value, _) => Text(
+                            '${value.text.length}/${ProfileCustomization.maxBioLength}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     NeumorphicInput(
@@ -360,8 +449,15 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                           final selected = _selectedFrameId == frame.id;
                           return GestureDetector(
                             onTap: unlocked
-                                ? () => setState(() => _selectedFrameId = frame.id)
-                                : null,
+                                ? () => setState(() {
+                                    _selectedFrameId = frame.id;
+                                    _feedbackMessage = null;
+                                  })
+                                : () => _showLockedHint(
+                                    l10n.profileFrameRequiredLevel(
+                                      frame.requiredLevel,
+                                    ),
+                                  ),
                             child: NeuSurface(
                               depth: selected ? NeuDepth.raised : NeuDepth.inset,
                               highlighted: selected,
@@ -458,10 +554,11 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                             highlighted: selected,
                             accentColor: meta.color,
                             onTap: unlocked
-                                ? () => setState(
-                                    () => _selectedTitleId = titleSpec.id,
-                                  )
-                                : null,
+                                ? () => setState(() {
+                                    _selectedTitleId = titleSpec.id;
+                                    _feedbackMessage = null;
+                                  })
+                                : () => _showLockedHint(meta.requirement),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 10,
@@ -607,6 +704,34 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                   ],
                 ),
               ),
+              if (_feedbackMessage != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: AppRadius.wellRadius,
+                      color: (_feedbackIsError
+                              ? colorScheme.error
+                              : colorScheme.primary)
+                          .withValues(alpha: 0.12),
+                    ),
+                    child: Text(
+                      _feedbackMessage!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: _feedbackIsError
+                            ? colorScheme.error
+                            : colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                 child: Row(

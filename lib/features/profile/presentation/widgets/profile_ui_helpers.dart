@@ -743,9 +743,25 @@ class FramedProfileAvatar extends StatelessWidget {
         : frame.gradientColors;
     final Color glow = frame.id == 'classic' ? leagueMeta.color : frame.glowColor;
     final double padding = (size * 0.045).clamp(2.0, 4.5);
-    final double radius = (size - padding * 2) / 2;
+    final double innerDiameter = size - padding * 2;
     final cleanPhotoUrl = photoUrl?.trim();
     final hasPhoto = cleanPhotoUrl != null && cleanPhotoUrl.isNotEmpty;
+
+    Widget buildInitialsFallback() {
+      return Center(
+        child: Text(
+          ProfileUiHelpers.initialsFor(displayName),
+          style:
+              (size >= 60
+                      ? theme.textTheme.titleLarge
+                      : theme.textTheme.labelLarge)
+                  ?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: glow,
+                  ),
+        ),
+      );
+    }
 
     return SizedBox(
       width: size,
@@ -771,28 +787,27 @@ class FramedProfileAvatar extends StatelessWidget {
                 spread: 0.25,
               ),
             ),
-            child: CircleAvatar(
-              radius: radius,
-              backgroundColor: ThemeUtils.debossedSurfaceColor(
-                theme.cardColor,
-                isDark,
+            child: Container(
+              width: innerDiameter,
+              height: innerDiameter,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: ThemeUtils.debossedSurfaceColor(
+                  theme.cardColor,
+                  isDark,
+                ),
               ),
-              backgroundImage: hasPhoto
-                  ? CachedNetworkImageProvider(cleanPhotoUrl)
-                  : null,
-              child: !hasPhoto
-                  ? Text(
-                      ProfileUiHelpers.initialsFor(displayName),
-                      style:
-                          (size >= 60
-                                  ? theme.textTheme.titleLarge
-                                  : theme.textTheme.labelLarge)
-                              ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: glow,
-                              ),
+              clipBehavior: Clip.antiAlias,
+              child: hasPhoto
+                  ? CachedNetworkImage(
+                      imageUrl: cleanPhotoUrl,
+                      fit: BoxFit.cover,
+                      width: innerDiameter,
+                      height: innerDiameter,
+                      placeholder: (_, _) => buildInitialsFallback(),
+                      errorWidget: (_, _, _) => buildInitialsFallback(),
                     )
-                  : null,
+                  : buildInitialsFallback(),
             ),
           ),
           if (showLeagueCrest)

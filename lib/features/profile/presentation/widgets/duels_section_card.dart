@@ -113,7 +113,10 @@ class _DuelsSectionCardState extends State<DuelsSectionCard> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '${l10n.competitorCompareYou} vs ${view.opponent.displayName}',
+                                  l10n.competitorVersus(
+                                    l10n.competitorCompareYou,
+                                    view.opponent.displayName,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.titleSmall?.copyWith(
