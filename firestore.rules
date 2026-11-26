@@ -49,7 +49,7 @@ service cloud.firestore {
     //          - updatedAt: timestamp (required, must equal request.time)
     //
     //    1d. Subcollection: users/{uid}/settings
-    //        Document ID: 'theme' | 'ai'
+    //        Document ID: 'theme' | 'ai' | 'profile'
     //        Access: Owner-only read, delete; create/update restricted to known settingId schemas
     //        Fields for 'theme':
     //          - themeName: string (required, 1..64 chars)
@@ -59,6 +59,13 @@ service cloud.firestore {
     //          - updatedAt: timestamp (required, must equal request.time)
     //        Fields for 'ai':
     //          - apiKey: string (required, <= 512 chars)
+    //          - updatedAt: timestamp (required, must equal request.time)
+    //        Fields for 'profile':
+    //          - bio: string | null (optional, 0..80 chars)
+    //          - equippedTitleId: string | null (optional, 1..64 chars)
+    //          - equippedFrameId: string | null (optional, 1..64 chars)
+    //          - pinnedBadgeIds: list (optional, <= 3 strings of 1..64 chars)
+    //          - isPrivate: bool (optional)
     //          - updatedAt: timestamp (required, must equal request.time)
     //
     //    1e. Subcollection: users/{uid}/badges
@@ -70,6 +77,13 @@ service cloud.firestore {
     //          - rarity: string (required, one of ['common', 'rare', 'epic', 'legendary'])
     //          - unlockedAt: timestamp (required, immutable after creation)
     //          - updatedAt: timestamp (required, must equal request.time)
+    //
+    //    1f. Subcollection: users/{uid}/rivals
+    //        Document ID: {rivalUid} (1..128 chars, must not equal {uid})
+    //        Access: Owner-only read, create, update, delete
+    //        Fields:
+    //          - rivalUid: string (required, must equal {rivalUid})
+    //          - addedAt: timestamp (required, must equal request.time)
     //
     //    Note: Subcollections under users/{uid} intentionally do not require parent
     //    users/{uid} existence because theme, AI settings, and habitHistory may be
@@ -90,6 +104,53 @@ service cloud.firestore {
     //      - bestStreak: int (required, 0..10000)
     //      - league: string (required, one of ['bronze', 'silver', 'gold', 'platinum', 'diamond'])
     //      - unlockedBadgesCount: int (required, 0..100)
+    //      - bio: string | null (optional, 0..120 chars; app caps at 80)
+    //      - equippedTitleId: string | null (optional, 1..64 chars)
+    //      - equippedFrameId: string | null (optional, 1..64 chars)
+    //      - pinnedBadgeIds: list (optional, <= 3 strings of 1..64 chars)
+    //      - friendCode: string | null (optional, 4..16 chars)
+    //      - cheerCount: int (optional, 0..1000000)
+    //      - lastWeekRank: int | null (optional, 1..1000000)
+    //      - isPrivate: bool (optional)
+    //      - updatedAt: timestamp (required, must equal request.time)
+    //
+    //    2a. Subcollection: public_profiles/{uid}/cheers
+    //        Document ID: {cheerId} (must equal {senderUid}_{dateKey})
+    //        Access: Read by any authenticated user; create by authenticated non-owner; update/delete forbidden
+    //        Fields:
+    //          - senderUid: string (required, must equal request.auth.uid)
+    //          - dateKey: string (required, format YYYY-MM-DD)
+    //          - createdAt: timestamp (required, must equal request.time)
+    //
+    // 3. Collection: duels
+    //    Document ID: {duelId} (1..128 chars)
+    //    Access: Read by participants only; create by challenger; update (accept/decline) by opponent; delete forbidden
+    //    Fields:
+    //      - id: string (required, immutable, must equal {duelId})
+    //      - challengerUid: string (required, immutable, must equal request.auth.uid on create)
+    //      - challengerName: string (required, immutable, 1..80 chars)
+    //      - opponentUid: string (required, immutable, 1..128 chars, must not equal challengerUid)
+    //      - opponentName: string (required, immutable, 1..80 chars)
+    //      - participants: list (required, immutable, size 2: [challengerUid, opponentUid])
+    //      - weekKey: string (required, immutable, format YYYY-WNN)
+    //      - status: string (required, 'pending' on create; 'active' | 'declined' on opponent update)
+    //      - createdAt: timestamp (required, immutable, must equal request.time)
+    //      - updatedAt: timestamp (required, must equal request.time)
+    //
+    // 4. Collection: friend_requests
+    //    Document ID: {requestId} (1..128 chars, e.g. {senderUid}_{targetUid})
+    //    Access: Read/Delete by sender or target; create by sender; update (accept/decline) by target
+    //    Fields:
+    //      - id: string (required, immutable, 1..128 chars, must equal {requestId})
+    //      - senderUid: string (required, immutable, must equal request.auth.uid on create)
+    //      - senderName: string (required, immutable, 1..80 chars)
+    //      - senderPhotoUrl: string | null (optional, <= 1024 chars, valid url if non-empty)
+    //      - senderFriendCode: string (required, immutable, 4..16 chars)
+    //      - targetUid: string (required, immutable, 1..128 chars, must not equal request.auth.uid)
+    //      - targetName: string (required, immutable, 1..80 chars)
+    //      - targetFriendCode: string (required, immutable, 4..16 chars)
+    //      - status: string (required, 'pending' on create; 'accepted' | 'declined' on target update)
+    //      - createdAt: timestamp (required, immutable, must equal request.time)
     //      - updatedAt: timestamp (required, must equal request.time)
     //
     // ===============================================================
@@ -148,6 +209,15 @@ service cloud.firestore {
       return !(field in request.resource.data) ||
         (request.resource.data[field] is timestamp && request.resource.data[field] == request.time) ||
         (isUpdate && field in resource.data && request.resource.data[field] == resource.data[field]);
+    }
+
+    // Validate pinned badge IDs list (up to 3 non-empty strings of 1..64 chars)
+    function isValidPinnedBadgeIds(ids) {
+      return ids is list &&
+        ids.size() <= 3 &&
+        (ids.size() < 1 || validStringLength(ids[0], 1, 64)) &&
+        (ids.size() < 2 || validStringLength(ids[1], 1, 64)) &&
+        (ids.size() < 3 || validStringLength(ids[2], 1, 64));
     }
 
     // ===============================================================
@@ -263,6 +333,38 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
+    function isValidProfileSettings(data) {
+      return hasOnlyAllowedFields([
+          'bio',
+          'equippedTitleId',
+          'equippedFrameId',
+          'pinnedBadgeIds',
+          'isPrivate',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(['updatedAt']) &&
+        (!('bio' in data) || data.bio == null || validStringLength(data.bio, 0, 80)) &&
+        (!('equippedTitleId' in data) || data.equippedTitleId == null ||
+          validStringLength(data.equippedTitleId, 1, 64)) &&
+        (!('equippedFrameId' in data) || data.equippedFrameId == null ||
+          validStringLength(data.equippedFrameId, 1, 64)) &&
+        (!('pinnedBadgeIds' in data) || isValidPinnedBadgeIds(data.pinnedBadgeIds)) &&
+        (!('isPrivate' in data) || data.isPrivate is bool) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidRival(data, uid, rivalUid) {
+      return rivalUid != uid &&
+        validStringLength(rivalUid, 1, 128) &&
+        hasOnlyAllowedFields(['rivalUid', 'addedAt']) &&
+        hasRequiredFields(['rivalUid', 'addedAt']) &&
+        data.rivalUid is string &&
+        data.rivalUid == rivalUid &&
+        data.addedAt is timestamp &&
+        data.addedAt == request.time;
+    }
+
     function isValidUserBadge(data, badgeId, isUpdate) {
       return validStringLength(badgeId, 1, 64) &&
         hasOnlyAllowedFields(['id', 'category', 'rarity', 'unlockedAt', 'updatedAt']) &&
@@ -296,6 +398,14 @@ service cloud.firestore {
           'bestStreak',
           'league',
           'unlockedBadgesCount',
+          'bio',
+          'equippedTitleId',
+          'equippedFrameId',
+          'pinnedBadgeIds',
+          'friendCode',
+          'cheerCount',
+          'lastWeekRank',
+          'isPrivate',
           'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -339,6 +449,147 @@ service cloud.firestore {
         data.unlockedBadgesCount is int &&
         data.unlockedBadgesCount >= 0 &&
         data.unlockedBadgesCount <= 100 &&
+        (!('bio' in data) || data.bio == null || validStringLength(data.bio, 0, 120)) &&
+        (!('equippedTitleId' in data) || data.equippedTitleId == null ||
+          validStringLength(data.equippedTitleId, 1, 64)) &&
+        (!('equippedFrameId' in data) || data.equippedFrameId == null ||
+          validStringLength(data.equippedFrameId, 1, 64)) &&
+        (!('pinnedBadgeIds' in data) || isValidPinnedBadgeIds(data.pinnedBadgeIds)) &&
+        (!('friendCode' in data) || data.friendCode == null ||
+          validStringLength(data.friendCode, 4, 16)) &&
+        (!('cheerCount' in data) ||
+          (data.cheerCount is int && data.cheerCount >= 0 && data.cheerCount <= 1000000)) &&
+        (!('lastWeekRank' in data) || data.lastWeekRank == null ||
+          (data.lastWeekRank is int && data.lastWeekRank >= 1 && data.lastWeekRank <= 1000000)) &&
+        (!('isPrivate' in data) || data.isPrivate is bool) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidCheer(data, cheerId) {
+      return hasOnlyAllowedFields(['senderUid', 'dateKey', 'createdAt']) &&
+        hasRequiredFields(['senderUid', 'dateKey', 'createdAt']) &&
+        data.senderUid is string &&
+        data.senderUid == request.auth.uid &&
+        data.dateKey is string &&
+        data.dateKey.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+        cheerId == request.auth.uid + '_' + data.dateKey &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
+    function isValidDuelCreate(data, duelId) {
+      return validStringLength(duelId, 1, 128) &&
+        hasOnlyAllowedFields([
+          'id',
+          'challengerUid',
+          'challengerName',
+          'opponentUid',
+          'opponentName',
+          'participants',
+          'weekKey',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'challengerUid',
+          'challengerName',
+          'opponentUid',
+          'opponentName',
+          'participants',
+          'weekKey',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == duelId &&
+        data.challengerUid is string &&
+        data.challengerUid == request.auth.uid &&
+        validStringLength(data.opponentUid, 1, 128) &&
+        data.opponentUid != request.auth.uid &&
+        validStringLength(data.challengerName, 1, 80) &&
+        validStringLength(data.opponentName, 1, 80) &&
+        data.participants is list &&
+        data.participants.size() == 2 &&
+        data.participants[0] == data.challengerUid &&
+        data.participants[1] == data.opponentUid &&
+        data.weekKey is string &&
+        data.weekKey.matches("^\\d{4}-W\\d{2}$") &&
+        data.status == 'pending' &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidDuelUpdate(data) {
+      return request.auth.uid == resource.data.opponentUid &&
+        resource.data.status == 'pending' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        data.status is string &&
+        data.status in ['active', 'declined'] &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidFriendRequestCreate(data, requestId) {
+      return validStringLength(requestId, 1, 128) &&
+        hasOnlyAllowedFields([
+          'id',
+          'senderUid',
+          'senderName',
+          'senderPhotoUrl',
+          'senderFriendCode',
+          'targetUid',
+          'targetName',
+          'targetFriendCode',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'senderUid',
+          'senderName',
+          'senderFriendCode',
+          'targetUid',
+          'targetName',
+          'targetFriendCode',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == requestId &&
+        data.senderUid is string &&
+        data.senderUid == request.auth.uid &&
+        validStringLength(data.senderName, 1, 80) &&
+        (!('senderPhotoUrl' in data) || data.senderPhotoUrl == null ||
+          (validStringLength(data.senderPhotoUrl, 0, 1024) &&
+           (data.senderPhotoUrl.size() == 0 || isValidUrl(data.senderPhotoUrl)))) &&
+        validStringLength(data.senderFriendCode, 4, 16) &&
+        data.targetUid is string &&
+        validStringLength(data.targetUid, 1, 128) &&
+        data.targetUid != request.auth.uid &&
+        validStringLength(data.targetName, 1, 80) &&
+        validStringLength(data.targetFriendCode, 4, 16) &&
+        data.status is string &&
+        data.status == 'pending' &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidFriendRequestUpdate(data) {
+      return request.auth.uid == resource.data.targetUid &&
+        resource.data.status == 'pending' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        data.status is string &&
+        data.status in ['accepted', 'declined'] &&
         data.updatedAt is timestamp &&
         data.updatedAt == request.time;
     }
@@ -386,7 +637,8 @@ service cloud.firestore {
         allow read: if isOwner(uid);
         allow create, update: if isOwner(uid) &&
           ((settingId == 'theme' && isValidThemeSettings(request.resource.data)) ||
-           (settingId == 'ai' && isValidAiSettings(request.resource.data)));
+           (settingId == 'ai' && isValidAiSettings(request.resource.data)) ||
+           (settingId == 'profile' && isValidProfileSettings(request.resource.data)));
         allow delete: if isOwner(uid);
       }
 
@@ -395,6 +647,11 @@ service cloud.firestore {
         allow create: if isOwner(uid) && isValidUserBadge(request.resource.data, badgeId, false);
         allow update: if isOwner(uid) && isValidUserBadge(request.resource.data, badgeId, true);
         allow delete: if isOwner(uid);
+      }
+
+      match /rivals/{rivalUid} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidRival(request.resource.data, uid, rivalUid);
       }
     }
 
@@ -411,6 +668,42 @@ service cloud.firestore {
         uidNotModified() &&
         isValidPublicProfile(request.resource.data, uid);
       allow delete: if isOwner(uid);
+
+      match /cheers/{cheerId} {
+        allow read: if isAuthenticated();
+        allow create: if isAuthenticated() &&
+          request.auth.uid != uid &&
+          isValidCheer(request.resource.data, cheerId);
+        allow update, delete: if false;
+      }
+    }
+
+    // ===============================================================
+    // 1v1 Rival Duels: duels/{duelId}
+    // ===============================================================
+
+    match /duels/{duelId} {
+      allow read: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      allow create: if isAuthenticated() && isValidDuelCreate(request.resource.data, duelId);
+      allow update: if isAuthenticated() && isValidDuelUpdate(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Friend Requests: friend_requests/{requestId}
+    // ===============================================================
+
+    match /friend_requests/{requestId} {
+      allow read: if isAuthenticated() &&
+        (request.auth.uid == resource.data.senderUid || request.auth.uid == resource.data.targetUid);
+      allow create: if isAuthenticated() &&
+        request.auth.uid == request.resource.data.senderUid &&
+        isValidFriendRequestCreate(request.resource.data, requestId);
+      allow update: if isAuthenticated() &&
+        request.auth.uid == resource.data.targetUid &&
+        isValidFriendRequestUpdate(request.resource.data);
+      allow delete: if isAuthenticated() &&
+        (request.auth.uid == resource.data.senderUid || request.auth.uid == resource.data.targetUid);
     }
   }
 }
