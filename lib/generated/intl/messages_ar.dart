@@ -551,6 +551,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "frameRoyalCobalt": MessageLookupByLibrary.simpleMessage("الكوبالت الملكي"),
     "frameSolarFlare": MessageLookupByLibrary.simpleMessage("توهج الشمس"),
+    "frameVelvetBunny": MessageLookupByLibrary.simpleMessage("أرنب مخملي"),
     "friendRequestAccept": MessageLookupByLibrary.simpleMessage("قبول"),
     "friendRequestAcceptedSuccess": MessageLookupByLibrary.simpleMessage(
       "تم قبول دعوة الصداقة!",

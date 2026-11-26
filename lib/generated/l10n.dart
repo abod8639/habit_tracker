@@ -3822,6 +3822,16 @@ class S {
     return Intl.message('Classic', name: 'frameClassic', desc: '', args: []);
   }
 
+  /// `Velvet Bunny`
+  String get frameVelvetBunny {
+    return Intl.message(
+      'Velvet Bunny',
+      name: 'frameVelvetBunny',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Emerald Aura`
   String get frameEmeraldAura {
     return Intl.message(

@@ -533,6 +533,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "frameMythicPrism": MessageLookupByLibrary.simpleMessage("Mythic Prism"),
     "frameRoyalCobalt": MessageLookupByLibrary.simpleMessage("Royal Cobalt"),
     "frameSolarFlare": MessageLookupByLibrary.simpleMessage("Solar Flare"),
+    "frameVelvetBunny": MessageLookupByLibrary.simpleMessage("Velvet Bunny"),
     "friendRequestAccept": MessageLookupByLibrary.simpleMessage("Accept"),
     "friendRequestAcceptedSuccess": MessageLookupByLibrary.simpleMessage(
       "Friend request accepted!",
