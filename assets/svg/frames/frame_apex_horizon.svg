@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fah_rift1" x1="12" y1="14" x2="108" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="50%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <linearGradient id="fah_rift2" x1="106" y1="18" x2="14" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="50%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#7E22CE"/>
+    </linearGradient>
+  </defs>
+  <!-- Cosmic Rift Halo (inspired by The Anomaly) -->
+  <circle cx="60" cy="60" r="45.5" stroke="#A855F7" stroke-opacity="0.24" stroke-width="8"/>
+  <circle cx="60" cy="60" r="41.5" stroke="url(#fah_rift1)" stroke-width="2.8"/>
+  <!-- Outer fractured anomaly waves -->
+  <ellipse cx="60" cy="60" rx="50" ry="43" transform="rotate(-18 60 60)" stroke="url(#fah_rift2)" stroke-width="2" stroke-dasharray="14 5 7 4"/>
+  <ellipse cx="60" cy="60" rx="48" ry="44" transform="rotate(24 60 60)" stroke="url(#fah_rift1)" stroke-width="2.2" stroke-dasharray="18 6 9 5"/>
+  <!-- Shattered geometric horizon spikes -->
+  <path d="M18 32 L11 26 L21 24 Z" fill="#2DD4BF"/>
+  <path d="M102 28 L110 23 L105 34 Z" fill="#F472B6"/>
+  <path d="M16 86 L9 92 L20 94 Z" fill="#A855F7"/>
+  <path d="M104 88 L111 94 L99 95 Z" fill="#5EEAD4"/>
+  <!-- Bright anomaly stars -->
+  <path d="M60 8 L61.8 12.5 L66.5 14.3 L61.8 16.1 L60 20.8 L58.2 16.1 L53.5 14.3 L58.2 12.5 Z" fill="#FFFFFF"/>
+  <path d="M60 100 L61.5 103.5 L65 105 L61.5 106.5 L60 110 L58.5 106.5 L55 105 L58.5 103.5 Z" fill="#5EEAD4"/>
+  <circle cx="29" cy="18" r="1.6" fill="#F5D0FE"/>
+  <circle cx="92" cy="101" r="1.6" fill="#99F6E4"/>
+</svg>

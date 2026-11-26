@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bxi_bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="bxi_gold" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="50%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="url(#bxi_bg)" stroke="url(#bxi_gold)" stroke-width="3.2"/>
+  <path d="M14 32 C14 21 23 14 32 14 C41 14 50 21 50 32" stroke="#FDE047" stroke-width="2" fill="none"/>
+  <polygon points="32,16 38,28 50,32 38,36 32,48 26,36 14,32 26,28" fill="url(#bxi_gold)" stroke="#FFFBEB" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="4" fill="#1E1B4B"/>
+</svg>

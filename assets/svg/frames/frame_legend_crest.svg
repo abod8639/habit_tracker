@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="flc_gold" x1="14" y1="8" x2="106" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="45%" stop-color="#FACC15"/>
+      <stop offset="85%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <linearGradient id="flc_armor" x1="18" y1="20" x2="102" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="50%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="flc_crimson" x1="50" y1="10" x2="70" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCA5A5"/>
+      <stop offset="50%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+  </defs>
+  <!-- Golden-crimson aura -->
+  <circle cx="60" cy="60" r="45.5" stroke="#F59E0B" stroke-opacity="0.25" stroke-width="7"/>
+  <!-- Armored outer jaw arch (inspired by FISHBONES! crest) -->
+  <path d="M16 66 C13 38 30 14 60 12 C90 14 107 38 104 66" stroke="url(#flc_armor)" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="41.5" stroke="url(#flc_gold)" stroke-width="2.8"/>
+  <!-- Serrated golden crest teeth on upper inner arch -->
+  <path d="M23 44 L29 40 L27 49 L35 32 L38 40 L46 24 L50 32 L60 18 L70 32 L74 24 L82 40 L85 32 L93 49 L91 40 L97 44" stroke="url(#flc_gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Armored lower wing guards -->
+  <path d="M17 65 L10 73 L20 91 L35 98 L28 84 Z" fill="url(#flc_armor)" stroke="url(#flc_gold)" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M103 65 L110 73 L100 91 L85 98 L92 84 Z" fill="url(#flc_armor)" stroke="url(#flc_gold)" stroke-width="1.4" stroke-linejoin="round"/>
+  <!-- Top Crimson Sovereign Ruby -->
+  <polygon points="60,6 67,14 60,23 53,14" fill="url(#flc_crimson)" stroke="#FEF08A" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Bottom golden anchor diamond -->
+  <polygon points="60,98 65,104 60,111 55,104" fill="url(#flc_gold)" stroke="#FEF9C3" stroke-width="1"/>
+  <circle cx="24" cy="24" r="1.8" fill="#FEF08A"/>
+  <circle cx="96" cy="24" r="1.8" fill="#FEF08A"/>
+</svg>

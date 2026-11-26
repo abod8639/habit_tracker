@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fms_obs" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="50%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="fms_rune" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A5B4FC"/>
+      <stop offset="50%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <!-- Arcane glow aura (inspired by The Hexcore) -->
+  <circle cx="60" cy="60" r="46" stroke="#6366F1" stroke-opacity="0.24" stroke-width="7"/>
+  <!-- Dark obsidian rune ring -->
+  <circle cx="60" cy="60" r="44" stroke="url(#fms_obs)" stroke-width="6.5"/>
+  <circle cx="60" cy="60" r="41" stroke="url(#fms_rune)" stroke-width="1.6"/>
+  <circle cx="60" cy="60" r="47" stroke="#818CF8" stroke-opacity="0.45" stroke-width="1"/>
+  <!-- 8 Glowing Geometric Rune Seals -->
+  <polygon points="60,11 63.5,16 60,21 56.5,16" fill="#A5B4FC" stroke="#E0E7FF" stroke-width="0.9"/>
+  <polygon points="60,99 63.5,104 60,109 56.5,104" fill="#A5B4FC" stroke="#E0E7FF" stroke-width="0.9"/>
+  <polygon points="11,60 16,56.5 21,60 16,63.5" fill="#A5B4FC" stroke="#E0E7FF" stroke-width="0.9"/>
+  <polygon points="99,60 104,56.5 109,60 104,63.5" fill="#A5B4FC" stroke="#E0E7FF" stroke-width="0.9"/>
+  <!-- Diagonal Hex-Runes -->
+  <path d="M25 27 L31 25 L29 31 Z" fill="#38BDF8"/>
+  <path d="M95 27 L89 25 L91 31 Z" fill="#38BDF8"/>
+  <path d="M25 93 L31 95 L29 89 Z" fill="#38BDF8"/>
+  <path d="M95 93 L89 95 L91 89 Z" fill="#38BDF8"/>
+  <!-- Orbiting arcane sparks -->
+  <circle cx="42" cy="14" r="1.4" fill="#E0E7FF"/>
+  <circle cx="78" cy="14" r="1.4" fill="#E0E7FF"/>
+  <circle cx="42" cy="106" r="1.4" fill="#38BDF8"/>
+  <circle cx="78" cy="106" r="1.4" fill="#38BDF8"/>
+</svg>

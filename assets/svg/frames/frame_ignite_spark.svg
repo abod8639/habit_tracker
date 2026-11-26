@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fis_ring" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="45%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="fis_arc" x1="10" y1="14" x2="110" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15"/>
+      <stop offset="50%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft outer fire bloom -->
+  <circle cx="60" cy="60" r="44" stroke="#F97316" stroke-opacity="0.22" stroke-width="8"/>
+  <circle cx="60" cy="60" r="41.5" stroke="url(#fis_ring)" stroke-width="2.8"/>
+  <!-- Jagged crackling flame wisps around the ring (inspired by The Mark) -->
+  <path d="M18 52 C14 38 22 23 36 16 L32 22 C41 15 55 12 68 14 L63 18 C77 16 92 24 100 37" stroke="url(#fis_arc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M102 68 C106 83 96 98 81 105 L85 98 C74 105 60 108 46 105 L52 101 C37 101 23 93 17 80" stroke="url(#fis_arc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 24 C17 33 13 46 15 60 C13 71 17 82 25 90" stroke="#FACC15" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.85"/>
+  <path d="M94 24 C103 33 107 47 105 61 C107 72 103 83 95 91" stroke="#FB923C" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.85"/>
+  <!-- Top ignition spark crest -->
+  <path d="M60 7 L64 15 L71 13 L66 20 L60 18 L54 20 L49 13 L56 15 Z" fill="#FEF08A" stroke="#EA580C" stroke-width="1" stroke-linejoin="round"/>
+  <!-- Floating embers -->
+  <circle cx="21" cy="19" r="1.9" fill="#FEF08A"/>
+  <circle cx="99" cy="23" r="1.7" fill="#FB923C"/>
+  <circle cx="15" cy="74" r="1.6" fill="#FACC15"/>
+  <circle cx="104" cy="86" r="1.9" fill="#EF4444"/>
+  <circle cx="60" cy="108" r="1.8" fill="#FACC15"/>
+</svg>

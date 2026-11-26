@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bdl_bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C084FC"/>
+      <stop offset="50%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="bdl_gem" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D0FE"/>
+      <stop offset="50%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="url(#bdl_bg)" stroke="#F5D0FE" stroke-width="3"/>
+  <polygon points="32,12 49,26 32,52 15,26" fill="url(#bdl_gem)" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+  <polygon points="32,12 40,26 32,52 24,26" fill="#FFFFFF" fill-opacity="0.28"/>
+</svg>

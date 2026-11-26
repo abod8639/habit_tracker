@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="ffp_cyan" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="45%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="ffp_shard" x1="20" y1="10" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A5F3FC"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <!-- Electric cryo plasma bloom -->
+  <circle cx="60" cy="60" r="45" stroke="#06B6D4" stroke-opacity="0.26" stroke-width="7.5"/>
+  <circle cx="60" cy="60" r="41.5" stroke="url(#ffp_cyan)" stroke-width="3"/>
+  <!-- Swirling plasma arcs -->
+  <path d="M18 42 C25 22 45 11 66 13 C86 15 101 29 106 49" stroke="#67E8F9" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M102 78 C95 98 75 109 54 107 C34 105 19 91 14 71" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Crystalline focus shards at cardinal/diagonal points -->
+  <polygon points="60,6 64,15 60,21 56,15" fill="url(#ffp_shard)" stroke="#E0F2FE" stroke-width="1"/>
+  <polygon points="60,114 64,105 60,99 56,105" fill="url(#ffp_shard)" stroke="#E0F2FE" stroke-width="1"/>
+  <polygon points="6,60 15,56 21,60 15,64" fill="url(#ffp_shard)" stroke="#E0F2FE" stroke-width="1"/>
+  <polygon points="114,60 105,56 99,60 105,64" fill="url(#ffp_shard)" stroke="#E0F2FE" stroke-width="1"/>
+  <!-- Sparks -->
+  <circle cx="24" cy="24" r="2" fill="#E0F2FE"/>
+  <circle cx="96" cy="24" r="1.7" fill="#67E8F9"/>
+  <circle cx="24" cy="96" r="1.7" fill="#38BDF8"/>
+  <circle cx="96" cy="96" r="2" fill="#E0F2FE"/>
+</svg>

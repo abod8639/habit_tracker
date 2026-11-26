@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="frc_brass" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="45%" stop-color="#B45309"/>
+      <stop offset="100%" stop-color="#451A03"/>
+    </linearGradient>
+    <linearGradient id="frc_shimmer" x1="14" y1="20" x2="55" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0ABFC"/>
+      <stop offset="50%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#6B21A8"/>
+    </linearGradient>
+  </defs>
+  <!-- Steampunk brass outer ring (inspired by Powered by Shimmer) -->
+  <circle cx="60" cy="60" r="44.5" stroke="url(#frc_brass)" stroke-width="5.5"/>
+  <circle cx="60" cy="60" r="41.2" stroke="#FDE68A" stroke-opacity="0.65" stroke-width="1.2"/>
+  <circle cx="60" cy="60" r="47.2" stroke="#78350F" stroke-width="1.2"/>
+  <!-- Mechanical gear teeth notches along lower arc -->
+  <path d="M22 86 L18 90 M31 96 L28 101 M44 103 L42 109 M60 106 V112 M76 103 L78 109 M89 96 L92 101 M98 86 L102 90" stroke="url(#frc_brass)" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Upper-left luminous Shimmer energy conduit -->
+  <path d="M18 46 C22 27 38 15 58 14" stroke="url(#frc_shimmer)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M21 44 C25 28 39 17 57 16" stroke="#F5D0FE" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- Brass rivets & gauge nodes -->
+  <circle cx="72" cy="16" r="2.2" fill="#FDE68A" stroke="#78350F" stroke-width="0.9"/>
+  <circle cx="87" cy="24" r="2.2" fill="#FDE68A" stroke="#78350F" stroke-width="0.9"/>
+  <circle cx="98" cy="37" r="2.2" fill="#FDE68A" stroke="#78350F" stroke-width="0.9"/>
+  <circle cx="104" cy="53" r="2.2" fill="#FDE68A" stroke="#78350F" stroke-width="0.9"/>
+  <circle cx="16" cy="60" r="2.2" fill="#C084FC" stroke="#581C87" stroke-width="0.9"/>
+  <!-- Glowing purple crystal gauge -->
+  <rect x="20" y="21" width="9" height="5" rx="2.5" transform="rotate(-38 24.5 23.5)" fill="url(#frc_shimmer)" stroke="#F5D0FE" stroke-width="0.9"/>
+</svg>

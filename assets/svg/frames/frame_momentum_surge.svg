@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fms_vortex1" x1="12" y1="16" x2="108" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BEF264"/>
+      <stop offset="50%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+    <linearGradient id="fms_vortex2" x1="104" y1="18" x2="16" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4ADE80"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <!-- Swirling kinetic green energy aura -->
+  <circle cx="60" cy="60" r="45.5" stroke="#22C55E" stroke-opacity="0.22" stroke-width="8"/>
+  <circle cx="60" cy="60" r="41.5" stroke="url(#fms_vortex1)" stroke-width="2.8"/>
+  <!-- Dynamic surge ribbons -->
+  <path d="M16 64 C14 39 30 17 55 14 C75 11 94 21 103 38" stroke="url(#fms_vortex1)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M104 56 C106 81 90 103 65 106 C45 109 26 99 17 82" stroke="url(#fms_vortex2)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 31 C36 18 55 14 73 19" stroke="#BEF264" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M96 89 C84 102 65 106 47 101" stroke="#BEF264" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Orbiting energy droplets -->
+  <circle cx="19" cy="40" r="2.6" fill="#BEF264" stroke="#15803D" stroke-width="0.9"/>
+  <circle cx="101" cy="80" r="2.6" fill="#BEF264" stroke="#15803D" stroke-width="0.9"/>
+  <circle cx="84" cy="18" r="2" fill="#86EFAC"/>
+  <circle cx="36" cy="102" r="2" fill="#86EFAC"/>
+  <path d="M60 11 L62 15 L66 17 L62 19 L60 23 L58 19 L54 17 L58 15 Z" fill="#ECFCCB"/>
+</svg>
