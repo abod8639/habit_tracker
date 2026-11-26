@@ -794,5 +794,67 @@
       }
     }
   },
-  "unfriendSuccess": "تم إلغاء الصداقة بنجاح"
+  "unfriendSuccess": "تم إلغاء الصداقة بنجاح",
+  "profileOverviewTab": "نظرة عامة",
+  "profileCompetitionTab": "المنافسة",
+  "competitorVersus": "{me} ضد {opponent}",
+  "@competitorVersus": {
+    "placeholders": {
+      "me": {
+        "type": "String"
+      },
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "badgesEmptyUnlocked": "لم تفتح أي شارة بعد. استمر!",
+  "badgesEmptyLocked": "رائع! لقد فتحت جميع الشارات.",
+  "profileLockedItemHint": "شرط الفتح: {requirement}",
+  "@profileLockedItemHint": {
+    "placeholders": {
+      "requirement": {
+        "type": "String"
+      }
+    }
+  },
+  "profileGuestPrivacyNote": "سجّل الدخول لمزامنة ملفك والتحكم في ظهوره. لا يزال بإمكانك تصفح تقدم الحسابات العامة في لوحة المتصدرين.",
+  "profileShareSummaryText": "🏆 {name} — {title}\n🎖️ {league} • {level}\n⚡ {weeklyXp} XP أسبوعياً | {totalXp} XP إجمالي\n🔥 السلسلة الحالية: {currentStreak} يوم (الأفضل: {bestStreak})",
+  "@profileShareSummaryText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "league": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      },
+      "weeklyXp": {
+        "type": "int"
+      },
+      "totalXp": {
+        "type": "int"
+      },
+      "currentStreak": {
+        "type": "int"
+      },
+      "bestStreak": {
+        "type": "int"
+      }
+    }
+  },
+  "profileShareSummaryFriendLine": "\n🤝 كود الصديق للمنافسة: {code}",
+  "@profileShareSummaryFriendLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "leagueViewLeaderboardHint": "الترتيب"
 }

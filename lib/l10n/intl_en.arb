@@ -878,5 +878,67 @@
       }
     }
   },
-  "unfriendSuccess": "Friend removed successfully"
+  "unfriendSuccess": "Friend removed successfully",
+  "profileOverviewTab": "Overview",
+  "profileCompetitionTab": "Competition",
+  "competitorVersus": "{me} vs {opponent}",
+  "@competitorVersus": {
+    "placeholders": {
+      "me": {
+        "type": "String"
+      },
+      "opponent": {
+        "type": "String"
+      }
+    }
+  },
+  "badgesEmptyUnlocked": "No unlocked badges yet. Keep going!",
+  "badgesEmptyLocked": "Amazing! You unlocked all badges.",
+  "profileLockedItemHint": "Unlock requirement: {requirement}",
+  "@profileLockedItemHint": {
+    "placeholders": {
+      "requirement": {
+        "type": "String"
+      }
+    }
+  },
+  "profileGuestPrivacyNote": "Sign in to sync your profile and control visibility. You can still view public profiles on the leaderboard.",
+  "profileShareSummaryText": "🏆 {name} — {title}\n🎖️ {league} • {level}\n⚡ {weeklyXp} Weekly XP | {totalXp} Total XP\n🔥 Streak: {currentStreak}d (Best: {bestStreak}d)",
+  "@profileShareSummaryText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "league": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      },
+      "weeklyXp": {
+        "type": "int"
+      },
+      "totalXp": {
+        "type": "int"
+      },
+      "currentStreak": {
+        "type": "int"
+      },
+      "bestStreak": {
+        "type": "int"
+      }
+    }
+  },
+  "profileShareSummaryFriendLine": "\n🤝 Add me with Friend Code: {code}",
+  "@profileShareSummaryFriendLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "leagueViewLeaderboardHint": "Leaderboard"
 }

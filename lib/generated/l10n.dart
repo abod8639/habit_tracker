@@ -4591,6 +4591,124 @@ class S {
       args: [],
     );
   }
+
+  /// `Overview`
+  String get profileOverviewTab {
+    return Intl.message(
+      'Overview',
+      name: 'profileOverviewTab',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Competition`
+  String get profileCompetitionTab {
+    return Intl.message(
+      'Competition',
+      name: 'profileCompetitionTab',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{me} vs {opponent}`
+  String competitorVersus(String me, String opponent) {
+    return Intl.message(
+      '$me vs $opponent',
+      name: 'competitorVersus',
+      desc: '',
+      args: [me, opponent],
+    );
+  }
+
+  /// `No unlocked badges yet. Keep going!`
+  String get badgesEmptyUnlocked {
+    return Intl.message(
+      'No unlocked badges yet. Keep going!',
+      name: 'badgesEmptyUnlocked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Amazing! You unlocked all badges.`
+  String get badgesEmptyLocked {
+    return Intl.message(
+      'Amazing! You unlocked all badges.',
+      name: 'badgesEmptyLocked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unlock requirement: {requirement}`
+  String profileLockedItemHint(String requirement) {
+    return Intl.message(
+      'Unlock requirement: $requirement',
+      name: 'profileLockedItemHint',
+      desc: '',
+      args: [requirement],
+    );
+  }
+
+  /// `Sign in to sync your profile and control visibility. You can still view public profiles on the leaderboard.`
+  String get profileGuestPrivacyNote {
+    return Intl.message(
+      'Sign in to sync your profile and control visibility. You can still view public profiles on the leaderboard.',
+      name: 'profileGuestPrivacyNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `🏆 {name} — {title}\n🎖️ {league} • {level}\n⚡ {weeklyXp} Weekly XP | {totalXp} Total XP\n🔥 Streak: {currentStreak}d (Best: {bestStreak}d)`
+  String profileShareSummaryText(
+    String name,
+    String title,
+    String league,
+    String level,
+    int weeklyXp,
+    int totalXp,
+    int currentStreak,
+    int bestStreak,
+  ) {
+    return Intl.message(
+      '🏆 $name — $title\n🎖️ $league • $level\n⚡ $weeklyXp Weekly XP | $totalXp Total XP\n🔥 Streak: ${currentStreak}d (Best: ${bestStreak}d)',
+      name: 'profileShareSummaryText',
+      desc: '',
+      args: [
+        name,
+        title,
+        league,
+        level,
+        weeklyXp,
+        totalXp,
+        currentStreak,
+        bestStreak,
+      ],
+    );
+  }
+
+  /// `\n🤝 Add me with Friend Code: {code}`
+  String profileShareSummaryFriendLine(String code) {
+    return Intl.message(
+      '\n🤝 Add me with Friend Code: $code',
+      name: 'profileShareSummaryFriendLine',
+      desc: '',
+      args: [code],
+    );
+  }
+
+  /// `Leaderboard`
+  String get leagueViewLeaderboardHint {
+    return Intl.message(
+      'Leaderboard',
+      name: 'leagueViewLeaderboardHint',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
