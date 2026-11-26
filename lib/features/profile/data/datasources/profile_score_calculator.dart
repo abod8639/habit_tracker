@@ -2,10 +2,12 @@ import 'dart:math' as math;
 import 'package:habit_tracker/features/home/domain/entities/habit_entity.dart';
 import '../../domain/entities/badge_entity.dart';
 import '../../domain/entities/league_tier.dart';
+import '../../domain/entities/profile_customization.dart';
 import '../../domain/entities/user_profile_entity.dart';
+import '../../domain/entities/weekly_quest_entity.dart';
 import '../../domain/utils/profile_level_utils.dart';
 
-/// Deterministic, anti-cheat XP, Level, Streak, and Badge calculation engine.
+/// Deterministic, anti-cheat XP, Level, Streak, Badge, and Weekly Quest calculation engine.
 ///
 /// Scoring rules:
 /// - Daily base XP is capped by completion rate strength (0..10 -> 0..80 XP),
@@ -26,6 +28,21 @@ abstract final class ProfileScoreCalculator {
     final weekNumber =
         ((monday.difference(firstMondayOfYear).inDays) ~/ 7) + 1;
     return '${monday.year}-W${weekNumber.toString().padLeft(2, '0')}';
+  }
+
+  /// Returns remaining duration from [now] until next Monday 00:00:00 local time.
+  static Duration timeRemainingInWeek(DateTime now) {
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final currentWeekMonday = todayStart.subtract(
+      Duration(days: todayStart.weekday - 1),
+    );
+    final nextMonday = DateTime(
+      currentWeekMonday.year,
+      currentWeekMonday.month,
+      currentWeekMonday.day + 7,
+    );
+    final diff = nextMonday.difference(now);
+    return diff.isNegative ? Duration.zero : diff;
   }
 
   static DateTime _firstMondayOfYear(int year) {
@@ -54,6 +71,14 @@ abstract final class ProfileScoreCalculator {
     List<BadgeEntity> previousStreakMilestones = const [],
     DateTime? now,
     DateTime? lastSyncedAt,
+    String? bio,
+    String? equippedTitleId,
+    String? equippedFrameId,
+    List<String> pinnedBadgeIds = const [],
+    String? friendCode,
+    int cheerCount = 0,
+    int? lastWeekRank,
+    bool isPrivate = false,
   }) {
     final effectiveNow = now ?? DateTime.now();
     final today = DateTime(
@@ -91,7 +116,17 @@ abstract final class ProfileScoreCalculator {
     final sortedDays = normalizedMap.keys.toList()..sort();
 
     int totalXp = 0;
+    int totalBaseXp = 0;
+    int totalPerfectBonusXp = 0;
+    int totalMultiplierBonusXp = 0;
+
     int weeklyXp = 0;
+    int weeklyBaseXp = 0;
+    int weeklyPerfectBonusXp = 0;
+    int weeklyMultiplierBonusXp = 0;
+    int weeklyActiveDays = 0;
+    int weeklyPerfectDays = 0;
+
     int perfectDaysCount = 0;
     int bestStreak = 0;
     int runningStreak = 0;
@@ -127,14 +162,27 @@ abstract final class ProfileScoreCalculator {
                 .round()
                 .clamp(1, 10 * xpPerStrengthPoint)
           : strength * xpPerStrengthPoint;
-      final int baseDayXp = rawBaseXp + (isPerfect ? perfectDayBonusXp : 0);
+      final int perfectBonus = isPerfect ? perfectDayBonusXp : 0;
+      final int baseDayXp = rawBaseXp + perfectBonus;
       final int multiplierSteps = math.min(runningStreak ~/ 7, 5);
       final double multiplier = 1.0 + (multiplierSteps * 0.1);
       final int dayXp = (baseDayXp * multiplier).round();
+      final int multiplierBonus = dayXp - baseDayXp;
 
       totalXp += dayXp;
+      totalBaseXp += rawBaseXp;
+      totalPerfectBonusXp += perfectBonus;
+      totalMultiplierBonusXp += multiplierBonus;
+
       if (!day.isBefore(weekStart) && !day.isAfter(today)) {
         weeklyXp += dayXp;
+        weeklyBaseXp += rawBaseXp;
+        weeklyPerfectBonusXp += perfectBonus;
+        weeklyMultiplierBonusXp += multiplierBonus;
+        weeklyActiveDays++;
+        if (isPerfect) {
+          weeklyPerfectDays++;
+        }
       }
     }
 
@@ -149,6 +197,8 @@ abstract final class ProfileScoreCalculator {
       }
     }
 
+    final double activeMultiplier =
+        1.0 + (math.min(currentStreak ~/ 7, 5) * 0.1);
     final levelData = calculateLevel(totalXp);
     final league = LeagueTier.fromWeeklyXp(weeklyXp);
     final int totalActiveDays = sortedDays.length;
@@ -171,7 +221,38 @@ abstract final class ProfileScoreCalculator {
       now: effectiveNow,
     );
 
-    return UserProfileEntity(
+    final weeklyQuests = _evaluateWeeklyQuests(
+      weeklyActiveDays: weeklyActiveDays,
+      weeklyPerfectDays: weeklyPerfectDays,
+      currentStreak: currentStreak,
+      weeklyXp: weeklyXp,
+    );
+
+    final unlockedIds = <String>{
+      for (final b in [...badges, ...streakMilestones])
+        if (b.isUnlocked) b.id,
+    };
+    final validPinned = <String>[];
+    for (final id in pinnedBadgeIds) {
+      if (unlockedIds.contains(id) && !validPinned.contains(id)) {
+        validPinned.add(id);
+        if (validPinned.length >= ProfileCustomization.maxPinnedBadges) break;
+      }
+    }
+
+    final String? cleanBio = bio?.trim().isNotEmpty == true
+        ? bio!.trim().substring(
+            0,
+            math.min(bio.trim().length, ProfileCustomization.maxBioLength),
+          )
+        : null;
+
+    final String resolvedFriendCode =
+        (friendCode != null && friendCode.trim().isNotEmpty)
+        ? friendCode.trim().toUpperCase()
+        : ProfileCustomization.friendCodeForUid(uid);
+
+    final baseProfile = UserProfileEntity(
       uid: uid,
       displayName: displayName,
       email: email,
@@ -192,7 +273,84 @@ abstract final class ProfileScoreCalculator {
       streakMilestones: streakMilestones,
       isGuest: isGuest,
       lastSyncedAt: lastSyncedAt,
+      bio: cleanBio,
+      equippedTitleId: equippedTitleId,
+      equippedFrameId: equippedFrameId,
+      pinnedBadgeIds: validPinned,
+      friendCode: resolvedFriendCode,
+      cheerCount: math.max(0, cheerCount),
+      lastWeekRank: lastWeekRank,
+      weeklyActiveDays: weeklyActiveDays,
+      weeklyPerfectDays: weeklyPerfectDays,
+      totalXpBreakdown: XpBreakdownEntity(
+        baseXp: totalBaseXp,
+        perfectBonusXp: totalPerfectBonusXp,
+        streakMultiplierBonusXp: totalMultiplierBonusXp,
+        currentMultiplier: activeMultiplier,
+      ),
+      weeklyXpBreakdown: XpBreakdownEntity(
+        baseXp: weeklyBaseXp,
+        perfectBonusXp: weeklyPerfectBonusXp,
+        streakMultiplierBonusXp: weeklyMultiplierBonusXp,
+        currentMultiplier: activeMultiplier,
+      ),
+      weeklyQuests: weeklyQuests,
+      isPrivate: isPrivate,
     );
+
+    final String resolvedTitle =
+        (equippedTitleId != null &&
+            ProfileCustomization.isTitleUnlocked(equippedTitleId, baseProfile))
+        ? equippedTitleId
+        : 'rookie';
+
+    final String? resolvedFrame =
+        (equippedFrameId != null &&
+            ProfileCustomization.isFrameUnlocked(
+              equippedFrameId,
+              levelData.level,
+            ))
+        ? equippedFrameId
+        : null;
+
+    return baseProfile.copyWith(
+      equippedTitleId: resolvedTitle,
+      equippedFrameId: resolvedFrame,
+    );
+  }
+
+  static List<WeeklyQuestEntity> _evaluateWeeklyQuests({
+    required int weeklyActiveDays,
+    required int weeklyPerfectDays,
+    required int currentStreak,
+    required int weeklyXp,
+  }) {
+    return [
+      WeeklyQuestEntity(
+        id: 'weekly_active_5',
+        currentValue: weeklyActiveDays.clamp(0, 5),
+        targetValue: 5,
+        svgPath: 'assets/svg/badges/badge_active_14.svg',
+      ),
+      WeeklyQuestEntity(
+        id: 'weekly_perfect_2',
+        currentValue: weeklyPerfectDays.clamp(0, 2),
+        targetValue: 2,
+        svgPath: 'assets/svg/badges/badge_perfect_day.svg',
+      ),
+      WeeklyQuestEntity(
+        id: 'weekly_flame_7',
+        currentValue: currentStreak.clamp(0, 7),
+        targetValue: 7,
+        svgPath: 'assets/svg/badges/streak_flame.svg',
+      ),
+      WeeklyQuestEntity(
+        id: 'weekly_xp_350',
+        currentValue: weeklyXp.clamp(0, 350),
+        targetValue: 350,
+        svgPath: 'assets/svg/badges/badge_weekly_champ.svg',
+      ),
+    ];
   }
 
   static int _countStreakEndingAt(Map<DateTime, int> activeMap, DateTime end) {

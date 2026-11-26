@@ -1,5 +1,6 @@
 import '../../domain/entities/leaderboard_entry_entity.dart';
 import '../../domain/entities/league_tier.dart';
+import '../../domain/entities/profile_customization.dart';
 
 class LeaderboardEntryModel {
   final String uid;
@@ -14,6 +15,14 @@ class LeaderboardEntryModel {
   final LeagueTier league;
   final int rank;
   final bool isCurrentUser;
+  final String? bio;
+  final String? equippedTitleId;
+  final String? equippedFrameId;
+  final List<String> pinnedBadgeIds;
+  final String? friendCode;
+  final int cheerCount;
+  final int? lastWeekRank;
+  final bool isPrivate;
 
   const LeaderboardEntryModel({
     required this.uid,
@@ -28,6 +37,14 @@ class LeaderboardEntryModel {
     required this.league,
     required this.rank,
     this.isCurrentUser = false,
+    this.bio,
+    this.equippedTitleId,
+    this.equippedFrameId,
+    this.pinnedBadgeIds = const [],
+    this.friendCode,
+    this.cheerCount = 0,
+    this.lastWeekRank,
+    this.isPrivate = false,
   });
 
   factory LeaderboardEntryModel.fromEntity(LeaderboardEntryEntity entity) {
@@ -44,6 +61,14 @@ class LeaderboardEntryModel {
       league: entity.league,
       rank: entity.rank,
       isCurrentUser: entity.isCurrentUser,
+      bio: entity.bio,
+      equippedTitleId: entity.equippedTitleId,
+      equippedFrameId: entity.equippedFrameId,
+      pinnedBadgeIds: entity.pinnedBadgeIds,
+      friendCode: entity.friendCode,
+      cheerCount: entity.cheerCount,
+      lastWeekRank: entity.lastWeekRank,
+      isPrivate: entity.isPrivate,
     );
   }
 
@@ -61,6 +86,14 @@ class LeaderboardEntryModel {
       league: league,
       rank: rank,
       isCurrentUser: isCurrentUser,
+      bio: bio,
+      equippedTitleId: equippedTitleId,
+      equippedFrameId: equippedFrameId,
+      pinnedBadgeIds: pinnedBadgeIds,
+      friendCode: friendCode,
+      cheerCount: cheerCount,
+      lastWeekRank: lastWeekRank,
+      isPrivate: isPrivate,
     );
   }
 
@@ -81,6 +114,19 @@ class LeaderboardEntryModel {
         ? 0
         : rawWeeklyXp;
 
+    final rawPinned = map['pinnedBadgeIds'] as List<dynamic>? ?? const [];
+    final pinned = rawPinned
+        .whereType<String>()
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .take(ProfileCustomization.maxPinnedBadges)
+        .toList();
+
+    final rawBio = (map['bio'] as String?)?.trim();
+    final rawTitle = (map['equippedTitleId'] as String?)?.trim();
+    final rawFrame = (map['equippedFrameId'] as String?)?.trim();
+    final rawFriendCode = (map['friendCode'] as String?)?.trim();
+
     return LeaderboardEntryModel(
       uid: uid,
       displayName: (map['displayName'] as String?)?.trim().isNotEmpty == true
@@ -97,6 +143,18 @@ class LeaderboardEntryModel {
       league: LeagueTier.fromWeeklyXp(effectiveWeeklyXp),
       rank: (map['rank'] as num?)?.toInt() ?? fallbackRank,
       isCurrentUser: currentUid != null && uid == currentUid,
+      bio: (rawBio != null && rawBio.isNotEmpty) ? rawBio : null,
+      equippedTitleId:
+          (rawTitle != null && rawTitle.isNotEmpty) ? rawTitle : null,
+      equippedFrameId:
+          (rawFrame != null && rawFrame.isNotEmpty) ? rawFrame : null,
+      pinnedBadgeIds: pinned,
+      friendCode: (rawFriendCode != null && rawFriendCode.isNotEmpty)
+          ? rawFriendCode
+          : (uid.isNotEmpty ? ProfileCustomization.friendCodeForUid(uid) : null),
+      cheerCount: (map['cheerCount'] as num?)?.toInt() ?? 0,
+      lastWeekRank: (map['lastWeekRank'] as num?)?.toInt(),
+      isPrivate: map['isPrivate'] as bool? ?? false,
     );
   }
 
@@ -113,6 +171,14 @@ class LeaderboardEntryModel {
     LeagueTier? league,
     int? rank,
     bool? isCurrentUser,
+    String? bio,
+    String? equippedTitleId,
+    String? equippedFrameId,
+    List<String>? pinnedBadgeIds,
+    String? friendCode,
+    int? cheerCount,
+    int? lastWeekRank,
+    bool? isPrivate,
   }) {
     return LeaderboardEntryModel(
       uid: uid ?? this.uid,
@@ -127,6 +193,14 @@ class LeaderboardEntryModel {
       league: league ?? this.league,
       rank: rank ?? this.rank,
       isCurrentUser: isCurrentUser ?? this.isCurrentUser,
+      bio: bio ?? this.bio,
+      equippedTitleId: equippedTitleId ?? this.equippedTitleId,
+      equippedFrameId: equippedFrameId ?? this.equippedFrameId,
+      pinnedBadgeIds: pinnedBadgeIds ?? this.pinnedBadgeIds,
+      friendCode: friendCode ?? this.friendCode,
+      cheerCount: cheerCount ?? this.cheerCount,
+      lastWeekRank: lastWeekRank ?? this.lastWeekRank,
+      isPrivate: isPrivate ?? this.isPrivate,
     );
   }
 
@@ -144,6 +218,14 @@ class LeaderboardEntryModel {
       'league': league.name,
       'rank': rank,
       'isCurrentUser': isCurrentUser,
+      if (bio != null) 'bio': bio,
+      if (equippedTitleId != null) 'equippedTitleId': equippedTitleId,
+      if (equippedFrameId != null) 'equippedFrameId': equippedFrameId,
+      if (pinnedBadgeIds.isNotEmpty) 'pinnedBadgeIds': pinnedBadgeIds,
+      if (friendCode != null) 'friendCode': friendCode,
+      'cheerCount': cheerCount,
+      if (lastWeekRank != null) 'lastWeekRank': lastWeekRank,
+      'isPrivate': isPrivate,
     };
   }
 }

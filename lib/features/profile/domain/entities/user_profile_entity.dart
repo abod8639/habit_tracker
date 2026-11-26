@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'badge_entity.dart';
 import 'league_tier.dart';
+import 'weekly_quest_entity.dart';
 
 class UserProfileEntity extends Equatable {
   final String uid;
@@ -26,6 +27,21 @@ class UserProfileEntity extends Equatable {
   final bool isGuest;
   final DateTime? lastSyncedAt;
 
+  // Competitive Identity & Arena fields (Phases 2–4)
+  final String? bio;
+  final String? equippedTitleId;
+  final String? equippedFrameId;
+  final List<String> pinnedBadgeIds;
+  final String? friendCode;
+  final int cheerCount;
+  final int? lastWeekRank;
+  final int weeklyActiveDays;
+  final int weeklyPerfectDays;
+  final XpBreakdownEntity totalXpBreakdown;
+  final XpBreakdownEntity weeklyXpBreakdown;
+  final List<WeeklyQuestEntity> weeklyQuests;
+  final bool isPrivate;
+
   const UserProfileEntity({
     required this.uid,
     required this.displayName,
@@ -49,6 +65,19 @@ class UserProfileEntity extends Equatable {
     this.streakMilestones = const [],
     required this.isGuest,
     this.lastSyncedAt,
+    this.bio,
+    this.equippedTitleId,
+    this.equippedFrameId,
+    this.pinnedBadgeIds = const [],
+    this.friendCode,
+    this.cheerCount = 0,
+    this.lastWeekRank,
+    this.weeklyActiveDays = 0,
+    this.weeklyPerfectDays = 0,
+    this.totalXpBreakdown = const XpBreakdownEntity(),
+    this.weeklyXpBreakdown = const XpBreakdownEntity(),
+    this.weeklyQuests = const [],
+    this.isPrivate = false,
   });
 
   double get levelProgress {
@@ -60,6 +89,17 @@ class UserProfileEntity extends Equatable {
 
   int get unlockedStreakMilestonesCount =>
       streakMilestones.where((m) => m.isUnlocked).length;
+
+  /// All unlocked badges + unlocked streak milestones deduplicated by ID.
+  List<BadgeEntity> get allUnlockedBadges {
+    final map = <String, BadgeEntity>{};
+    for (final b in [...badges, ...streakMilestones]) {
+      if (b.isUnlocked) {
+        map.putIfAbsent(b.id, () => b);
+      }
+    }
+    return map.values.toList();
+  }
 
   UserProfileEntity copyWith({
     String? uid,
@@ -84,6 +124,20 @@ class UserProfileEntity extends Equatable {
     List<BadgeEntity>? streakMilestones,
     bool? isGuest,
     DateTime? lastSyncedAt,
+    String? bio,
+    bool clearBio = false,
+    String? equippedTitleId,
+    String? equippedFrameId,
+    List<String>? pinnedBadgeIds,
+    String? friendCode,
+    int? cheerCount,
+    int? lastWeekRank,
+    int? weeklyActiveDays,
+    int? weeklyPerfectDays,
+    XpBreakdownEntity? totalXpBreakdown,
+    XpBreakdownEntity? weeklyXpBreakdown,
+    List<WeeklyQuestEntity>? weeklyQuests,
+    bool? isPrivate,
   }) {
     return UserProfileEntity(
       uid: uid ?? this.uid,
@@ -108,6 +162,19 @@ class UserProfileEntity extends Equatable {
       streakMilestones: streakMilestones ?? this.streakMilestones,
       isGuest: isGuest ?? this.isGuest,
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      bio: clearBio ? null : (bio ?? this.bio),
+      equippedTitleId: equippedTitleId ?? this.equippedTitleId,
+      equippedFrameId: equippedFrameId ?? this.equippedFrameId,
+      pinnedBadgeIds: pinnedBadgeIds ?? this.pinnedBadgeIds,
+      friendCode: friendCode ?? this.friendCode,
+      cheerCount: cheerCount ?? this.cheerCount,
+      lastWeekRank: lastWeekRank ?? this.lastWeekRank,
+      weeklyActiveDays: weeklyActiveDays ?? this.weeklyActiveDays,
+      weeklyPerfectDays: weeklyPerfectDays ?? this.weeklyPerfectDays,
+      totalXpBreakdown: totalXpBreakdown ?? this.totalXpBreakdown,
+      weeklyXpBreakdown: weeklyXpBreakdown ?? this.weeklyXpBreakdown,
+      weeklyQuests: weeklyQuests ?? this.weeklyQuests,
+      isPrivate: isPrivate ?? this.isPrivate,
     );
   }
 
@@ -135,5 +202,18 @@ class UserProfileEntity extends Equatable {
     streakMilestones,
     isGuest,
     lastSyncedAt,
+    bio,
+    equippedTitleId,
+    equippedFrameId,
+    pinnedBadgeIds,
+    friendCode,
+    cheerCount,
+    lastWeekRank,
+    weeklyActiveDays,
+    weeklyPerfectDays,
+    totalXpBreakdown,
+    weeklyXpBreakdown,
+    weeklyQuests,
+    isPrivate,
   ];
 }

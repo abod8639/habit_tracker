@@ -15,6 +15,14 @@ class LeaderboardEntryEntity extends Equatable {
   final LeagueTier league;
   final int rank;
   final bool isCurrentUser;
+  final String? bio;
+  final String? equippedTitleId;
+  final String? equippedFrameId;
+  final List<String> pinnedBadgeIds;
+  final String? friendCode;
+  final int cheerCount;
+  final int? lastWeekRank;
+  final bool isPrivate;
 
   const LeaderboardEntryEntity({
     required this.uid,
@@ -29,6 +37,14 @@ class LeaderboardEntryEntity extends Equatable {
     required this.league,
     required this.rank,
     this.isCurrentUser = false,
+    this.bio,
+    this.equippedTitleId,
+    this.equippedFrameId,
+    this.pinnedBadgeIds = const [],
+    this.friendCode,
+    this.cheerCount = 0,
+    this.lastWeekRank,
+    this.isPrivate = false,
   });
 
   ({int level, int xpIntoLevel, int xpForNext}) get levelBreakdown =>
@@ -53,6 +69,14 @@ class LeaderboardEntryEntity extends Equatable {
     LeagueTier? league,
     int? rank,
     bool? isCurrentUser,
+    String? bio,
+    String? equippedTitleId,
+    String? equippedFrameId,
+    List<String>? pinnedBadgeIds,
+    String? friendCode,
+    int? cheerCount,
+    int? lastWeekRank,
+    bool? isPrivate,
   }) {
     return LeaderboardEntryEntity(
       uid: uid ?? this.uid,
@@ -67,6 +91,14 @@ class LeaderboardEntryEntity extends Equatable {
       league: league ?? this.league,
       rank: rank ?? this.rank,
       isCurrentUser: isCurrentUser ?? this.isCurrentUser,
+      bio: bio ?? this.bio,
+      equippedTitleId: equippedTitleId ?? this.equippedTitleId,
+      equippedFrameId: equippedFrameId ?? this.equippedFrameId,
+      pinnedBadgeIds: pinnedBadgeIds ?? this.pinnedBadgeIds,
+      friendCode: friendCode ?? this.friendCode,
+      cheerCount: cheerCount ?? this.cheerCount,
+      lastWeekRank: lastWeekRank ?? this.lastWeekRank,
+      isPrivate: isPrivate ?? this.isPrivate,
     );
   }
 
@@ -84,5 +116,13 @@ class LeaderboardEntryEntity extends Equatable {
     league,
     rank,
     isCurrentUser,
+    bio,
+    equippedTitleId,
+    equippedFrameId,
+    pinnedBadgeIds,
+    friendCode,
+    cheerCount,
+    lastWeekRank,
+    isPrivate,
   ];
 }

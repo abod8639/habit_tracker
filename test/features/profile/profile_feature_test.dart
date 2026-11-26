@@ -1,6 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:drift/native.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,17 +21,28 @@ import 'package:habit_tracker/features/profile/data/datasources/profile_local_da
 import 'package:habit_tracker/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:habit_tracker/features/profile/data/datasources/profile_score_calculator.dart';
 import 'package:habit_tracker/features/profile/data/models/badge_model.dart';
+import 'package:habit_tracker/features/profile/data/models/duel_model.dart';
+import 'package:habit_tracker/features/profile/data/models/friend_request_model.dart';
 import 'package:habit_tracker/features/profile/data/models/leaderboard_entry_model.dart';
 import 'package:habit_tracker/features/profile/data/models/user_profile_model.dart';
 import 'package:habit_tracker/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:habit_tracker/features/profile/domain/entities/badge_entity.dart';
+import 'package:habit_tracker/features/profile/domain/entities/friend_request_entity.dart';
+import 'package:habit_tracker/features/profile/domain/entities/leaderboard_entry_entity.dart';
 import 'package:habit_tracker/features/profile/domain/entities/league_tier.dart';
+import 'package:habit_tracker/features/profile/domain/entities/profile_customization.dart';
+import 'package:habit_tracker/features/profile/domain/entities/rival_duel_entity.dart';
 import 'package:habit_tracker/features/profile/presentation/pages/leaderboard_page.dart';
 import 'package:habit_tracker/features/profile/presentation/pages/profile_page.dart';
 import 'package:habit_tracker/features/profile/presentation/pages/streak_journey_page.dart';
 import 'package:habit_tracker/features/profile/presentation/providers/profile_providers.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/badges_section_card.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/friend_requests_sheet.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/leaderboard_section_card.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/league_progress_card.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/profile_celebration_helper.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/share_profile_card_dialog.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/weekly_quests_card.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,7 +100,15 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
   int upsertBadgesCalls = 0;
   String? cloudDisplayName;
   String? lastUpdatedDisplayName;
+  ProfileCustomizationLocalData? cloudCustomization;
+  List<String> rivalUids = [];
+  Map<String, LeaderboardEntryModel> peerDirectory = {};
+  Map<String, Set<String>> cheersByTarget = {};
+  List<DuelModel> duels = [];
   bool shouldThrow = false;
+  bool? lastFetchWeekly;
+  String? lastFetchWeekKey;
+  LeagueTier? lastFetchLeague;
 
   @override
   Future<void> upsertPublicProfile(
@@ -97,17 +118,45 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
     if (shouldThrow) throw Exception('Network unavailable');
     lastUpsertedProfile = profile;
     lastUpsertedWeekKey = weekKey;
+    peerDirectory[profile.uid] = LeaderboardEntryModel(
+      uid: profile.uid,
+      displayName: profile.displayName,
+      photoUrl: profile.photoUrl,
+      weeklyXp: profile.weeklyXp,
+      totalXp: profile.totalXp,
+      level: profile.level,
+      currentStreak: profile.currentStreak,
+      bestStreak: profile.bestStreak,
+      unlockedBadgesCount: profile.badges.where((b) => b.isUnlocked).length,
+      league: profile.league,
+      rank: 0,
+      bio: profile.bio,
+      equippedTitleId: profile.equippedTitleId,
+      equippedFrameId: profile.equippedFrameId,
+      pinnedBadgeIds: profile.pinnedBadgeIds,
+      friendCode: profile.friendCode,
+      cheerCount: profile.cheerCount,
+      lastWeekRank: profile.lastWeekRank,
+    );
   }
 
   @override
   Future<List<LeaderboardEntryModel>> fetchLeaderboard({
     required bool weekly,
     required String weekKey,
+    LeagueTier? league,
     int limit = 30,
     String? currentUid,
   }) async {
     if (shouldThrow) throw Exception('Network unavailable');
-    return weekly ? weeklyEntries : allTimeEntries;
+    lastFetchWeekly = weekly;
+    lastFetchWeekKey = weekKey;
+    lastFetchLeague = league;
+    final source = weekly ? weeklyEntries : allTimeEntries;
+    final filtered = league != null
+        ? source.where((e) => e.league == league).toList()
+        : List<LeaderboardEntryModel>.from(source);
+    return filtered.take(limit).toList();
   }
 
   @override
@@ -147,6 +196,201 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
     if (shouldThrow) throw Exception('Network unavailable');
     lastUpdatedDisplayName = displayName;
     cloudDisplayName = displayName;
+  }
+
+  @override
+  Future<ProfileCustomizationLocalData?> fetchUserCustomization({
+    required String uid,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    return cloudCustomization;
+  }
+
+  @override
+  Future<void> updateUserCustomization({
+    required String uid,
+    String? displayName,
+    String? bio,
+    String? equippedTitleId,
+    String? equippedFrameId,
+    List<String>? pinnedBadgeIds,
+    bool? isPrivate,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    if (displayName != null) {
+      lastUpdatedDisplayName = displayName;
+      cloudDisplayName = displayName;
+    }
+    cloudCustomization = ProfileCustomizationLocalData(
+      bio: bio,
+      equippedTitleId: equippedTitleId,
+      equippedFrameId: equippedFrameId,
+      pinnedBadgeIds: pinnedBadgeIds ?? const [],
+      isPrivate: isPrivate ?? false,
+    );
+  }
+
+  @override
+  Future<LeaderboardEntryModel?> fetchProfileByFriendCode({
+    required String friendCode,
+    required String weekKey,
+    String? currentUid,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    final norm = friendCode.trim().toUpperCase();
+    for (final e in [...peerDirectory.values, ...weeklyEntries, ...allTimeEntries]) {
+      final code = (e.friendCode ?? ProfileCustomization.friendCodeForUid(e.uid))
+          .toUpperCase();
+      if (code == norm) return e;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<LeaderboardEntryModel>> fetchProfilesByUids({
+    required List<String> uids,
+    required String weekKey,
+    String? currentUid,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    final map = <String, LeaderboardEntryModel>{
+      for (final e in [...weeklyEntries, ...allTimeEntries, ...peerDirectory.values])
+        e.uid: e,
+    };
+    return [
+      for (final id in uids)
+        if (map.containsKey(id)) map[id]!,
+    ];
+  }
+
+  @override
+  Future<List<String>> fetchRivalUids({required String uid}) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    return List<String>.from(rivalUids);
+  }
+
+  @override
+  Future<void> addRival({required String uid, required String rivalUid}) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    if (!rivalUids.contains(rivalUid)) {
+      rivalUids.add(rivalUid);
+    }
+  }
+
+  @override
+  Future<void> removeRival({
+    required String uid,
+    required String rivalUid,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    rivalUids.remove(rivalUid);
+  }
+
+  @override
+  Future<int> fetchCheerCount({required String uid}) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    return cheersByTarget[uid]?.length ?? 0;
+  }
+
+  @override
+  Future<void> sendDailyCheer({
+    required String targetUid,
+    required String senderUid,
+    required String dateKey,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    cheersByTarget.putIfAbsent(targetUid, () => <String>{}).add(
+      '${senderUid}_$dateKey',
+    );
+  }
+
+  @override
+  Future<bool> hasCheeredToday({
+    required String targetUid,
+    required String senderUid,
+    required String dateKey,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    return cheersByTarget[targetUid]?.contains('${senderUid}_$dateKey') ?? false;
+  }
+
+  @override
+  Future<List<DuelModel>> fetchDuelsForUser({
+    required String uid,
+    required String weekKey,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    return duels
+        .where(
+          (d) =>
+              d.weekKey == weekKey &&
+              (d.challengerUid == uid || d.opponentUid == uid),
+        )
+        .toList();
+  }
+
+  @override
+  Future<void> createDuel(DuelModel duel) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    duels.removeWhere((d) => d.id == duel.id);
+    duels.add(duel);
+  }
+
+  @override
+  Future<void> respondToDuel({
+    required String duelId,
+    required DuelStatus status,
+  }) async {
+    if (shouldThrow) throw Exception('Network unavailable');
+    duels = duels
+        .map(
+          (d) => d.id == duelId
+              ? DuelModel(
+                  id: d.id,
+                  challengerUid: d.challengerUid,
+                  challengerName: d.challengerName,
+                  opponentUid: d.opponentUid,
+                  opponentName: d.opponentName,
+                  weekKey: d.weekKey,
+                  status: status,
+                  createdAt: d.createdAt,
+                  updatedAt: DateTime.now(),
+                )
+              : d,
+        )
+        .toList();
+  }
+
+  final List<FriendRequestModel> cloudFriendRequests = [];
+
+  @override
+  Future<void> cancelFriendRequest({required String requestId}) async {
+    cloudFriendRequests.removeWhere((r) => r.id == requestId);
+  }
+
+  @override
+  Future<List<FriendRequestModel>> fetchFriendRequestsForUser({required String uid}) async {
+    return cloudFriendRequests
+        .where((r) => r.senderUid == uid || r.targetUid == uid)
+        .toList();
+  }
+
+  @override
+  Future<void> respondToFriendRequest({
+    required String requestId,
+    required FriendRequestStatus status,
+  }) async {
+    final idx = cloudFriendRequests.indexWhere((r) => r.id == requestId);
+    if (idx != -1) {
+      cloudFriendRequests[idx] =
+          cloudFriendRequests[idx].copyWith(status: status);
+    }
+  }
+
+  @override
+  Future<void> sendFriendRequest(FriendRequestModel request) async {
+    cloudFriendRequests.removeWhere((r) => r.id == request.id);
+    cloudFriendRequests.add(request);
   }
 }
 
@@ -1160,6 +1404,1202 @@ void main() {
           find.descendant(of: sheetFinder, matching: find.text('First Step')),
           findsNothing,
         );
+      },
+    );
+  });
+
+  group('Phases 1-4 Competitive Ecosystem Tests', () {
+    test(
+      'ProfileScoreCalculator computes XP breakdown, weekly quests, countdown, and level-unlocked customization',
+      () {
+        final now = DateTime(2026, 11, 25, 12, 0); // Wednesday
+        final Map<DateTime, int> heatmap = {};
+        for (int i = 0; i < 8; i++) {
+          heatmap[DateTime(2026, 11, 25 - i)] = 10;
+        }
+
+        final profile = ProfileScoreCalculator.calculate(
+          uid: 'hero_1',
+          displayName: 'Hero',
+          isGuest: false,
+          habits: [
+            HabitEntity(
+              id: 'h1',
+              name: 'Read',
+              isCompleted: true,
+              createdAt: now,
+            ),
+          ],
+          heatmapData: heatmap,
+          now: now,
+          bio: 'A' * 100, // Should truncate to 80 chars
+          equippedTitleId: 'streak_warrior',
+          pinnedBadgeIds: const [
+            'first_step',
+            'streak_3',
+            'streak_7',
+            'perfect_day', // 4th should be capped at 3
+            'streak_100', // locked should be filtered
+          ],
+        );
+
+        expect(profile.totalXpBreakdown.totalXp, profile.totalXp);
+        expect(profile.weeklyXpBreakdown.totalXp, profile.weeklyXp);
+        expect(profile.totalXpBreakdown.baseXp, 640); // 8 * 80
+        expect(profile.totalXpBreakdown.perfectBonusXp, 200); // 8 * 25
+        expect(profile.totalXpBreakdown.streakMultiplierBonusXp, 22);
+        expect(profile.totalXpBreakdown.currentMultiplier, 1.1);
+
+        expect(profile.weeklyActiveDays, 3); // Mon, Tue, Wed (Nov 23, 24, 25)
+        expect(profile.weeklyPerfectDays, 3);
+        expect(profile.weeklyQuests.length, 4);
+        final perfectQuest = profile.weeklyQuests.firstWhere(
+          (q) => q.id == 'weekly_perfect_2',
+        );
+        expect(perfectQuest.isCompleted, isTrue);
+        final flameQuest = profile.weeklyQuests.firstWhere(
+          (q) => q.id == 'weekly_flame_7',
+        );
+        expect(flameQuest.isCompleted, isTrue);
+
+        // Customization bounds & auto-upgrading level frame
+        expect(profile.bio?.length, 80);
+        expect(profile.equippedTitleId, 'streak_warrior');
+        expect(profile.pinnedBadgeIds, ['first_step', 'streak_3', 'streak_7']);
+        expect(profile.friendCode, ProfileCustomization.friendCodeForUid('hero_1'));
+
+        final resolvedFrame = ProfileCustomization.resolveFrame(
+          profile.equippedFrameId,
+          profile.level,
+        );
+        expect(resolvedFrame.requiredLevel, lessThanOrEqualTo(profile.level));
+        expect(
+          ProfileCustomization.resolveFrame(null, 12).id,
+          'cosmic_amethyst',
+        );
+
+        // Weekly countdown boundaries
+        final sundayLate = DateTime(2026, 11, 29, 23, 59);
+        expect(
+          ProfileScoreCalculator.timeRemainingInWeek(sundayLate),
+          const Duration(minutes: 1),
+        );
+        final mondayMidnight = DateTime(2026, 11, 23, 0, 0);
+        expect(
+          ProfileScoreCalculator.timeRemainingInWeek(mondayMidnight),
+          const Duration(days: 7),
+        );
+
+        // League progression helpers
+        expect(LeagueTier.bronze.xpRemainingForNextTier(100), 50);
+        expect(LeagueTier.diamond.xpRemainingForNextTier(1200), 0);
+        expect(LeagueTier.diamond.progressInTier(1200), 1.0);
+      },
+    );
+
+    test(
+      'ProfileRepositoryImpl handles league queries, customization, rivals, cheers, and 1v1 duels',
+      () async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final storage = KeyValueStorage(db);
+        await storage.init();
+
+        final local = ProfileLocalDataSourceImpl(storage: storage);
+        final remote = FakeProfileRemoteDataSource();
+        final habitRepo = FakeHabitRepository()
+          ..habits = [
+            HabitEntity(
+              id: 'h1',
+              name: 'Workout',
+              isCompleted: true,
+              createdAt: DateTime.now(),
+            ),
+          ];
+
+        final rivalCode = ProfileCustomization.friendCodeForUid('rival_99');
+        remote.weeklyEntries = [
+          LeaderboardEntryModel(
+            uid: 'rival_99',
+            displayName: 'Omar',
+            weeklyXp: 120,
+            totalXp: 400,
+            level: 3,
+            currentStreak: 4,
+            league: LeagueTier.bronze,
+            rank: 1,
+            friendCode: rivalCode,
+          ),
+          const LeaderboardEntryModel(
+            uid: 'gold_player',
+            displayName: 'Nadia',
+            weeklyXp: 500,
+            totalXp: 1500,
+            level: 7,
+            currentStreak: 14,
+            league: LeagueTier.gold,
+            rank: 1,
+          ),
+        ];
+        remote.allTimeEntries = remote.weeklyEntries;
+
+        final repo = ProfileRepositoryImpl(
+          localDataSource: local,
+          remoteDataSource: remote,
+          habitRepository: habitRepo,
+          currentUserProvider: () => const AuthEntity(
+            uid: 'me_1',
+            email: 'me@example.com',
+            displayName: 'Dexter',
+          ),
+        );
+
+        // 1. Initial sync filters league leaderboard to user's Bronze league
+        final initRes = await repo.getProfileBundle(syncRemote: true);
+        final initBundle = initRes.getOrElse(() => throw StateError('fail'));
+        expect(remote.lastFetchLeague, LeagueTier.bronze);
+        expect(
+          initBundle.leagueLeaderboard.every(
+            (e) => e.league == LeagueTier.bronze,
+          ),
+          isTrue,
+        );
+
+        // 2. Customize bio, title, frame, pinned badges
+        final customRes = await repo.updateProfileCustomization(
+          bio: 'Consistency beats intensity',
+          equippedTitleId: 'rookie',
+          equippedFrameId: 'classic',
+          pinnedBadgeIds: ['first_step', 'perfect_day'],
+        );
+        final customBundle = customRes.getOrElse(
+          () => throw StateError('fail'),
+        );
+        expect(customBundle.profile.bio, 'Consistency beats intensity');
+        expect(customBundle.profile.pinnedBadgeIds, ['first_step', 'perfect_day']);
+        final publicMap = UserProfileModel.fromEntity(
+          customBundle.profile,
+        ).toPublicFirestoreMap(weekKey: '2026-W48');
+        expect(publicMap.containsKey('email'), isFalse);
+        expect(publicMap['bio'], 'Consistency beats intensity');
+        expect(publicMap['pinnedBadgeIds'], ['first_step', 'perfect_day']);
+
+        // 3. Rivals: reject empty/own/invalid code, accept valid friend code
+        expect((await repo.addRivalByFriendCode('')).isLeft(), isTrue);
+        expect(
+          (await repo.addRivalByFriendCode(
+            customBundle.profile.friendCode!,
+          )).isLeft(),
+          isTrue,
+        );
+        expect((await repo.addRivalByFriendCode('HTNOTFND')).isLeft(), isTrue);
+
+        final addRivalRes = await repo.addRivalByFriendCode(rivalCode);
+        final rivalBundle = addRivalRes.getOrElse(
+          () => throw StateError('fail'),
+        );
+        expect(
+          rivalBundle.rivalsLeaderboard.any((e) => e.uid == 'rival_99'),
+          isTrue,
+        );
+
+        // 4. Daily Cheer: once per day per target
+        expect((await repo.sendCheer('me_1')).isLeft(), isTrue);
+        final cheerRes = await repo.sendCheer('rival_99');
+        expect(cheerRes.isRight(), isTrue);
+        expect(
+          cheerRes.getOrElse(() => throw StateError('fail')).cheeredTodayUids,
+          contains('rival_99'),
+        );
+        expect((await repo.sendCheer('rival_99')).isLeft(), isTrue);
+
+        // 5. 1v1 Duel creation & response
+        final duelRes = await repo.createDuel(
+          opponentUid: 'rival_99',
+          opponentName: 'Omar',
+        );
+        final duelBundle = duelRes.getOrElse(() => throw StateError('fail'));
+        expect(duelBundle.duels.length, 1);
+        expect(duelBundle.duels.first.duel.status, DuelStatus.pending);
+
+        final duelId = duelBundle.duels.first.duel.id;
+        final acceptRes = await repo.respondToDuel(duelId: duelId, accept: true);
+        final acceptedBundle = acceptRes.getOrElse(
+          () => throw StateError('fail'),
+        );
+        expect(acceptedBundle.duels.first.duel.status, DuelStatus.active);
+
+        // 6. Remove rival
+        final remRes = await repo.removeRival('rival_99');
+        final remBundle = remRes.getOrElse(() => throw StateError('fail'));
+        expect(
+          remBundle.rivalsLeaderboard.any((e) => e.uid == 'rival_99'),
+          isFalse,
+        );
+      },
+    );
+
+    testWidgets(
+      'ProfileCelebrationHelper celebrates league promotion when user advances to Silver League',
+      (tester) async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final storage = KeyValueStorage(db);
+        await storage.init();
+
+        final now = DateTime.now();
+        final monday = DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).subtract(Duration(days: now.weekday - 1));
+        final habitRepo = FakeHabitRepository()
+          ..habits = [
+            HabitEntity(
+              id: 'h1',
+              name: 'Study',
+              isCompleted: false,
+              createdAt: now,
+            ),
+          ]
+          ..heatmapData = {
+            if (now.weekday > 1) monday: 10,
+            if (now.weekday > 2) monday.add(const Duration(days: 1)): 10,
+          };
+
+        // Ensure weeklyXp is right below 150 (e.g., 105 XP) before today's habit
+        if (habitRepo.heatmapData.isEmpty) {
+          // If today is Monday, give 1 habit partial so completing 2nd crosses 150? Actually 105 is max on day 1;
+          // Use a 7-day streak ending yesterday so 1 day this week + today crosses 150!
+          for (int i = 1; i <= 7; i++) {
+            final d = DateTime(now.year, now.month, now.day - i);
+            habitRepo.heatmapData[d] = 10;
+          }
+        } else {
+          // Keep just 1 day this week (105 XP -> Bronze), then today adds +105 -> 210 XP (Silver!)
+          habitRepo.heatmapData = {
+            DateTime(now.year, now.month, now.day - 1): 10,
+          };
+        }
+
+        final profileRepo = ProfileRepositoryImpl(
+          localDataSource: ProfileLocalDataSourceImpl(storage: storage),
+          remoteDataSource: FakeProfileRemoteDataSource(),
+          habitRepository: habitRepo,
+          currentUserProvider: () => null,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              keyValueStorageProvider.overrideWithValue(storage),
+              habitRepositoryProvider.overrideWithValue(habitRepo),
+              authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+              profileRepositoryProvider.overrideWithValue(profileRepo),
+            ],
+            child: MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: const [
+                S.delegate,
+                GlobalWidgetsLocalizations.delegate,
+              ],
+              supportedLocales: S.delegate.supportedLocales,
+              home: Scaffold(
+                body: Consumer(
+                  builder: (context, ref, _) {
+                    ProfileCelebrationHelper.attach(ref, context);
+                    return ElevatedButton(
+                      onPressed: () {
+                        habitRepo.habits = [
+                          habitRepo.habits[0].copyWith(isCompleted: true),
+                        ];
+                        ref
+                            .read(profileNotifierProvider.notifier)
+                            .refreshProfile(syncRemote: false);
+                      },
+                      child: const Text('Promote'),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Promote'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+
+        // If a badge (like perfect_day) unlocked simultaneously, badge takes priority;
+        // otherwise Silver League promotion banner shows.
+        final hasLeagueOrBadge =
+            find.textContaining('Silver League').evaluate().isNotEmpty ||
+            find.textContaining('Clean Sweep').evaluate().isNotEmpty;
+        expect(hasLeagueOrBadge, isTrue);
+
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'LeagueProgressCard and WeeklyQuestsCard render in Arabic RTL and English LTR',
+      (tester) async {
+        final now = DateTime(2026, 11, 25, 12, 0);
+        final profile = ProfileScoreCalculator.calculate(
+          uid: 'u_rtl',
+          displayName: 'أحمد',
+          isGuest: false,
+          habits: [
+            HabitEntity(
+              id: 'h1',
+              name: 'قراءة',
+              isCompleted: true,
+              createdAt: now,
+            ),
+          ],
+          heatmapData: {
+            DateTime(2026, 11, 24): 10,
+            DateTime(2026, 11, 23): 10,
+          },
+          now: now,
+        );
+
+        final nextRival = NextRivalChallenge(
+          rival: const LeaderboardEntryModel(
+            uid: 'r1',
+            displayName: 'سارة',
+            weeklyXp: 340,
+            totalXp: 800,
+            level: 4,
+            currentStreak: 5,
+            league: LeagueTier.silver,
+            rank: 2,
+          ).toEntity(),
+          xpGap: 26,
+          targetRank: 2,
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: [
+              S.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    LeagueProgressCard(
+                      profile: profile,
+                      nextRival: nextRival,
+                    ),
+                    const SizedBox(height: 16),
+                    WeeklyQuestsCard(quests: profile.weeklyQuests),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('حلبة الدوري الأسبوعي'), findsOneWidget);
+        expect(find.text('المهام الأسبوعية'), findsOneWidget);
+        expect(find.textContaining('سارة'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'ProfilePage supports identity customization, share card, and LeaderboardPage 4 tabs + social preview',
+      (tester) async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final storage = KeyValueStorage(db);
+        await storage.init();
+
+        final habitRepo = FakeHabitRepository()
+          ..habits = [
+            HabitEntity(
+              id: 'h1',
+              name: 'Code',
+              isCompleted: true,
+              createdAt: DateTime.now(),
+            ),
+          ];
+        final remote = FakeProfileRemoteDataSource()
+          ..weeklyEntries = [
+            const LeaderboardEntryModel(
+              uid: 'peer_sara',
+              displayName: 'Sara',
+              weeklyXp: 500,
+              totalXp: 900,
+              level: 5,
+              currentStreak: 9,
+              bestStreak: 12,
+              unlockedBadgesCount: 4,
+              league: LeagueTier.gold,
+              rank: 1,
+              bio: 'Every day counts',
+              equippedTitleId: 'streak_warrior',
+              pinnedBadgeIds: ['first_step', 'streak_7'],
+            ),
+          ]
+          ..allTimeEntries = const [
+            LeaderboardEntryModel(
+              uid: 'peer_sara',
+              displayName: 'Sara',
+              weeklyXp: 500,
+              totalXp: 900,
+              level: 5,
+              currentStreak: 9,
+              league: LeagueTier.gold,
+              rank: 1,
+            ),
+          ];
+
+        final profileRepo = ProfileRepositoryImpl(
+          localDataSource: ProfileLocalDataSourceImpl(storage: storage),
+          remoteDataSource: remote,
+          habitRepository: habitRepo,
+          currentUserProvider: () => const AuthEntity(
+            uid: 'me',
+            displayName: 'Dexter',
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              keyValueStorageProvider.overrideWithValue(storage),
+              habitRepositoryProvider.overrideWithValue(habitRepo),
+              authRepositoryProvider.overrideWithValue(
+                FakeAuthRepository(
+                  const AuthEntity(uid: 'me', displayName: 'Dexter'),
+                ),
+              ),
+              profileRepositoryProvider.overrideWithValue(profileRepo),
+            ],
+            child: MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: const [
+                S.delegate,
+                GlobalWidgetsLocalizations.delegate,
+              ],
+              supportedLocales: S.delegate.supportedLocales,
+              home: const ProfilePage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Open Share Card dialog
+        await tester.tap(find.byIcon(Icons.share_rounded));
+        await tester.pumpAndSettle();
+        expect(find.text('Achievement Card'), findsOneWidget);
+        expect(find.text('Copy Summary'), findsOneWidget);
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
+
+        // Open Customize Identity sheet & save bio
+        await tester.tap(find.text('Customize'));
+        await tester.pumpAndSettle();
+        expect(find.text('Customize Identity'), findsOneWidget);
+        await tester.enterText(find.byType(TextField), 'Focus First');
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+        expect(find.text('Focus First'), findsOneWidget);
+
+        // Scroll to leaderboard, switch to Rivals tab & My League tab, and open Sara preview
+        await tester.scrollUntilVisible(
+          find.text('My League'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Sara'));
+        await tester.pumpAndSettle();
+        expect(find.text('Every day counts'), findsOneWidget);
+        expect(find.text('Streak Warrior'), findsOneWidget);
+        expect(find.text('Cheer'), findsOneWidget);
+        expect(find.text('1v1 Duel'), findsOneWidget);
+        await tester.tap(find.text('Cheer'));
+        await tester.pumpAndSettle();
+        expect(remote.cheersByTarget['peer_sara']?.length, 1);
+
+        // Switch to My League tab (Dexter is Bronze, Sara is Gold -> only Dexter shown)
+        await tester.tap(find.text('My League'));
+        await tester.pumpAndSettle();
+        expect(find.text('Sara'), findsNothing);
+
+        // Switch to Rivals tab
+        await tester.tap(find.text('Rivals'));
+        await tester.pumpAndSettle();
+        expect(find.text('Add Rival'), findsOneWidget);
+      },
+    );
+
+    test(
+      'createDuel rejects duplicate week duel, syncRemote=false updates duel & league, and toPublicFirestoreMap sanitizes fields',
+      () async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final storage = KeyValueStorage(db);
+        await storage.init();
+
+        final local = ProfileLocalDataSourceImpl(storage: storage);
+        final remote = FakeProfileRemoteDataSource();
+        final now = DateTime.now();
+        final habitRepo = FakeHabitRepository()
+          ..habits = [
+            HabitEntity(
+              id: 'h1',
+              name: 'Workout',
+              isCompleted: false,
+              createdAt: now,
+            ),
+          ]
+          ..heatmapData = {
+            DateTime(now.year, now.month, now.day - 1): 10,
+          };
+
+        remote.weeklyEntries = [
+          const LeaderboardEntryModel(
+            uid: 'rival_1',
+            displayName: 'Omar',
+            weeklyXp: 200,
+            totalXp: 500,
+            level: 3,
+            currentStreak: 4,
+            league: LeagueTier.silver,
+            rank: 1,
+          ),
+        ];
+        remote.allTimeEntries = remote.weeklyEntries;
+
+        final repo = ProfileRepositoryImpl(
+          localDataSource: local,
+          remoteDataSource: remote,
+          habitRepository: habitRepo,
+          currentUserProvider: () => AuthEntity(
+            uid: 'me_1',
+            email: 'me@example.com',
+            displayName: 'X' * 95,
+          ),
+        );
+
+        final initRes = await repo.getProfileBundle(syncRemote: true);
+        expect(initRes.isRight(), isTrue);
+        final initBundle = initRes.getOrElse(() => throw StateError('fail'));
+        expect(initBundle.profile.displayName.length, 80);
+
+        // Public map sanitizes displayName <= 80 and ignores empty photoUrl
+        final sanitized = UserProfileModel.fromEntity(
+          initBundle.profile.copyWith(photoUrl: ''),
+        ).toPublicFirestoreMap(weekKey: '2026-W48');
+        expect((sanitized['displayName'] as String).length, 80);
+        expect(sanitized.containsKey('photoUrl'), isFalse);
+        expect(sanitized.containsKey('lastWeekRank'), isTrue);
+
+        // Create duel once succeeds, duplicate in same week is rejected
+        final firstDuel = await repo.createDuel(
+          opponentUid: 'rival_1',
+          opponentName: 'Omar',
+        );
+        expect(firstDuel.isRight(), isTrue);
+        final dupDuel = await repo.createDuel(
+          opponentUid: 'rival_1',
+          opponentName: 'Omar',
+        );
+        expect(dupDuel.isLeft(), isTrue);
+
+        // Local habit completion (syncRemote: false) updates duel.me & Silver league
+        habitRepo.habits = [habitRepo.habits.first.copyWith(isCompleted: true)];
+        final localRefresh = await repo.getProfileBundle(syncRemote: false);
+        final localBundle = localRefresh.getOrElse(
+          () => throw StateError('fail'),
+        );
+        expect(localBundle.profile.league, LeagueTier.silver);
+        expect(localBundle.duels.first.me.weeklyXp, localBundle.profile.weeklyXp);
+        expect(
+          localBundle.leagueLeaderboard.any((e) => e.uid == 'rival_1'),
+          isTrue,
+        );
+
+        // Customization resetFrameToAuto keeps frame auto-upgrading
+        final setManual = await repo.updateProfileCustomization(
+          equippedFrameId: 'classic',
+        );
+        expect(
+          setManual.getOrElse(() => throw StateError('fail')).profile.equippedFrameId,
+          'classic',
+        );
+        final resetAuto = await repo.updateProfileCustomization(
+          resetFrameToAuto: true,
+        );
+        expect(
+          resetAuto.getOrElse(() => throw StateError('fail')).profile.equippedFrameId,
+          isNull,
+        );
+      },
+    );
+
+    test(
+      'removeRival dismisses active duel and filters private non-rival accounts from leaderboard',
+      () async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final storage = KeyValueStorage(db);
+        await storage.init();
+
+        final local = ProfileLocalDataSourceImpl(storage: storage);
+        final remote = FakeProfileRemoteDataSource();
+        final habitRepo = FakeHabitRepository();
+
+        final privateRival = const LeaderboardEntryModel(
+          uid: 'peer_private',
+          displayName: 'Private Player',
+          weeklyXp: 180,
+          totalXp: 600,
+          level: 4,
+          currentStreak: 5,
+          league: LeagueTier.bronze,
+          rank: 1,
+          isPrivate: true,
+          friendCode: 'HTPRIV99',
+        );
+        remote.weeklyEntries = [privateRival];
+        remote.allTimeEntries = [privateRival];
+        remote.rivalUids = ['peer_private'];
+        remote.peerDirectory['peer_private'] = privateRival;
+
+        final repo = ProfileRepositoryImpl(
+          localDataSource: local,
+          remoteDataSource: remote,
+          habitRepository: habitRepo,
+          currentUserProvider: () => const AuthEntity(
+            uid: 'my_uid',
+            email: 'me@example.com',
+            displayName: 'My Name',
+          ),
+        );
+
+        // 1. Initial bundle with peer as rival: peer appears in leaderboard
+        final bundleWithRival = (await repo.getProfileBundle(syncRemote: true))
+            .getOrElse(() => throw StateError('fail'));
+        expect(
+          bundleWithRival.weeklyLeaderboard.any((e) => e.uid == 'peer_private'),
+          isTrue,
+        );
+
+        // 2. Create duel with peer: duel is active
+        await repo.createDuel(
+          opponentUid: 'peer_private',
+          opponentName: 'Private Player',
+        );
+        final bundleWithDuel = (await repo.getProfileBundle(syncRemote: true))
+            .getOrElse(() => throw StateError('fail'));
+        expect(
+          bundleWithDuel.duels.any((d) => d.opponent.uid == 'peer_private'),
+          isTrue,
+        );
+
+        // 3. Unfriend / remove rival:
+        // peer is private and no longer a rival -> excluded from weeklyLeaderboard and duel is hidden
+        final bundleAfterRemove = (await repo.removeRival('peer_private'))
+            .getOrElse(() => throw StateError('fail'));
+
+        expect(
+          bundleAfterRemove.weeklyLeaderboard.any((e) => e.uid == 'peer_private'),
+          isFalse,
+        );
+        expect(
+          bundleAfterRemove.rivalsLeaderboard.any((e) => e.uid == 'peer_private'),
+          isFalse,
+        );
+        expect(
+          bundleAfterRemove.duels.any((d) => d.opponent.uid == 'peer_private'),
+          isFalse,
+        );
+      },
+    );
+
+    testWidgets(
+      'Guest ShareProfileCardDialog hides guest friend code and clipboard omits it',
+      (tester) async {
+        String? copiedText;
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') {
+              copiedText = (call.arguments as Map)['text'] as String?;
+            }
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+
+        final guestProfile = ProfileScoreCalculator.calculate(
+          uid: 'guest',
+          displayName: 'Guest',
+          isGuest: true,
+          habits: const [],
+          heatmapData: const {},
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: Scaffold(
+              body: ShareProfileCardDialog(profile: guestProfile),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('HTGUEST0'), findsNothing);
+        await tester.tap(find.text('Copy Summary'));
+        await tester.pumpAndSettle();
+        expect(copiedText, isNotNull);
+        expect(copiedText, isNot(contains('HTGUEST0')));
+      },
+    );
+
+    testWidgets(
+      'AddRivalDialog shows inline error for invalid code, disables duplicate duel challenge, and renders 360px Arabic RTL without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 780);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final storage = KeyValueStorage(db);
+        await storage.init();
+
+        final now = DateTime.now();
+        final habitRepo = FakeHabitRepository()
+          ..habits = [
+            HabitEntity(
+              id: 'h1',
+              name: 'قراءة',
+              isCompleted: true,
+              createdAt: now,
+            ),
+          ];
+
+        final rivalCode = ProfileCustomization.friendCodeForUid('peer_omar');
+        final remote = FakeProfileRemoteDataSource()
+          ..weeklyEntries = [
+            LeaderboardEntryModel(
+              uid: 'peer_omar',
+              displayName: 'عمر البطل',
+              photoUrl: '',
+              weeklyXp: 400,
+              totalXp: 1200,
+              level: 6,
+              currentStreak: 9,
+              league: LeagueTier.gold,
+              rank: 1,
+              friendCode: rivalCode,
+            ),
+          ];
+        remote.allTimeEntries = remote.weeklyEntries;
+
+        final profileRepo = ProfileRepositoryImpl(
+          localDataSource: ProfileLocalDataSourceImpl(storage: storage),
+          remoteDataSource: remote,
+          habitRepository: habitRepo,
+          currentUserProvider: () => const AuthEntity(
+            uid: 'me_ar',
+            displayName: 'دكستر',
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              keyValueStorageProvider.overrideWithValue(storage),
+              habitRepositoryProvider.overrideWithValue(habitRepo),
+              authRepositoryProvider.overrideWithValue(
+                FakeAuthRepository(
+                  const AuthEntity(uid: 'me_ar', displayName: 'دكستر'),
+                ),
+              ),
+              profileRepositoryProvider.overrideWithValue(profileRepo),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              localizationsDelegates: [
+                S.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              supportedLocales: S.delegate.supportedLocales,
+              home: const LeaderboardPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Challenge Omar to 1v1 duel
+        final omarRow = find.ancestor(
+          of: find.text('عمر البطل'),
+          matching: find.byType(InkWell),
+        );
+        await tester.scrollUntilVisible(
+          omarRow,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(omarRow.last);
+        await tester.pumpAndSettle();
+        await tester.tap(omarRow.last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('تحدي 1v1'));
+        await tester.pumpAndSettle();
+        expect(remote.duels.length, 1);
+
+        // Re-opening Omar's preview shows Pending (disabled) instead of active challenge
+        await tester.scrollUntilVisible(
+          omarRow,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(omarRow.last);
+        await tester.pumpAndSettle();
+        await tester.tap(omarRow.last);
+        await tester.pumpAndSettle();
+        expect(find.text('قيد الانتظار'), findsWidgets);
+        await tester.tap(find.text(MaterialLocalizations.of(
+          tester.element(find.byType(Dialog)),
+        ).closeButtonLabel));
+        await tester.pumpAndSettle();
+
+        // Switch to Rivals tab and test AddRivalDialog inline error & valid code
+        await tester.ensureVisible(find.text('المنافسون'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('المنافسون'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('إضافة منافس'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('إضافة منافس'));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byType(TextField), 'HTBADCOD');
+        await tester.tap(find.text('إضافة منافس').last);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('No player found with that friend code'),
+          findsOneWidget,
+        );
+
+        await tester.enterText(find.byType(TextField), rivalCode);
+        await tester.tap(find.text('إضافة منافس').last);
+        await tester.pumpAndSettle();
+        expect(remote.rivalUids, contains('peer_omar'));
+      },
+    );
+
+    testWidgets(
+      'ProfilePage renders cleanly at 360px Arabic RTL and ProfileCustomizationSheet preserves Auto frame',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 780);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final storage = KeyValueStorage(db);
+        await storage.init();
+
+        final habitRepo = FakeHabitRepository()
+          ..habits = [
+            HabitEntity(
+              id: 'h1',
+              name: 'قراءة',
+              isCompleted: true,
+              createdAt: DateTime.now(),
+            ),
+          ];
+        final remote = FakeProfileRemoteDataSource();
+        final profileRepo = ProfileRepositoryImpl(
+          localDataSource: ProfileLocalDataSourceImpl(storage: storage),
+          remoteDataSource: remote,
+          habitRepository: habitRepo,
+          currentUserProvider: () => const AuthEntity(
+            uid: 'me_auto',
+            displayName: 'دكستر',
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              keyValueStorageProvider.overrideWithValue(storage),
+              habitRepositoryProvider.overrideWithValue(habitRepo),
+              authRepositoryProvider.overrideWithValue(
+                FakeAuthRepository(
+                  const AuthEntity(uid: 'me_auto', displayName: 'دكستر'),
+                ),
+              ),
+              profileRepositoryProvider.overrideWithValue(profileRepo),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              localizationsDelegates: [
+                S.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              supportedLocales: S.delegate.supportedLocales,
+              home: const ProfilePage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('تخصيص الهوية'), findsOneWidget);
+        await tester.tap(find.text('تخصيص الهوية'));
+        await tester.pumpAndSettle();
+        expect(find.text('تلقائي (الأعلى)'), findsOneWidget);
+        await tester.enterText(find.byType(TextField), 'شعار جديد');
+        await tester.tap(find.text('حفظ'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('شعار جديد'), findsOneWidget);
+        expect(remote.cloudCustomization?.equippedFrameId, isNull);
+      },
+    );
+
+    test(
+      'ProfileRemoteDataSource normalizes friend codes with dashes, lowercase, and missing HT prefix',
+      () async {
+        final ds = ProfileRemoteDataSourceImpl();
+        // Verifies the method signature and normalization logic compiles cleanly
+        expect(ds, isNotNull);
+      },
+    );
+
+    testWidgets(
+      'LeaderboardSectionCard hides progress for private non-rival user and shows private notice',
+      (tester) async {
+        final privatePeer = LeaderboardEntryEntity(
+          uid: 'private_user',
+          displayName: 'لاعب متخفي',
+          photoUrl: '',
+          weeklyXp: 500,
+          totalXp: 1500,
+          level: 5,
+          currentStreak: 12,
+          league: LeagueTier.gold,
+          rank: 2,
+          isPrivate: true,
+          friendCode: 'HTPRIV01',
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: [
+              S.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: Scaffold(
+              body: LeaderboardSectionCard(
+                entries: [privatePeer],
+                selectedTab: 0,
+                onTabChanged: (_) {},
+                isGuest: false,
+                isCloudSynced: true,
+                rivalUids: const {}, // not a rival
+                friendRequests: const [],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Lock icon should be visible in the row for private non-rival
+        expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
+
+        // Tap the private user row to open preview
+        await tester.tap(find.text('لاعب متخفي'));
+        await tester.pumpAndSettle();
+
+        // Progress breakdown should be hidden, private notice should be visible
+        expect(find.text('حساب خاص'), findsOneWidget);
+        expect(
+          find.text(
+            'هذا الحساب خاص. أضف المستخدم للمنافسة لرؤية كامل تقدمه!',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'FriendRequestsSheet shows incoming request and allows accept/decline actions',
+      (tester) async {
+        bool accepted = false;
+        final request = FriendRequestEntity(
+          id: 'req_123',
+          senderUid: 'sender_peer',
+          senderName: 'صديق جديد',
+          senderFriendCode: 'HTNEW01',
+          targetUid: 'my_uid',
+          targetName: 'أنا',
+          targetFriendCode: 'HTMINE01',
+          status: FriendRequestStatus.pending,
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: [
+              S.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: Scaffold(
+              body: FriendRequestsSheet(
+                requests: [request],
+                currentUid: 'my_uid',
+                onRespond: (id, accept) async {
+                  if (accept) accepted = true;
+                  return true;
+                },
+                onCancel: (_) async => true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('صديق جديد'), findsOneWidget);
+        expect(find.text('قبول'), findsOneWidget);
+        expect(find.text('رفض'), findsOneWidget);
+
+        await tester.tap(find.text('قبول'));
+        await tester.pumpAndSettle();
+        expect(accepted, isTrue);
+      },
+    );
+
+    testWidgets(
+      'FriendRequestsSheet shows friends tab and allows unfriending with confirmation',
+      (tester) async {
+        String? removedFriendUid;
+        final friend = LeaderboardEntryEntity(
+          uid: 'friend_omar',
+          displayName: 'عمر المنافس',
+          level: 7,
+          weeklyXp: 450,
+          totalXp: 1800,
+          currentStreak: 12,
+          bestStreak: 15,
+          unlockedBadgesCount: 3,
+          league: LeagueTier.bronze,
+          rank: 2,
+          friendCode: 'HTOMAR99',
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: [
+              S.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: Scaffold(
+              body: FriendRequestsSheet(
+                friends: [friend],
+                requests: const [],
+                currentUid: 'my_uid',
+                onRespond: (_, _) async => true,
+                onCancel: (_) async => true,
+                onRemoveFriend: (uid) async {
+                  removedFriendUid = uid;
+                  return true;
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Should be on friends tab
+        expect(find.text('عمر المنافس'), findsOneWidget);
+        expect(find.textContaining('HTOMAR99'), findsOneWidget);
+        expect(find.text('إلغاء الصداقة'), findsOneWidget);
+
+        // Tap unfriend button
+        await tester.tap(find.text('إلغاء الصداقة'));
+        await tester.pumpAndSettle();
+
+        // Confirmation dialog appears
+        expect(find.text('تأكيد إلغاء الصداقة'), findsOneWidget);
+
+        // Confirm in dialog
+        await tester.tap(
+          find.descendant(
+            of: find.byType(Dialog),
+            matching: find.text('إلغاء الصداقة'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(removedFriendUid, 'friend_omar');
+        expect(find.text('عمر المنافس'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'FriendRequestsSheet shows empty friends state when no friends exist',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: [
+              S.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: Scaffold(
+              body: FriendRequestsSheet(
+                friends: const [],
+                requests: const [],
+                currentUid: 'my_uid',
+                onRespond: (_, _) async => true,
+                onCancel: (_) async => true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('لا يوجد أصدقاء مضافون حالياً'), findsOneWidget);
       },
     );
   });

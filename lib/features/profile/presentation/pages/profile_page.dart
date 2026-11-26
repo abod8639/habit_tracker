@@ -16,11 +16,18 @@ import 'package:habit_tracker/core/utils/keyboard_shortcuts.dart';
 import 'package:habit_tracker/features/habitstats/presentation/widget/stats_neumorphic_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../domain/entities/rival_duel_entity.dart';
+import '../../domain/entities/user_profile_entity.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/badges_section_card.dart';
+import '../widgets/duels_section_card.dart';
 import '../widgets/leaderboard_section_card.dart';
+import '../widgets/league_progress_card.dart';
+import '../widgets/profile_customization_sheet.dart';
 import '../widgets/profile_header_card.dart';
+import '../widgets/share_profile_card_dialog.dart';
 import '../widgets/streak_section_card.dart';
+import '../widgets/weekly_quests_card.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -84,6 +91,41 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
       messenger.showSnackBar(
         SnackBar(
           content: Text(updatedMessage),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _showCustomizeSheet(UserProfileEntity profile) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final savedMsg = S.of(context).profileCustomizationSaved;
+
+    final saved = await ProfileCustomizationSheet.show(
+      context,
+      profile: profile,
+      onSave: ({
+        String? bio,
+        String? equippedTitleId,
+        String? equippedFrameId,
+        bool resetFrameToAuto = false,
+        List<String>? pinnedBadgeIds,
+        bool? isPrivate,
+      }) => ref.read(profileNotifierProvider.notifier).updateCustomization(
+        bio: bio,
+        equippedTitleId: equippedTitleId,
+        equippedFrameId: equippedFrameId,
+        resetFrameToAuto: resetFrameToAuto,
+        pinnedBadgeIds: pinnedBadgeIds,
+        isPrivate: isPrivate,
+      ),
+    );
+
+    if (saved == true && mounted) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(savedMsg),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -214,12 +256,36 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                           onEditNameTap: () => _showEditNameDialog(
                             state.bundle!.profile.displayName,
                           ),
+                          onCustomizeTap: () =>
+                              _showCustomizeSheet(state.bundle!.profile),
+                          onShareTap: () => ShareProfileCardDialog.show(
+                            context,
+                            state.bundle!.profile,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
                       PageEntranceTransition(
                         animationController: _animationController,
                         index: 1,
+                        child: LeagueProgressCard(
+                          profile: state.bundle!.profile,
+                          nextRival: state.nextWeeklyRival,
+                          onTapLeague: () => context.push(AppRoutes.leaderboard),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      PageEntranceTransition(
+                        animationController: _animationController,
+                        index: 2,
+                        child: WeeklyQuestsCard(
+                          quests: state.bundle!.profile.weeklyQuests,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      PageEntranceTransition(
+                        animationController: _animationController,
+                        index: 3,
                         child: StreakSectionCard(
                           currentStreak: state.bundle!.profile.currentStreak,
                           milestones: state.bundle!.profile.streakMilestones,
@@ -228,17 +294,36 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                       const SizedBox(height: 16),
                       PageEntranceTransition(
                         animationController: _animationController,
-                        index: 2,
+                        index: 4,
                         child: BadgesSectionCard(
                           badges: state.bundle!.profile.badges,
                         ),
                       ),
+                      if (state.bundle!.duels.any(
+                        (d) => d.duel.status != DuelStatus.declined,
+                      )) ...[
+                        const SizedBox(height: 16),
+                        PageEntranceTransition(
+                          animationController: _animationController,
+                          index: 5,
+                          child: DuelsSectionCard(
+                            duels: state.bundle!.duels,
+                            currentUid: state.bundle!.profile.uid,
+                            onRespondDuel: (duelId, accept) => ref
+                                .read(profileNotifierProvider.notifier)
+                                .respondToDuel(duelId: duelId, accept: accept),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       PageEntranceTransition(
                         animationController: _animationController,
-                        index: 3,
+                        index: 6,
                         child: LeaderboardSectionCard(
                           entries: state.topTenLeaderboard,
+                          friends: state.bundle!.rivalsLeaderboard
+                              .where((e) => !e.isCurrentUser)
+                              .toList(),
                           currentUserOutsideTopTen:
                               state.currentUserOutsideTopTen,
                           selectedTab: state.selectedLeaderboardTab,
@@ -248,6 +333,43 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                           isGuest: state.bundle!.profile.isGuest,
                           isCloudSynced: state.bundle!.isCloudSynced,
                           onSignInTap: _navigateToLogin,
+                          currentUserProfile: state.bundle!.profile,
+                          cheeredTodayUids: state.bundle!.cheeredTodayUids,
+                          rivalUids: state.bundle!.rivalsLeaderboard
+                              .map((e) => e.uid)
+                              .toSet(),
+                          duels: state.bundle!.duels,
+                          friendRequests: state.bundle!.friendRequests,
+                          onAddRivalByCode: (code) => ref
+                              .read(profileNotifierProvider.notifier)
+                              .addRivalByCodeWithError(code),
+                          onAddRivalByUid: (uid) => ref
+                              .read(profileNotifierProvider.notifier)
+                              .addRivalByUid(uid),
+                          onRemoveRival: (uid) => ref
+                              .read(profileNotifierProvider.notifier)
+                              .removeRival(uid),
+                          onSendCheer: (uid) => ref
+                              .read(profileNotifierProvider.notifier)
+                              .sendCheer(uid),
+                          onChallengeDuel: (uid, name) => ref
+                              .read(profileNotifierProvider.notifier)
+                              .createDuel(
+                                opponentUid: uid,
+                                opponentName: name,
+                              ),
+                          onSendFriendRequest: (code) => ref
+                              .read(profileNotifierProvider.notifier)
+                              .sendFriendRequestWithError(code),
+                          onRespondToFriendRequest: (reqId, accept) => ref
+                              .read(profileNotifierProvider.notifier)
+                              .respondToFriendRequest(
+                                requestId: reqId,
+                                accept: accept,
+                              ),
+                          onCancelFriendRequest: (reqId) => ref
+                              .read(profileNotifierProvider.notifier)
+                              .cancelFriendRequest(reqId),
                         ),
                       ),
                       const SizedBox(height: 32),

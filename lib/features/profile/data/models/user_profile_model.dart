@@ -1,7 +1,11 @@
 import '../../domain/entities/league_tier.dart';
 import '../../domain/entities/profile_bundle_entity.dart';
+import '../../domain/entities/profile_customization.dart';
 import '../../domain/entities/user_profile_entity.dart';
+import '../../domain/entities/weekly_quest_entity.dart';
 import 'badge_model.dart';
+import 'duel_model.dart';
+import 'friend_request_model.dart';
 import 'leaderboard_entry_model.dart';
 
 class UserProfileModel {
@@ -27,6 +31,19 @@ class UserProfileModel {
   final List<BadgeModel> streakMilestones;
   final bool isGuest;
   final DateTime? lastSyncedAt;
+  final String? bio;
+  final String? equippedTitleId;
+  final String? equippedFrameId;
+  final List<String> pinnedBadgeIds;
+  final String? friendCode;
+  final int cheerCount;
+  final int? lastWeekRank;
+  final int weeklyActiveDays;
+  final int weeklyPerfectDays;
+  final XpBreakdownEntity totalXpBreakdown;
+  final XpBreakdownEntity weeklyXpBreakdown;
+  final List<WeeklyQuestEntity> weeklyQuests;
+  final bool isPrivate;
 
   const UserProfileModel({
     required this.uid,
@@ -51,6 +68,19 @@ class UserProfileModel {
     this.streakMilestones = const [],
     required this.isGuest,
     this.lastSyncedAt,
+    this.bio,
+    this.equippedTitleId,
+    this.equippedFrameId,
+    this.pinnedBadgeIds = const [],
+    this.friendCode,
+    this.cheerCount = 0,
+    this.lastWeekRank,
+    this.weeklyActiveDays = 0,
+    this.weeklyPerfectDays = 0,
+    this.totalXpBreakdown = const XpBreakdownEntity(),
+    this.weeklyXpBreakdown = const XpBreakdownEntity(),
+    this.weeklyQuests = const [],
+    this.isPrivate = false,
   });
 
   factory UserProfileModel.fromEntity(UserProfileEntity entity) {
@@ -79,6 +109,19 @@ class UserProfileModel {
           .toList(),
       isGuest: entity.isGuest,
       lastSyncedAt: entity.lastSyncedAt,
+      bio: entity.bio,
+      equippedTitleId: entity.equippedTitleId,
+      equippedFrameId: entity.equippedFrameId,
+      pinnedBadgeIds: entity.pinnedBadgeIds,
+      friendCode: entity.friendCode,
+      cheerCount: entity.cheerCount,
+      lastWeekRank: entity.lastWeekRank,
+      weeklyActiveDays: entity.weeklyActiveDays,
+      weeklyPerfectDays: entity.weeklyPerfectDays,
+      totalXpBreakdown: entity.totalXpBreakdown,
+      weeklyXpBreakdown: entity.weeklyXpBreakdown,
+      weeklyQuests: entity.weeklyQuests,
+      isPrivate: entity.isPrivate,
     );
   }
 
@@ -106,16 +149,46 @@ class UserProfileModel {
       streakMilestones: streakMilestones.map((m) => m.toEntity()).toList(),
       isGuest: isGuest,
       lastSyncedAt: lastSyncedAt,
+      bio: bio,
+      equippedTitleId: equippedTitleId,
+      equippedFrameId: equippedFrameId,
+      pinnedBadgeIds: pinnedBadgeIds,
+      friendCode: friendCode,
+      cheerCount: cheerCount,
+      lastWeekRank: lastWeekRank,
+      weeklyActiveDays: weeklyActiveDays,
+      weeklyPerfectDays: weeklyPerfectDays,
+      totalXpBreakdown: totalXpBreakdown,
+      weeklyXpBreakdown: weeklyXpBreakdown,
+      weeklyQuests: weeklyQuests,
+      isPrivate: isPrivate,
     );
   }
 
   factory UserProfileModel.fromMap(Map<String, dynamic> map) {
     final rawBadges = map['badges'] as List<dynamic>? ?? const [];
     final rawStreaks = map['streakMilestones'] as List<dynamic>? ?? const [];
+    final rawPinned = map['pinnedBadgeIds'] as List<dynamic>? ?? const [];
+    final rawQuests = map['weeklyQuests'] as List<dynamic>? ?? const [];
     final lastSyncedStr = map['lastSyncedAt'] as String?;
 
+    XpBreakdownEntity parseBreakdown(dynamic raw) {
+      if (raw is! Map) return const XpBreakdownEntity();
+      final m = Map<String, dynamic>.from(raw);
+      return XpBreakdownEntity(
+        baseXp: (m['baseXp'] as num?)?.toInt() ?? 0,
+        perfectBonusXp: (m['perfectBonusXp'] as num?)?.toInt() ?? 0,
+        streakMultiplierBonusXp:
+            (m['streakMultiplierBonusXp'] as num?)?.toInt() ?? 0,
+        currentMultiplier:
+            (m['currentMultiplier'] as num?)?.toDouble() ?? 1.0,
+      );
+    }
+
+    final uid = map['uid'] as String? ?? 'guest';
+
     return UserProfileModel(
-      uid: map['uid'] as String? ?? 'guest',
+      uid: uid,
       displayName: map['displayName'] as String? ?? 'Habit Hero',
       email: map['email'] as String?,
       photoUrl: map['photoUrl'] as String?,
@@ -145,10 +218,49 @@ class UserProfileModel {
       isGuest: map['isGuest'] as bool? ?? true,
       lastSyncedAt:
           lastSyncedStr != null ? DateTime.tryParse(lastSyncedStr) : null,
+      bio: map['bio'] as String?,
+      equippedTitleId: map['equippedTitleId'] as String?,
+      equippedFrameId: map['equippedFrameId'] as String?,
+      pinnedBadgeIds: rawPinned
+          .whereType<String>()
+          .take(ProfileCustomization.maxPinnedBadges)
+          .toList(),
+      friendCode:
+          (map['friendCode'] as String?) ??
+          ProfileCustomization.friendCodeForUid(uid),
+      cheerCount: (map['cheerCount'] as num?)?.toInt() ?? 0,
+      lastWeekRank: (map['lastWeekRank'] as num?)?.toInt(),
+      weeklyActiveDays: (map['weeklyActiveDays'] as num?)?.toInt() ?? 0,
+      weeklyPerfectDays: (map['weeklyPerfectDays'] as num?)?.toInt() ?? 0,
+      totalXpBreakdown: parseBreakdown(map['totalXpBreakdown']),
+      weeklyXpBreakdown: parseBreakdown(map['weeklyXpBreakdown']),
+      weeklyQuests: rawQuests
+          .whereType<Map>()
+          .map((m) {
+            final q = Map<String, dynamic>.from(m);
+            return WeeklyQuestEntity(
+              id: q['id'] as String? ?? '',
+              currentValue: (q['currentValue'] as num?)?.toInt() ?? 0,
+              targetValue: (q['targetValue'] as num?)?.toInt() ?? 1,
+              svgPath:
+                  q['svgPath'] as String? ??
+                  'assets/svg/badges/badge_active_14.svg',
+            );
+          })
+          .where((q) => q.id.isNotEmpty)
+          .toList(),
+      isPrivate: map['isPrivate'] as bool? ?? false,
     );
   }
 
   Map<String, dynamic> toMap() {
+    Map<String, dynamic> serializeBreakdown(XpBreakdownEntity b) => {
+      'baseXp': b.baseXp,
+      'perfectBonusXp': b.perfectBonusXp,
+      'streakMultiplierBonusXp': b.streakMultiplierBonusXp,
+      'currentMultiplier': b.currentMultiplier,
+    };
+
     return {
       'uid': uid,
       'displayName': displayName,
@@ -157,8 +269,6 @@ class UserProfileModel {
       'totalXp': totalXp,
       'weeklyXp': weeklyXp,
       'level': level,
-      'xpIntoCurrentLevel': xpIntoCurrentLevel,
-      'xpNeededForNextLevel': xpNeededForNextLevel,
       'currentStreak': currentStreak,
       'bestStreak': bestStreak,
       'totalHabitsCount': totalHabitsCount,
@@ -172,16 +282,63 @@ class UserProfileModel {
       'streakMilestones': streakMilestones.map((m) => m.toMap()).toList(),
       'isGuest': isGuest,
       if (lastSyncedAt != null) 'lastSyncedAt': lastSyncedAt!.toIso8601String(),
+      if (bio != null) 'bio': bio,
+      if (equippedTitleId != null) 'equippedTitleId': equippedTitleId,
+      if (equippedFrameId != null) 'equippedFrameId': equippedFrameId,
+      'pinnedBadgeIds': pinnedBadgeIds,
+      if (friendCode != null) 'friendCode': friendCode,
+      'cheerCount': cheerCount,
+      if (lastWeekRank != null) 'lastWeekRank': lastWeekRank,
+      'weeklyActiveDays': weeklyActiveDays,
+      'weeklyPerfectDays': weeklyPerfectDays,
+      'totalXpBreakdown': serializeBreakdown(totalXpBreakdown),
+      'weeklyXpBreakdown': serializeBreakdown(weeklyXpBreakdown),
+      'weeklyQuests': weeklyQuests
+          .map(
+            (q) => {
+              'id': q.id,
+              'currentValue': q.currentValue,
+              'targetValue': q.targetValue,
+              'svgPath': q.svgPath,
+            },
+          )
+          .toList(),
+      'isPrivate': isPrivate,
     };
   }
 
   /// Sanitized public projection stored in `public_profiles/{uid}`
   /// so private habit names and email addresses are never exposed to peers.
   Map<String, dynamic> toPublicFirestoreMap({required String weekKey}) {
+    final resolvedFrame = ProfileCustomization.resolveFrame(
+      equippedFrameId,
+      level,
+    );
+    final resolvedFriendCode =
+        (friendCode != null && friendCode!.trim().isNotEmpty)
+        ? friendCode!.trim().toUpperCase()
+        : ProfileCustomization.friendCodeForUid(uid);
+
+    final trimmedName = displayName.trim();
+    final safeName = trimmedName.isEmpty
+        ? 'Habit Hero'
+        : (trimmedName.length > 80
+              ? trimmedName.substring(0, 80)
+              : trimmedName);
+    final trimmedPhoto = photoUrl?.trim();
+    final safePhoto =
+        (trimmedPhoto != null &&
+            trimmedPhoto.isNotEmpty &&
+            trimmedPhoto.length <= 1024 &&
+            (trimmedPhoto.startsWith('https://') ||
+                trimmedPhoto.startsWith('http://')))
+        ? trimmedPhoto
+        : null;
+
     return {
       'uid': uid,
-      'displayName': displayName,
-      if (photoUrl != null) 'photoUrl': photoUrl,
+      'displayName': safeName,
+      'photoUrl': ?safePhoto,
       'totalXp': totalXp,
       'weeklyXp': weeklyXp,
       'weekKey': weekKey,
@@ -190,6 +347,16 @@ class UserProfileModel {
       'bestStreak': bestStreak,
       'league': league.name,
       'unlockedBadgesCount': badges.where((b) => b.isUnlocked).length,
+      'bio': bio,
+      'equippedTitleId': equippedTitleId ?? 'rookie',
+      'equippedFrameId': resolvedFrame.id,
+      'pinnedBadgeIds': pinnedBadgeIds
+          .take(ProfileCustomization.maxPinnedBadges)
+          .toList(),
+      'friendCode': resolvedFriendCode,
+      'cheerCount': cheerCount,
+      'lastWeekRank': lastWeekRank,
+      'isPrivate': isPrivate,
     };
   }
 }
@@ -198,12 +365,22 @@ class ProfileBundleModel {
   final UserProfileModel profile;
   final List<LeaderboardEntryModel> weeklyLeaderboard;
   final List<LeaderboardEntryModel> allTimeLeaderboard;
+  final List<LeaderboardEntryModel> leagueLeaderboard;
+  final List<LeaderboardEntryModel> rivalsLeaderboard;
+  final List<DuelViewModel> duels;
+  final List<FriendRequestModel> friendRequests;
+  final List<String> cheeredTodayUids;
   final bool isCloudSynced;
 
   const ProfileBundleModel({
     required this.profile,
     this.weeklyLeaderboard = const [],
     this.allTimeLeaderboard = const [],
+    this.leagueLeaderboard = const [],
+    this.rivalsLeaderboard = const [],
+    this.duels = const [],
+    this.friendRequests = const [],
+    this.cheeredTodayUids = const [],
     this.isCloudSynced = false,
   });
 
@@ -216,6 +393,17 @@ class ProfileBundleModel {
       allTimeLeaderboard: entity.allTimeLeaderboard
           .map(LeaderboardEntryModel.fromEntity)
           .toList(),
+      leagueLeaderboard: entity.leagueLeaderboard
+          .map(LeaderboardEntryModel.fromEntity)
+          .toList(),
+      rivalsLeaderboard: entity.rivalsLeaderboard
+          .map(LeaderboardEntryModel.fromEntity)
+          .toList(),
+      duels: entity.duels.map(DuelViewModel.fromEntity).toList(),
+      friendRequests: entity.friendRequests
+          .map(FriendRequestModel.fromEntity)
+          .toList(),
+      cheeredTodayUids: entity.cheeredTodayUids.toList(),
       isCloudSynced: entity.isCloudSynced,
     );
   }
@@ -225,26 +413,45 @@ class ProfileBundleModel {
       profile: profile.toEntity(),
       weeklyLeaderboard: weeklyLeaderboard.map((e) => e.toEntity()).toList(),
       allTimeLeaderboard: allTimeLeaderboard.map((e) => e.toEntity()).toList(),
+      leagueLeaderboard: leagueLeaderboard.map((e) => e.toEntity()).toList(),
+      rivalsLeaderboard: rivalsLeaderboard.map((e) => e.toEntity()).toList(),
+      duels: duels.map((d) => d.toEntity()).toList(),
+      friendRequests: friendRequests.map((r) => r.toEntity()).toList(),
+      cheeredTodayUids: cheeredTodayUids.toSet(),
       isCloudSynced: isCloudSynced,
     );
   }
 
   factory ProfileBundleModel.fromMap(Map<String, dynamic> map) {
-    final weeklyRaw = map['weeklyLeaderboard'] as List<dynamic>? ?? const [];
-    final allTimeRaw = map['allTimeLeaderboard'] as List<dynamic>? ?? const [];
+    List<LeaderboardEntryModel> parseBoard(dynamic raw) {
+      if (raw is! List) return const [];
+      return raw
+          .whereType<Map>()
+          .map((m) => LeaderboardEntryModel.fromMap(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final duelsRaw = map['duels'] as List<dynamic>? ?? const [];
+    final requestsRaw = map['friendRequests'] as List<dynamic>? ?? const [];
+    final cheeredRaw = map['cheeredTodayUids'] as List<dynamic>? ?? const [];
 
     return ProfileBundleModel(
       profile: UserProfileModel.fromMap(
         Map<String, dynamic>.from(map['profile'] as Map? ?? const {}),
       ),
-      weeklyLeaderboard: weeklyRaw
+      weeklyLeaderboard: parseBoard(map['weeklyLeaderboard']),
+      allTimeLeaderboard: parseBoard(map['allTimeLeaderboard']),
+      leagueLeaderboard: parseBoard(map['leagueLeaderboard']),
+      rivalsLeaderboard: parseBoard(map['rivalsLeaderboard']),
+      duels: duelsRaw
           .whereType<Map>()
-          .map((m) => LeaderboardEntryModel.fromMap(Map<String, dynamic>.from(m)))
+          .map((m) => DuelViewModel.fromMap(Map<String, dynamic>.from(m)))
           .toList(),
-      allTimeLeaderboard: allTimeRaw
+      friendRequests: requestsRaw
           .whereType<Map>()
-          .map((m) => LeaderboardEntryModel.fromMap(Map<String, dynamic>.from(m)))
+          .map((m) => FriendRequestModel.fromMap(Map<String, dynamic>.from(m)))
           .toList(),
+      cheeredTodayUids: cheeredRaw.whereType<String>().toList(),
       isCloudSynced: map['isCloudSynced'] as bool? ?? false,
     );
   }
@@ -254,6 +461,11 @@ class ProfileBundleModel {
       'profile': profile.toMap(),
       'weeklyLeaderboard': weeklyLeaderboard.map((e) => e.toMap()).toList(),
       'allTimeLeaderboard': allTimeLeaderboard.map((e) => e.toMap()).toList(),
+      'leagueLeaderboard': leagueLeaderboard.map((e) => e.toMap()).toList(),
+      'rivalsLeaderboard': rivalsLeaderboard.map((e) => e.toMap()).toList(),
+      'duels': duels.map((d) => d.toMap()).toList(),
+      'friendRequests': friendRequests.map((r) => r.toMap()).toList(),
+      'cheeredTodayUids': cheeredTodayUids,
       'isCloudSynced': isCloudSynced,
     };
   }

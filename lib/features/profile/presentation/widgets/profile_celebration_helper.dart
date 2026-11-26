@@ -39,6 +39,15 @@ abstract final class ProfileCelebrationHelper {
           subtitle = l10n.profileBadgeUnlockedBanner(meta.title);
           svgPath = meta.svgPath;
           accentColor = const Color(0xFFA855F7);
+        } else if (next.promotedLeague != null) {
+          final leagueMeta = ProfileUiHelpers.leagueMeta(
+            context,
+            next.promotedLeague!,
+          );
+          title = l10n.profileLeaguePromotedTitle(leagueMeta.title);
+          subtitle = l10n.profileLeaguePromotedBanner(leagueMeta.title);
+          svgPath = leagueMeta.svgPath;
+          accentColor = leagueMeta.color;
         } else if (next.newLevel != null) {
           title = next.xpGained > 0
               ? '${l10n.profileXpGainedTitle(next.xpGained)}  •  ${l10n.profileLevelLabel(next.newLevel!)}'
@@ -46,6 +55,16 @@ abstract final class ProfileCelebrationHelper {
           subtitle = l10n.profileLevelUpBanner(next.newLevel!);
           svgPath = 'assets/svg/badges/badge_xp_master.svg';
           accentColor = const Color(0xFFF59E0B);
+        } else if (next.rankImprovedTo != null) {
+          title = l10n.profileRankImprovedTitle(next.rankImprovedTo!);
+          subtitle = l10n.profileRankImprovedBanner;
+          svgPath = ProfileUiHelpers.trophySvg;
+          accentColor = const Color(0xFF06B6D4);
+        } else if (next.newBestStreak != null) {
+          title = l10n.profileNewBestStreakTitle(next.newBestStreak!);
+          subtitle = l10n.profileNewBestStreakBanner;
+          svgPath = ProfileUiHelpers.flameSvg;
+          accentColor = const Color(0xFF10B981);
         } else if (next.xpGained > 0) {
           title = l10n.profileXpGainedTitle(next.xpGained);
           subtitle = l10n.profileXpTotalHint(next.currentLevel, next.totalXp);

@@ -265,19 +265,21 @@ class _NeumorphicPillToggleState extends State<NeumorphicPillToggle> {
                               ),
                               const SizedBox(width: 5),
                             ],
-                            AnimatedDefaultTextStyle(
-                              duration: const Duration(milliseconds: 200),
-                              curve: Curves.easeInOut,
-                              style: textStyle.copyWith(
-                                fontWeight: isSelected
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
-                                color: targetTextColor,
-                              ),
-                              child: Text(
-                                widget.options[index],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                            Flexible(
+                              child: AnimatedDefaultTextStyle(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeInOut,
+                                style: textStyle.copyWith(
+                                  fontWeight: isSelected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  color: targetTextColor,
+                                ),
+                                child: Text(
+                                  widget.options[index],
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                           ],

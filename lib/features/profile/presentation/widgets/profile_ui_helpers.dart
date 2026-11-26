@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
@@ -7,6 +8,7 @@ import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/badge_entity.dart';
 import '../../domain/entities/league_tier.dart';
+import '../../domain/entities/profile_customization.dart';
 
 class LeagueVisualMeta {
   final String title;
@@ -32,12 +34,158 @@ class BadgeVisualMeta {
   });
 }
 
+class TitleVisualMeta {
+  final String title;
+  final String requirement;
+  final String svgPath;
+  final Color color;
+
+  const TitleVisualMeta({
+    required this.title,
+    required this.requirement,
+    required this.svgPath,
+    required this.color,
+  });
+}
+
+class QuestVisualMeta {
+  final String title;
+  final String description;
+
+  const QuestVisualMeta({required this.title, required this.description});
+}
+
 abstract final class ProfileUiHelpers {
   static const String lockSvg = 'assets/svg/badges/badge_lock.svg';
   static const String flameSvg = 'assets/svg/badges/streak_flame.svg';
   static const String mysterySvg = 'assets/svg/badges/streak_mystery.svg';
   static const String trophySvg = 'assets/svg/trophy.svg';
   static const String lightningSvg = 'assets/svg/lightning.svg';
+
+  static TitleVisualMeta titleMeta(BuildContext context, String? titleId) {
+    final l10n = S.of(context);
+    final spec =
+        ProfileCustomization.titleById(titleId) ??
+        ProfileCustomization.titles.first;
+    switch (spec.id) {
+      case 'habit_builder':
+        return TitleVisualMeta(
+          title: l10n.titleHabitBuilder,
+          requirement: l10n.titleHabitBuilderReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'streak_warrior':
+        return TitleVisualMeta(
+          title: l10n.titleStreakWarrior,
+          requirement: l10n.titleStreakWarriorReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'perfectionist':
+        return TitleVisualMeta(
+          title: l10n.titlePerfectionist,
+          requirement: l10n.titlePerfectionistReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'weekly_titan':
+        return TitleVisualMeta(
+          title: l10n.titleWeeklyTitan,
+          requirement: l10n.titleWeeklyTitanReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'diamond_elite':
+        return TitleVisualMeta(
+          title: l10n.titleDiamondElite,
+          requirement: l10n.titleDiamondEliteReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'century_legend':
+        return TitleVisualMeta(
+          title: l10n.titleCenturyLegend,
+          requirement: l10n.titleCenturyLegendReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'rookie':
+      default:
+        return TitleVisualMeta(
+          title: l10n.titleRookie,
+          requirement: l10n.titleRookieReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+    }
+  }
+
+  static String frameLabel(BuildContext context, String frameId) {
+    final l10n = S.of(context);
+    switch (frameId) {
+      case 'emerald_aura':
+        return l10n.frameEmeraldAura;
+      case 'solar_flare':
+        return l10n.frameSolarFlare;
+      case 'royal_cobalt':
+        return l10n.frameRoyalCobalt;
+      case 'cosmic_amethyst':
+        return l10n.frameCosmicAmethyst;
+      case 'mythic_prism':
+        return l10n.frameMythicPrism;
+      case 'classic':
+      default:
+        return l10n.frameClassic;
+    }
+  }
+
+  static QuestVisualMeta questMeta(BuildContext context, String questId) {
+    final l10n = S.of(context);
+    switch (questId) {
+      case 'weekly_active_5':
+        return QuestVisualMeta(
+          title: l10n.questWeeklyActiveTitle,
+          description: l10n.questWeeklyActiveDesc,
+        );
+      case 'weekly_perfect_2':
+        return QuestVisualMeta(
+          title: l10n.questWeeklyPerfectTitle,
+          description: l10n.questWeeklyPerfectDesc,
+        );
+      case 'weekly_flame_7':
+        return QuestVisualMeta(
+          title: l10n.questWeeklyFlameTitle,
+          description: l10n.questWeeklyFlameDesc,
+        );
+      case 'weekly_xp_350':
+      default:
+        return QuestVisualMeta(
+          title: l10n.questWeeklyXpTitle,
+          description: l10n.questWeeklyXpDesc,
+        );
+    }
+  }
+
+  static String formatCountdown(BuildContext context, Duration d) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final days = d.inDays;
+    final hours = d.inHours % 24;
+    final mins = d.inMinutes % 60;
+    if (isAr) {
+      return '$daysي $hoursس $minsد';
+    }
+    return '${days}d ${hours}h ${mins}m';
+  }
+
+  static String initialsFor(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return 'H';
+    final parts = trimmed.split(RegExp(r'\s+'));
+    if (parts.length == 1) return parts[0].characters.first.toUpperCase();
+    return '${parts[0].characters.first}${parts[1].characters.first}'
+        .toUpperCase();
+  }
 
   static LeagueVisualMeta leagueMeta(BuildContext context, LeagueTier tier) {
     final l10n = S.of(context);
@@ -410,41 +558,51 @@ class SvgSectionHeader extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14.0),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: ThemeUtils.softGradient(
-                baseColor: theme.cardColor,
-                isDark: isDark,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: ThemeUtils.softGradient(
+                  baseColor: theme.cardColor,
+                  isDark: isDark,
+                ),
+                border: Border.all(
+                  color: accentColor.withValues(alpha: isDark ? 0.45 : 0.35),
+                  width: 1.2,
+                ),
+                boxShadow: AppShadows.dotIndicator(isDark: isDark),
               ),
-              border: Border.all(
-                color: accentColor.withValues(alpha: isDark ? 0.45 : 0.35),
-                width: 1.2,
-              ),
-              boxShadow: AppShadows.dotIndicator(isDark: isDark),
+              child: SvgPicture.asset(svgPath),
             ),
-            child: SvgPicture.asset(svgPath),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.2,
-                color: theme.colorScheme.onSurface,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.2,
+                  color: theme.colorScheme.onSurface,
+                ),
               ),
             ),
-          ),
-          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-        ],
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.48,
+                ),
+                child: trailing!,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -548,6 +706,116 @@ class RedditStreakMedallion extends StatelessWidget {
                 ProfileUiHelpers.mysterySvg,
                 fit: BoxFit.cover,
               ),
+      ),
+    );
+  }
+}
+
+/// Avatar wrapped in a level-unlocked gradient frame + optional league crest badge.
+class FramedProfileAvatar extends StatelessWidget {
+  final String displayName;
+  final String? photoUrl;
+  final int level;
+  final String? equippedFrameId;
+  final LeagueTier league;
+  final double size;
+  final bool showLeagueCrest;
+
+  const FramedProfileAvatar({
+    super.key,
+    required this.displayName,
+    this.photoUrl,
+    required this.level,
+    this.equippedFrameId,
+    required this.league,
+    this.size = 78,
+    this.showLeagueCrest = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final leagueMeta = ProfileUiHelpers.leagueMeta(context, league);
+    final frame = ProfileCustomization.resolveFrame(equippedFrameId, level);
+    final List<Color> ringColors = frame.id == 'classic'
+        ? [leagueMeta.color, leagueMeta.color.withValues(alpha: 0.45)]
+        : frame.gradientColors;
+    final Color glow = frame.id == 'classic' ? leagueMeta.color : frame.glowColor;
+    final double padding = (size * 0.045).clamp(2.0, 4.5);
+    final double radius = (size - padding * 2) / 2;
+    final cleanPhotoUrl = photoUrl?.trim();
+    final hasPhoto = cleanPhotoUrl != null && cleanPhotoUrl.isNotEmpty;
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: size,
+            height: size,
+            padding: EdgeInsets.all(padding),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: ringColors,
+              ),
+              boxShadow: AppShadows.bloom(
+                color: glow,
+                isDark: isDark,
+                blur: size >= 60 ? 10 : 5,
+                spread: 0.25,
+              ),
+            ),
+            child: CircleAvatar(
+              radius: radius,
+              backgroundColor: ThemeUtils.debossedSurfaceColor(
+                theme.cardColor,
+                isDark,
+              ),
+              backgroundImage: hasPhoto
+                  ? CachedNetworkImageProvider(cleanPhotoUrl)
+                  : null,
+              child: !hasPhoto
+                  ? Text(
+                      ProfileUiHelpers.initialsFor(displayName),
+                      style:
+                          (size >= 60
+                                  ? theme.textTheme.titleLarge
+                                  : theme.textTheme.labelLarge)
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: glow,
+                              ),
+                    )
+                  : null,
+            ),
+          ),
+          if (showLeagueCrest)
+            PositionedDirectional(
+              end: -2,
+              bottom: -2,
+              child: Container(
+                width: size * 0.36,
+                height: size * 0.36,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.cardColor,
+                  border: Border.all(
+                    color: leagueMeta.color.withValues(alpha: 0.7),
+                    width: 1.4,
+                  ),
+                  boxShadow: AppShadows.dotIndicator(isDark: isDark),
+                ),
+                child: SvgPicture.asset(leagueMeta.svgPath),
+              ),
+            ),
+        ],
       ),
     );
   }

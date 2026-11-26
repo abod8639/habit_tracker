@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
@@ -9,11 +10,14 @@ import '../../data/datasources/profile_local_datasource.dart';
 import '../../data/datasources/profile_remote_datasource.dart';
 import '../../data/repositories/profile_repository_impl.dart';
 import '../../domain/entities/leaderboard_entry_entity.dart';
+import '../../domain/entities/league_tier.dart';
 import '../../domain/entities/profile_bundle_entity.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../../domain/usecases/get_leaderboard_usecase.dart';
 import '../../domain/usecases/get_profile_bundle_usecase.dart';
+import '../../domain/usecases/social_competition_usecases.dart';
 import '../../domain/usecases/update_display_name_usecase.dart';
+import '../../domain/usecases/update_profile_customization_usecase.dart';
 
 final profileLocalDataSourceProvider = Provider<ProfileLocalDataSource>((ref) {
   final storage = ref.watch(keyValueStorageProvider);
@@ -55,12 +59,61 @@ final updateDisplayNameUseCaseProvider = Provider<UpdateDisplayNameUseCase>((
   return UpdateDisplayNameUseCase(ref.watch(profileRepositoryProvider));
 });
 
+final updateProfileCustomizationUseCaseProvider =
+    Provider<UpdateProfileCustomizationUseCase>((ref) {
+      return UpdateProfileCustomizationUseCase(
+        ref.watch(profileRepositoryProvider),
+      );
+    });
+
+final addRivalByCodeUseCaseProvider = Provider<AddRivalByCodeUseCase>((ref) {
+  return AddRivalByCodeUseCase(ref.watch(profileRepositoryProvider));
+});
+
+final addRivalByUidUseCaseProvider = Provider<AddRivalByUidUseCase>((ref) {
+  return AddRivalByUidUseCase(ref.watch(profileRepositoryProvider));
+});
+
+final removeRivalUseCaseProvider = Provider<RemoveRivalUseCase>((ref) {
+  return RemoveRivalUseCase(ref.watch(profileRepositoryProvider));
+});
+
+final sendCheerUseCaseProvider = Provider<SendCheerUseCase>((ref) {
+  return SendCheerUseCase(ref.watch(profileRepositoryProvider));
+});
+
+final createDuelUseCaseProvider = Provider<CreateDuelUseCase>((ref) {
+  return CreateDuelUseCase(ref.watch(profileRepositoryProvider));
+});
+
+final respondToDuelUseCaseProvider = Provider<RespondToDuelUseCase>((ref) {
+  return RespondToDuelUseCase(ref.watch(profileRepositoryProvider));
+});
+
+final sendFriendRequestUseCaseProvider =
+    Provider<SendFriendRequestUseCase>((ref) {
+  return SendFriendRequestUseCase(ref.watch(profileRepositoryProvider));
+});
+
+final respondToFriendRequestUseCaseProvider =
+    Provider<RespondToFriendRequestUseCase>((ref) {
+  return RespondToFriendRequestUseCase(ref.watch(profileRepositoryProvider));
+});
+
+final cancelFriendRequestUseCaseProvider =
+    Provider<CancelFriendRequestUseCase>((ref) {
+  return CancelFriendRequestUseCase(ref.watch(profileRepositoryProvider));
+});
+
 class ProfileCelebrationEvent {
   final int xpGained;
   final int totalXp;
   final int currentLevel;
   final int? newLevel;
   final String? unlockedBadgeId;
+  final LeagueTier? promotedLeague;
+  final int? rankImprovedTo;
+  final int? newBestStreak;
   final DateTime timestamp;
 
   const ProfileCelebrationEvent({
@@ -69,13 +122,29 @@ class ProfileCelebrationEvent {
     this.currentLevel = 1,
     this.newLevel,
     this.unlockedBadgeId,
+    this.promotedLeague,
+    this.rankImprovedTo,
+    this.newBestStreak,
     required this.timestamp,
+  });
+}
+
+class NextRivalChallenge {
+  final LeaderboardEntryEntity rival;
+  final int xpGap;
+  final int targetRank;
+
+  const NextRivalChallenge({
+    required this.rival,
+    required this.xpGap,
+    required this.targetRank,
   });
 }
 
 class ProfileState {
   final ProfileBundleEntity? bundle;
-  final int selectedLeaderboardTab; // 0 = Weekly, 1 = All-Time
+  /// 0 = Weekly, 1 = My League, 2 = All-Time, 3 = Rivals
+  final int selectedLeaderboardTab;
   final bool isLoading;
   final Failure? activeFailure;
   final ProfileCelebrationEvent? pendingCelebration;
@@ -90,12 +159,21 @@ class ProfileState {
 
   bool get hasError => activeFailure != null;
 
+  bool get isWeeklyScoreTab => selectedLeaderboardTab != 2;
+
   List<LeaderboardEntryEntity> get activeLeaderboard {
     final currentBundle = bundle;
     if (currentBundle == null) return const [];
-    return selectedLeaderboardTab == 0
-        ? currentBundle.weeklyLeaderboard
-        : currentBundle.allTimeLeaderboard;
+    switch (selectedLeaderboardTab) {
+      case 1:
+        return currentBundle.leagueLeaderboard;
+      case 2:
+        return currentBundle.allTimeLeaderboard;
+      case 3:
+        return currentBundle.rivalsLeaderboard;
+      default:
+        return currentBundle.weeklyLeaderboard;
+    }
   }
 
   /// Strictly sorted Top 10 participants for the active leaderboard mode.
@@ -109,6 +187,23 @@ class ProfileState {
     final idx = board.indexWhere((e) => e.isCurrentUser);
     if (idx < 10) return null;
     return board[idx];
+  }
+
+  /// Returns the competitor immediately ahead of the current user on the weekly board.
+  NextRivalChallenge? get nextWeeklyRival {
+    final currentBundle = bundle;
+    if (currentBundle == null) return null;
+    final board = currentBundle.weeklyLeaderboard;
+    final myIdx = board.indexWhere((e) => e.isCurrentUser);
+    if (myIdx <= 0) return null;
+    final ahead = board[myIdx - 1];
+    final me = board[myIdx];
+    final gap = (ahead.weeklyXp - me.weeklyXp) + 1;
+    return NextRivalChallenge(
+      rival: ahead,
+      xpGap: gap > 0 ? gap : 1,
+      targetRank: ahead.rank,
+    );
   }
 
   ProfileState copyWith({
@@ -282,10 +377,155 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
     state = AsyncData(current.copyWith(clearCelebration: true));
   }
 
-  Future<bool> updateDisplayName(String displayName) async {
+  Future<bool> updateDisplayName(String displayName) {
+    return _applyBundleMutation(
+      () => ref.read(updateDisplayNameUseCaseProvider)(displayName),
+    );
+  }
+
+  Future<bool> updateCustomization({
+    String? displayName,
+    String? bio,
+    String? equippedTitleId,
+    String? equippedFrameId,
+    bool resetFrameToAuto = false,
+    List<String>? pinnedBadgeIds,
+    bool? isPrivate,
+  }) {
+    return _applyBundleMutation(
+      () => ref.read(updateProfileCustomizationUseCaseProvider)(
+        displayName: displayName,
+        bio: bio,
+        equippedTitleId: equippedTitleId,
+        equippedFrameId: equippedFrameId,
+        resetFrameToAuto: resetFrameToAuto,
+        pinnedBadgeIds: pinnedBadgeIds,
+        isPrivate: isPrivate,
+      ),
+    );
+  }
+
+  Future<bool> addRivalByCode(String friendCode) {
+    return _applyBundleMutation(
+      () => ref.read(addRivalByCodeUseCaseProvider)(friendCode),
+    );
+  }
+
+  /// Adds a rival by friend code and returns `null` on success or an error
+  /// message string on failure (for inline dialog feedback).
+  Future<String?> addRivalByCodeWithError(String friendCode) async {
+    if (_isDisposed) return null;
+    final result = await ref.read(addRivalByCodeUseCaseProvider)(friendCode);
+    if (_isDisposed) return null;
+
+    return result.fold(
+      (failure) => failure.toMessage(),
+      (bundle) {
+        final latest = state.value ?? const ProfileState();
+        state = AsyncData(
+          latest.copyWith(
+            bundle: bundle,
+            isLoading: false,
+            clearFailure: true,
+          ),
+        );
+        return null;
+      },
+    );
+  }
+
+  Future<bool> addRivalByUid(String rivalUid) {
+    return _applyBundleMutation(
+      () => ref.read(addRivalByUidUseCaseProvider)(rivalUid),
+    );
+  }
+
+  Future<bool> removeRival(String rivalUid) {
+    return _applyBundleMutation(
+      () => ref.read(removeRivalUseCaseProvider)(rivalUid),
+    );
+  }
+
+  Future<bool> sendCheer(String targetUid) {
+    return _applyBundleMutation(
+      () => ref.read(sendCheerUseCaseProvider)(targetUid),
+    );
+  }
+
+  Future<bool> createDuel({
+    required String opponentUid,
+    required String opponentName,
+  }) {
+    return _applyBundleMutation(
+      () => ref.read(createDuelUseCaseProvider)(
+        opponentUid: opponentUid,
+        opponentName: opponentName,
+      ),
+    );
+  }
+
+  Future<bool> respondToDuel({
+    required String duelId,
+    required bool accept,
+  }) {
+    return _applyBundleMutation(
+      () => ref.read(respondToDuelUseCaseProvider)(
+        duelId: duelId,
+        accept: accept,
+      ),
+    );
+  }
+
+  Future<bool> sendFriendRequest(String friendCode) {
+    return _applyBundleMutation(
+      () => ref.read(sendFriendRequestUseCaseProvider)(friendCode),
+    );
+  }
+
+  Future<String?> sendFriendRequestWithError(String friendCode) async {
+    if (_isDisposed) return null;
+    final result = await ref.read(sendFriendRequestUseCaseProvider)(friendCode);
+    if (_isDisposed) return null;
+
+    return result.fold(
+      (failure) => failure.toMessage(),
+      (bundle) {
+        final latest = state.value ?? const ProfileState();
+        state = AsyncData(
+          latest.copyWith(
+            bundle: bundle,
+            isLoading: false,
+            clearFailure: true,
+          ),
+        );
+        return null;
+      },
+    );
+  }
+
+  Future<bool> respondToFriendRequest({
+    required String requestId,
+    required bool accept,
+  }) {
+    return _applyBundleMutation(
+      () => ref.read(respondToFriendRequestUseCaseProvider)(
+        requestId: requestId,
+        accept: accept,
+      ),
+    );
+  }
+
+  Future<bool> cancelFriendRequest(String requestId) {
+    return _applyBundleMutation(
+      () => ref.read(cancelFriendRequestUseCaseProvider)(requestId),
+    );
+  }
+
+  Future<bool> _applyBundleMutation(
+    Future<Either<Failure, ProfileBundleEntity>> Function() action,
+  ) async {
     if (_isDisposed) return false;
-    final useCase = ref.read(updateDisplayNameUseCaseProvider);
-    final result = await useCase(displayName);
+    final result = await action();
     if (_isDisposed) return false;
 
     return result.fold(
@@ -320,6 +560,24 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
         ? next.profile.level
         : null;
 
+    final LeagueTier? promotedLeague =
+        next.profile.league.index > previous.profile.league.index
+        ? next.profile.league
+        : null;
+
+    final int? rankImprovedTo =
+        (previous.profile.weeklyRank != null &&
+            next.profile.weeklyRank != null &&
+            next.profile.weeklyRank! < previous.profile.weeklyRank!)
+        ? next.profile.weeklyRank
+        : null;
+
+    final int? newBestStreak =
+        (previous.profile.bestStreak > 0 &&
+            next.profile.bestStreak > previous.profile.bestStreak)
+        ? next.profile.bestStreak
+        : null;
+
     final previouslyUnlocked = previous.profile.badges
         .where((b) => b.isUnlocked)
         .map((b) => b.id)
@@ -332,13 +590,24 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
         ? newlyUnlocked.first.id
         : null;
 
-    if (xpDelta <= 0 && newLevel == null && badgeId == null) return null;
+    if (xpDelta <= 0 &&
+        newLevel == null &&
+        badgeId == null &&
+        promotedLeague == null &&
+        rankImprovedTo == null &&
+        newBestStreak == null) {
+      return null;
+    }
+
     return ProfileCelebrationEvent(
       xpGained: xpDelta > 0 ? xpDelta : 0,
       totalXp: next.profile.totalXp,
       currentLevel: next.profile.level,
       newLevel: newLevel,
       unlockedBadgeId: badgeId,
+      promotedLeague: promotedLeague,
+      rankImprovedTo: rankImprovedTo,
+      newBestStreak: newBestStreak,
       timestamp: DateTime.now(),
     );
   }
