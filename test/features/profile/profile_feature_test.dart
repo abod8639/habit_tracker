@@ -2759,6 +2759,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('DM'), findsOneWidget);
+        expect(find.byType(SvgPicture), findsWidgets);
       },
     );
   });

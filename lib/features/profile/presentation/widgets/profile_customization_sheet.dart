@@ -389,24 +389,15 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Container(
-                                  width: 22,
-                                  height: 22,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: LinearGradient(
-                                      colors: ProfileCustomization
-                                          .highestUnlockedFrameForLevel(
-                                            widget.profile.level,
-                                          )
-                                          .gradientColors,
-                                    ),
-                                  ),
-                                  child: const Icon(
-                                    Icons.auto_awesome_rounded,
-                                    size: 12,
-                                    color: Colors.white,
-                                  ),
+                                _FramePreviewThumb(
+                                  svgPath: ProfileCustomization
+                                      .highestUnlockedFrameForLevel(
+                                        widget.profile.level,
+                                      )
+                                      .svgPath,
+                                  glowColor: colorScheme.primary,
+                                  isUnlocked: true,
+                                  showAutoBadge: true,
                                 ),
                                 const SizedBox(width: 8),
                                 Column(
@@ -472,22 +463,10 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Container(
-                                      width: 22,
-                                      height: 22,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: LinearGradient(
-                                          colors: frame.gradientColors,
-                                        ),
-                                      ),
-                                      child: unlocked
-                                          ? null
-                                          : const Icon(
-                                              Icons.lock_rounded,
-                                              size: 12,
-                                              color: Colors.white,
-                                            ),
+                                    _FramePreviewThumb(
+                                      svgPath: frame.svgPath,
+                                      glowColor: frame.glowColor,
+                                      isUnlocked: unlocked,
                                     ),
                                     const SizedBox(width: 8),
                                     Column(
@@ -761,6 +740,83 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _FramePreviewThumb extends StatelessWidget {
+  final String svgPath;
+  final Color glowColor;
+  final bool isUnlocked;
+  final bool showAutoBadge;
+
+  const _FramePreviewThumb({
+    required this.svgPath,
+    required this.glowColor,
+    required this.isUnlocked,
+    this.showAutoBadge = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return SizedBox(
+      width: 34,
+      height: 34,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 23,
+            height: 23,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isDark
+                  ? const Color(0xFF1F242D)
+                  : ThemeUtils.debossedSurfaceColor(theme.cardColor, isDark),
+            ),
+          ),
+          SvgPicture.asset(
+            svgPath,
+            width: 34,
+            height: 34,
+          ),
+          if (!isUnlocked)
+            Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.black.withValues(alpha: 0.55),
+              ),
+              child: const Icon(
+                Icons.lock_rounded,
+                size: 11,
+                color: Colors.white,
+              ),
+            )
+          else if (showAutoBadge)
+            PositionedDirectional(
+              end: 0,
+              bottom: 0,
+              child: Container(
+                width: 13,
+                height: 13,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: glowColor,
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 8.5,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

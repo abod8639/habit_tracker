@@ -19,12 +19,14 @@ class AvatarFrameSpec {
   final int requiredLevel;
   final List<Color> gradientColors;
   final Color glowColor;
+  final String svgPath;
 
   const AvatarFrameSpec({
     required this.id,
     required this.requiredLevel,
     required this.gradientColors,
     required this.glowColor,
+    required this.svgPath,
   });
 }
 
@@ -78,36 +80,49 @@ abstract final class ProfileCustomization {
       requiredLevel: 1,
       gradientColors: [Color(0xFF94A3B8), Color(0xFF64748B)],
       glowColor: Color(0xFF94A3B8),
+      svgPath: 'assets/svg/frames/frame_classic.svg',
+    ),
+    AvatarFrameSpec(
+      id: 'pastel_bunny',
+      requiredLevel: 2,
+      gradientColors: [Color(0xFFFBCFE8), Color(0xFFF472B6)],
+      glowColor: Color(0xFFF472B6),
+      svgPath: 'assets/svg/frames/frame_bunny_ribbon.svg',
     ),
     AvatarFrameSpec(
       id: 'emerald_aura',
       requiredLevel: 3,
       gradientColors: [Color(0xFF10B981), Color(0xFF06B6D4)],
       glowColor: Color(0xFF10B981),
+      svgPath: 'assets/svg/frames/frame_emerald_aura.svg',
     ),
     AvatarFrameSpec(
       id: 'solar_flare',
       requiredLevel: 5,
       gradientColors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
       glowColor: Color(0xFFF59E0B),
+      svgPath: 'assets/svg/frames/frame_ember_claws.svg',
     ),
     AvatarFrameSpec(
       id: 'royal_cobalt',
       requiredLevel: 8,
       gradientColors: [Color(0xFF3B82F6), Color(0xFF6366F1)],
       glowColor: Color(0xFF3B82F6),
+      svgPath: 'assets/svg/frames/frame_royal_cobalt.svg',
     ),
     AvatarFrameSpec(
       id: 'cosmic_amethyst',
       requiredLevel: 12,
       gradientColors: [Color(0xFFA855F7), Color(0xFFEC4899)],
       glowColor: Color(0xFFA855F7),
+      svgPath: 'assets/svg/frames/frame_cosmic_swirl.svg',
     ),
     AvatarFrameSpec(
       id: 'mythic_prism',
       requiredLevel: 20,
       gradientColors: [Color(0xFFFACC15), Color(0xFF06B6D4), Color(0xFFA855F7)],
       glowColor: Color(0xFFFACC15),
+      svgPath: 'assets/svg/frames/frame_celestial_crown.svg',
     ),
   ];
 

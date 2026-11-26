@@ -124,6 +124,8 @@ abstract final class ProfileUiHelpers {
   static String frameLabel(BuildContext context, String frameId) {
     final l10n = S.of(context);
     switch (frameId) {
+      case 'pastel_bunny':
+        return l10n.frameVelvetBunny;
       case 'emerald_aura':
         return l10n.frameEmeraldAura;
       case 'solar_flare':
@@ -711,7 +713,7 @@ class RedditStreakMedallion extends StatelessWidget {
   }
 }
 
-/// Avatar wrapped in a level-unlocked gradient frame + optional league crest badge.
+/// Avatar wrapped in a Discord-style level-unlocked SVG frame + optional league crest badge.
 class FramedProfileAvatar extends StatelessWidget {
   final String displayName;
   final String? photoUrl;
@@ -738,12 +740,11 @@ class FramedProfileAvatar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final leagueMeta = ProfileUiHelpers.leagueMeta(context, league);
     final frame = ProfileCustomization.resolveFrame(equippedFrameId, level);
-    final List<Color> ringColors = frame.id == 'classic'
-        ? [leagueMeta.color, leagueMeta.color.withValues(alpha: 0.45)]
-        : frame.gradientColors;
     final Color glow = frame.id == 'classic' ? leagueMeta.color : frame.glowColor;
-    final double padding = (size * 0.045).clamp(2.0, 4.5);
-    final double innerDiameter = size - padding * 2;
+    // SVG frames use a 120x120 canvas with a 82-unit avatar opening (~0.683 ratio).
+    final double innerDiameter = size * 0.90;
+    final double overlaySize = size * 1.32;
+    final double overlayOffset = (size - overlaySize) / 2;
     final cleanPhotoUrl = photoUrl?.trim();
     final hasPhoto = cleanPhotoUrl != null && cleanPhotoUrl.isNotEmpty;
 
@@ -768,17 +769,16 @@ class FramedProfileAvatar extends StatelessWidget {
       height: size,
       child: Stack(
         clipBehavior: Clip.none,
+        alignment: Alignment.center,
         children: [
           Container(
-            width: size,
-            height: size,
-            padding: EdgeInsets.all(padding),
+            width: innerDiameter,
+            height: innerDiameter,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: ringColors,
+              color: ThemeUtils.debossedSurfaceColor(
+                theme.cardColor,
+                isDark,
               ),
               boxShadow: AppShadows.bloom(
                 color: glow,
@@ -787,27 +787,29 @@ class FramedProfileAvatar extends StatelessWidget {
                 spread: 0.25,
               ),
             ),
-            child: Container(
-              width: innerDiameter,
-              height: innerDiameter,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: ThemeUtils.debossedSurfaceColor(
-                  theme.cardColor,
-                  isDark,
-                ),
+            clipBehavior: Clip.antiAlias,
+            child: hasPhoto
+                ? CachedNetworkImage(
+                    imageUrl: cleanPhotoUrl,
+                    fit: BoxFit.cover,
+                    width: innerDiameter,
+                    height: innerDiameter,
+                    placeholder: (_, _) => buildInitialsFallback(),
+                    errorWidget: (_, _, _) => buildInitialsFallback(),
+                  )
+                : buildInitialsFallback(),
+          ),
+          Positioned(
+            left: overlayOffset,
+            top: overlayOffset,
+            width: overlaySize,
+            height: overlaySize,
+            child: IgnorePointer(
+              child: SvgPicture.asset(
+                frame.svgPath,
+                width: overlaySize,
+                height: overlaySize,
               ),
-              clipBehavior: Clip.antiAlias,
-              child: hasPhoto
-                  ? CachedNetworkImage(
-                      imageUrl: cleanPhotoUrl,
-                      fit: BoxFit.cover,
-                      width: innerDiameter,
-                      height: innerDiameter,
-                      placeholder: (_, _) => buildInitialsFallback(),
-                      errorWidget: (_, _, _) => buildInitialsFallback(),
-                    )
-                  : buildInitialsFallback(),
             ),
           ),
           if (showLeagueCrest)
