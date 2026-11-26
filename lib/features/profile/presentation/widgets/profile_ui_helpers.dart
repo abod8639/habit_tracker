@@ -502,7 +502,7 @@ class SvgNeuPill extends StatelessWidget {
     required this.svgPath,
     required this.color,
     this.fontSize = 11,
-    this.iconSize = 15,
+    this.iconSize = 18,
   });
 
   @override

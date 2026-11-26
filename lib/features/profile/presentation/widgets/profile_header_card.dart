@@ -50,6 +50,7 @@ class ProfileHeaderCard extends StatelessWidget {
       profile.equippedTitleId,
     );
     final int levelPct = (profile.levelProgress * 100).round();
+    final VoidCallback? editAction = onCustomizeTap ?? onEditNameTap;
 
     return SoftCard(
       padding: const EdgeInsets.all(18),
@@ -76,7 +77,7 @@ class ProfileHeaderCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: InkWell(
-                            onTap: onEditNameTap,
+                            onTap: editAction,
                             borderRadius: AppRadius.wellRadius,
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4),
@@ -95,13 +96,13 @@ class ProfileHeaderCard extends StatelessWidget {
                                           ),
                                     ),
                                   ),
-                                  if (onEditNameTap != null) ...[
+                                  if (editAction != null) ...[
                                     const SizedBox(width: 8),
                                     Tooltip(
-                                      message: l10n.profileEditNameTooltip,
+                                      message: l10n.profileCustomizeTitle,
                                       child: Semantics(
                                         button: true,
-                                        label: l10n.profileEditNameTooltip,
+                                        label: l10n.profileCustomizeTitle,
                                         child: Container(
                                           width: 32,
                                           height: 32,
@@ -193,41 +194,26 @@ class ProfileHeaderCard extends StatelessWidget {
             ],
           ),
 
-          // Friend Code & Customize Identity Row with tactile press feedback
-          if (onCustomizeTap != null || !profile.isGuest) ...[
+          // Friend Code Row with tactile press feedback
+          if (!profile.isGuest && profile.friendCode != null) ...[
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (onCustomizeTap != null)
-                  _HeaderActionChip(
-                    label: l10n.profileCustomizeButton,
-                    icon: Icons.auto_awesome_rounded,
-                    color: colorScheme.primary,
-                    depth: NeuDepth.raised,
-                    onTap: onCustomizeTap!,
+            _HeaderActionChip(
+              label: l10n.profileFriendCodeLabel(profile.friendCode!),
+              icon: Icons.copy_rounded,
+              color: const Color(0xFF06B6D4),
+              depth: NeuDepth.inset,
+              onTap: () {
+                Clipboard.setData(
+                  ClipboardData(text: profile.friendCode!),
+                );
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.profileFriendCodeCopied),
+                    behavior: SnackBarBehavior.floating,
                   ),
-                if (!profile.isGuest && profile.friendCode != null)
-                  _HeaderActionChip(
-                    label: l10n.profileFriendCodeLabel(profile.friendCode!),
-                    icon: Icons.copy_rounded,
-                    color: const Color(0xFF06B6D4),
-                    depth: NeuDepth.inset,
-                    onTap: () {
-                      Clipboard.setData(
-                        ClipboardData(text: profile.friendCode!),
-                      );
-                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(l10n.profileFriendCodeCopied),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
-                  ),
-              ],
+                );
+              },
             ),
           ],
           const SizedBox(height: 14),

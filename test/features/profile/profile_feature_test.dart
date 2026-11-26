@@ -1278,8 +1278,9 @@ void main() {
       await tester.tap(find.byIcon(Icons.edit_rounded));
       await tester.pumpAndSettle();
 
+      expect(find.text('Customize Identity'), findsOneWidget);
       expect(find.text('Edit Nickname'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'Star Runner');
+      await tester.enterText(find.byType(TextField).first, 'Star Runner');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -1921,11 +1922,12 @@ void main() {
         await tester.tap(find.text('Close'));
         await tester.pumpAndSettle();
 
-        // Open Customize Identity sheet & save bio
-        await tester.tap(find.text('Customize'));
+        // Open Customize Identity sheet from Edit button & save bio
+        expect(find.text('Customize'), findsNothing);
+        await tester.tap(find.byIcon(Icons.edit_rounded));
         await tester.pumpAndSettle();
         expect(find.text('Customize Identity'), findsOneWidget);
-        await tester.enterText(find.byType(TextField), 'Focus First');
+        await tester.enterText(find.byType(TextField).last, 'Focus First');
         await tester.tap(find.text('Save'));
         await tester.pumpAndSettle();
         expect(find.text('Focus First'), findsOneWidget);
@@ -2411,11 +2413,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('تخصيص الهوية'), findsOneWidget);
-        await tester.tap(find.text('تخصيص الهوية'));
+        expect(find.text('تخصيص الهوية'), findsNothing);
+        await tester.tap(find.byIcon(Icons.edit_rounded));
         await tester.pumpAndSettle();
         expect(find.text('تلقائي (الأعلى)'), findsOneWidget);
-        await tester.enterText(find.byType(TextField), 'شعار جديد');
+        await tester.enterText(find.byType(TextField).last, 'شعار جديد');
         await tester.tap(find.text('حفظ'));
         await tester.pumpAndSettle();
 

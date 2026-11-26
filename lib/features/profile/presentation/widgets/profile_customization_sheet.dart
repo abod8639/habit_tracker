@@ -15,6 +15,7 @@ import 'profile_ui_helpers.dart';
 class ProfileCustomizationSheet extends StatefulWidget {
   final UserProfileEntity profile;
   final Future<bool> Function({
+    String? displayName,
     String? bio,
     String? equippedTitleId,
     String? equippedFrameId,
@@ -34,6 +35,7 @@ class ProfileCustomizationSheet extends StatefulWidget {
     BuildContext context, {
     required UserProfileEntity profile,
     required Future<bool> Function({
+      String? displayName,
       String? bio,
       String? equippedTitleId,
       String? equippedFrameId,
@@ -57,18 +59,21 @@ class ProfileCustomizationSheet extends StatefulWidget {
 }
 
 class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
+  late final TextEditingController _nameController;
   late final TextEditingController _bioController;
   late String _selectedTitleId;
   String? _selectedFrameId;
   late List<String> _pinnedIds;
   late bool _isPrivate;
   bool _isSaving = false;
+  String? _nameErrorText;
   String? _feedbackMessage;
   bool _feedbackIsError = false;
 
   @override
   void initState() {
     super.initState();
+    _nameController = TextEditingController(text: widget.profile.displayName);
     _bioController = TextEditingController(text: widget.profile.bio ?? '');
     _selectedTitleId = widget.profile.equippedTitleId ?? 'rookie';
     final rawFrameId = widget.profile.equippedFrameId;
@@ -86,6 +91,7 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
 
   @override
   void dispose() {
+    _nameController.dispose();
     _bioController.dispose();
     super.dispose();
   }
@@ -105,11 +111,34 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
 
   Future<void> _submit() async {
     if (_isSaving) return;
+    final l10n = S.of(context);
+    final trimmedName = _nameController.text.trim();
+    if (trimmedName.isEmpty) {
+      setState(() {
+        _nameErrorText = l10n.nameRequired;
+        _feedbackMessage = l10n.nameRequired;
+        _feedbackIsError = true;
+      });
+      return;
+    }
+    if (trimmedName.length > 80) {
+      setState(() {
+        _nameErrorText = l10n.profileNameTooLong;
+        _feedbackMessage = l10n.profileNameTooLong;
+        _feedbackIsError = true;
+      });
+      return;
+    }
+
     setState(() {
       _isSaving = true;
+      _nameErrorText = null;
       _feedbackMessage = null;
     });
     final ok = await widget.onSave(
+      displayName: trimmedName != widget.profile.displayName
+          ? trimmedName
+          : null,
       bio: _bioController.text.trim(),
       equippedTitleId: _selectedTitleId,
       equippedFrameId: _selectedFrameId,
@@ -123,7 +152,7 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
     } else {
       setState(() {
         _isSaving = false;
-        _feedbackMessage = S.of(context).somethingWentWrong;
+        _feedbackMessage = l10n.somethingWentWrong;
         _feedbackIsError = true;
       });
     }
@@ -179,13 +208,21 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
                 child: Row(
                   children: [
-                    FramedProfileAvatar(
-                      displayName: widget.profile.displayName,
-                      photoUrl: widget.profile.photoUrl,
-                      level: widget.profile.level,
-                      equippedFrameId: _selectedFrameId,
-                      league: widget.profile.league,
-                      size: 52,
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _nameController,
+                      builder: (_, value, _) {
+                        final previewName = value.text.trim().isEmpty
+                            ? widget.profile.displayName
+                            : value.text.trim();
+                        return FramedProfileAvatar(
+                          displayName: previewName,
+                          photoUrl: widget.profile.photoUrl,
+                          level: widget.profile.level,
+                          equippedFrameId: _selectedFrameId,
+                          league: widget.profile.league,
+                          size: 52,
+                        );
+                      },
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -210,6 +247,57 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                   controller: scrollController,
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                   children: [
+                    // ── Display Name / Nickname ──
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            l10n.profileEditNameTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _nameController,
+                          builder: (_, value, _) => Text(
+                            '${value.text.length}/80',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    NeumorphicInput(
+                      controller: _nameController,
+                      hintText: l10n.profileEditNameHint,
+                      prefixIcon: Icons.person_outline_rounded,
+                      inputFormatters: [LengthLimitingTextInputFormatter(80)],
+                      onChanged: (_) {
+                        if (_nameErrorText != null) {
+                          setState(() => _nameErrorText = null);
+                        }
+                      },
+                    ),
+                    if (_nameErrorText != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        _nameErrorText!,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 18),
+
                     // ── Account Privacy ──
                     if (widget.profile.isGuest)
                       NeuSurface(
@@ -330,12 +418,17 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          l10n.profileBioLabel,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            l10n.profileBioLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         ValueListenableBuilder<TextEditingValue>(
                           valueListenable: _bioController,
                           builder: (_, value, _) => Text(
