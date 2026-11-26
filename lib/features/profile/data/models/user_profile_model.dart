@@ -180,6 +180,7 @@ class UserProfileModel {
         perfectBonusXp: (m['perfectBonusXp'] as num?)?.toInt() ?? 0,
         streakMultiplierBonusXp:
             (m['streakMultiplierBonusXp'] as num?)?.toInt() ?? 0,
+        achievementBonusXp: (m['achievementBonusXp'] as num?)?.toInt() ?? 0,
         currentMultiplier:
             (m['currentMultiplier'] as num?)?.toDouble() ?? 1.0,
       );
@@ -245,6 +246,7 @@ class UserProfileModel {
               svgPath:
                   q['svgPath'] as String? ??
                   'assets/svg/badges/badge_active_14.svg',
+              rewardXp: (q['rewardXp'] as num?)?.toInt() ?? 0,
             );
           })
           .where((q) => q.id.isNotEmpty)
@@ -258,6 +260,7 @@ class UserProfileModel {
       'baseXp': b.baseXp,
       'perfectBonusXp': b.perfectBonusXp,
       'streakMultiplierBonusXp': b.streakMultiplierBonusXp,
+      'achievementBonusXp': b.achievementBonusXp,
       'currentMultiplier': b.currentMultiplier,
     };
 
@@ -300,6 +303,7 @@ class UserProfileModel {
               'currentValue': q.currentValue,
               'targetValue': q.targetValue,
               'svgPath': q.svgPath,
+              'rewardXp': q.rewardXp,
             },
           )
           .toList(),
@@ -310,9 +314,8 @@ class UserProfileModel {
   /// Sanitized public projection stored in `public_profiles/{uid}`
   /// so private habit names and email addresses are never exposed to peers.
   Map<String, dynamic> toPublicFirestoreMap({required String weekKey}) {
-    final resolvedFrame = ProfileCustomization.resolveFrame(
-      equippedFrameId,
-      level,
+    final resolvedFrame = ProfileCustomization.resolveFrameForProfile(
+      toEntity(),
     );
     final resolvedFriendCode =
         (friendCode != null && friendCode!.trim().isNotEmpty)

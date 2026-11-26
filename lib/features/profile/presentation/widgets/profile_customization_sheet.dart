@@ -3,6 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
 import 'package:habit_tracker/core/components/neumorphic_input.dart';
+import 'package:habit_tracker/core/components/neumorphic_pill_toggle.dart';
+import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import 'package:habit_tracker/core/components/neumorphic_switch.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
@@ -65,6 +67,7 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
   String? _selectedFrameId;
   late List<String> _pinnedIds;
   late bool _isPrivate;
+  int _frameFilterIndex = 0; // 0 = All, 1 = Level, 2 = Achievements
   bool _isSaving = false;
   String? _nameErrorText;
   String? _feedbackMessage;
@@ -79,9 +82,9 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
     final rawFrameId = widget.profile.equippedFrameId;
     _selectedFrameId =
         (rawFrameId != null &&
-            ProfileCustomization.isFrameUnlocked(
+            ProfileCustomization.isFrameUnlockedForProfile(
               rawFrameId,
-              widget.profile.level,
+              widget.profile,
             ))
         ? rawFrameId
         : null;
@@ -219,6 +222,7 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                           photoUrl: widget.profile.photoUrl,
                           level: widget.profile.level,
                           equippedFrameId: _selectedFrameId,
+                          profile: widget.profile,
                           league: widget.profile.league,
                           size: 52,
                         );
@@ -242,6 +246,7 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                   ],
                 ),
               ),
+
               Expanded(
                 child: ListView(
                   controller: scrollController,
@@ -454,148 +459,229 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                     ),
                     const SizedBox(height: 20),
 
-                    // ── Avatar Frames (Unlock by Level) ──
+                    // ── Avatar Frames (Unlock by Level & Achievements) ──
                     Text(
                       l10n.profileFramesSection,
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    NeumorphicPillToggle(
+                      options: [
+                        l10n.profileFramesFilterAll,
+                        l10n.profileFramesFilterLevel,
+                        l10n.profileFramesFilterAchievements,
+                      ],
+                      selectedIndex: _frameFilterIndex,
+                      onSelect: (index) =>
+                          setState(() => _frameFilterIndex = index),
+                      isExpanded: true,
+                      height: 34,
+                    ),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        GestureDetector(
-                          onTap: () => setState(() => _selectedFrameId = null),
-                          child: NeuSurface(
-                            depth: _selectedFrameId == null
-                                ? NeuDepth.raised
-                                : NeuDepth.inset,
-                            highlighted: _selectedFrameId == null,
-                            accentColor: colorScheme.primary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 8,
-                            ),
-                            borderRadius: AppRadius.wellRadius,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _FramePreviewThumb(
-                                  svgPath: ProfileCustomization
-                                      .highestUnlockedFrameForLevel(
-                                        widget.profile.level,
-                                      )
-                                      .svgPath,
-                                  glowColor: colorScheme.primary,
-                                  isUnlocked: true,
-                                  showAutoBadge: true,
-                                ),
-                                const SizedBox(width: 8),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      l10n.profileFrameAutoLabel,
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                    ),
-                                    Text(
-                                      ProfileUiHelpers.frameLabel(
-                                        context,
-                                        ProfileCustomization
-                                            .highestUnlockedFrameForLevel(
-                                              widget.profile.level,
-                                            )
-                                            .id,
-                                      ),
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            fontSize: 10,
-                                            color: colorScheme.onSurfaceVariant,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        ...ProfileCustomization.avatarFrames.map((frame) {
-                          final unlocked = ProfileCustomization.isFrameUnlocked(
-                            frame.id,
-                            widget.profile.level,
-                          );
-                          final selected = _selectedFrameId == frame.id;
-                          return GestureDetector(
-                            onTap: unlocked
-                                ? () => setState(() {
-                                    _selectedFrameId = frame.id;
-                                    _feedbackMessage = null;
-                                  })
-                                : () => _showLockedHint(
-                                    l10n.profileFrameRequiredLevel(
-                                      frame.requiredLevel,
-                                    ),
-                                  ),
+                        if (_frameFilterIndex == 0)
+                          GestureDetector(
+                            onTap: () =>
+                                setState(() => _selectedFrameId = null),
                             child: NeuSurface(
-                              depth: selected ? NeuDepth.raised : NeuDepth.inset,
-                              highlighted: selected,
-                              accentColor: frame.glowColor,
+                              depth: _selectedFrameId == null
+                                  ? NeuDepth.raised
+                                  : NeuDepth.inset,
+                              highlighted: _selectedFrameId == null,
+                              accentColor: colorScheme.primary,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
                                 vertical: 8,
                               ),
                               borderRadius: AppRadius.wellRadius,
-                              child: Opacity(
-                                opacity: unlocked ? 1.0 : 0.45,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    _FramePreviewThumb(
-                                      svgPath: frame.svgPath,
-                                      glowColor: frame.glowColor,
-                                      isUnlocked: unlocked,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _FramePreviewThumb(
+                                    svgPath: ProfileCustomization
+                                        .highestUnlockedFrameForProfile(
+                                          widget.profile,
+                                        )
+                                        .svgPath,
+                                    glowColor: colorScheme.primary,
+                                    isUnlocked: true,
+                                    showAutoBadge: true,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        l10n.profileFrameAutoLabel,
+                                        style: theme.textTheme.labelMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                      ),
+                                      Text(
+                                        ProfileUiHelpers.frameLabel(
+                                          context,
+                                          ProfileCustomization
+                                              .highestUnlockedFrameForProfile(
+                                                widget.profile,
+                                              )
+                                              .id,
+                                        ),
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                              fontSize: 10,
+                                              color:
+                                                  colorScheme.onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ...ProfileCustomization.avatarFrames
+                            .where((frame) {
+                              if (_frameFilterIndex == 1) {
+                                return !frame.isAchievementFrame;
+                              }
+                              if (_frameFilterIndex == 2) {
+                                return frame.isAchievementFrame;
+                              }
+                              return true;
+                            })
+                            .map((frame) {
+                              final unlocked =
+                                  ProfileCustomization.isFrameUnlockedForProfile(
+                                    frame.id,
+                                    widget.profile,
+                                  );
+                              final selected = _selectedFrameId == frame.id;
+                              final reqLabel =
+                                  ProfileUiHelpers.frameUnlockRequirementLabel(
+                                    context,
+                                    frame,
+                                  );
+                              final progressData =
+                                  ProfileCustomization.frameProgressForProfile(
+                                    frame.id,
+                                    widget.profile,
+                                  );
+                              final rarityColor =
+                                  ProfileUiHelpers.rarityColor(frame.rarity);
+                              return GestureDetector(
+                                onTap: unlocked
+                                    ? () => setState(() {
+                                          _selectedFrameId = frame.id;
+                                          _feedbackMessage = null;
+                                        })
+                                    : () => _showLockedHint(reqLabel),
+                                child: NeuSurface(
+                                  depth: selected
+                                      ? NeuDepth.raised
+                                      : NeuDepth.inset,
+                                  highlighted: selected,
+                                  accentColor: frame.glowColor,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                  borderRadius: AppRadius.wellRadius,
+                                  child: Opacity(
+                                    opacity: unlocked ? 1.0 : 0.62,
+                                    child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(
-                                          ProfileUiHelpers.frameLabel(
-                                            context,
-                                            frame.id,
-                                          ),
-                                          style: theme.textTheme.labelMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                              ),
+                                        _FramePreviewThumb(
+                                          svgPath: frame.svgPath,
+                                          glowColor: frame.glowColor,
+                                          isUnlocked: unlocked,
                                         ),
-                                        Text(
-                                          l10n.profileFrameRequiredLevel(
-                                            frame.requiredLevel,
+                                        const SizedBox(width: 8),
+                                        ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            maxWidth: 165,
                                           ),
-                                          style: theme.textTheme.labelSmall
-                                              ?.copyWith(
-                                                fontSize: 10,
-                                                color: colorScheme
-                                                    .onSurfaceVariant,
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Flexible(
+                                                    child: Text(
+                                                      ProfileUiHelpers
+                                                          .frameLabel(
+                                                            context,
+                                                            frame.id,
+                                                          ),
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: theme
+                                                          .textTheme
+                                                          .labelMedium
+                                                          ?.copyWith(
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 5),
+                                                  Container(
+                                                    width: 7,
+                                                    height: 7,
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: rarityColor,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
+                                              Text(
+                                                reqLabel,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: theme
+                                                    .textTheme
+                                                    .labelSmall
+                                                    ?.copyWith(
+                                                      fontSize: 10,
+                                                      color: colorScheme
+                                                          .onSurfaceVariant,
+                                                    ),
+                                              ),
+                                              if (!unlocked &&
+                                                  progressData.target > 1) ...[
+                                                const SizedBox(height: 4),
+                                                SizedBox(
+                                                  width: 110,
+                                                  child: NeumorphicProgressBar(
+                                                    value:
+                                                        progressData.progress,
+                                                    height: 4,
+                                                    accentColor: rarityColor,
+                                                  ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
                                         ),
                                       ],
                                     ),
-                                  ],
+                                  ),
                                 ),
-                              ),
-                            ),
-                          );
-                        }),
+                              );
+                            }),
                       ],
                     ),
                     const SizedBox(height: 20),
@@ -776,6 +862,8 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                   ],
                 ),
               ),
+            
+            
               if (_feedbackMessage != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),

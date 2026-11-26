@@ -103,12 +103,26 @@ class WeeklyQuestsCard extends StatelessWidget {
                               size: 20,
                             )
                           else
-                            Text(
-                              '${quest.currentValue}/${quest.targetValue}',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: itemColor,
-                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '${quest.currentValue}/${quest.targetValue}',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: itemColor,
+                                  ),
+                                ),
+                                if (quest.rewardXp > 0)
+                                  Text(
+                                    l10n.questRewardXpLabel(quest.rewardXp),
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFFF59E0B),
+                                    ),
+                                  ),
+                              ],
                             ),
                         ],
                       ),
@@ -123,6 +137,33 @@ class WeeklyQuestsCard extends StatelessWidget {
                 ),
               );
             }).toList(),
+          ),
+          const SizedBox(height: 4),
+          NeuSurface(
+            depth: NeuDepth.inset,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            borderRadius: AppRadius.wellRadius,
+            child: Row(
+              children: [
+                SvgPicture.asset(
+                  'assets/svg/frames/frame_routine_clockwork.svg',
+                  width: 24,
+                  height: 24,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.weeklyQuestsAllRewardHint,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: doneCount == quests.length
+                          ? const Color(0xFF10B981)
+                          : colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

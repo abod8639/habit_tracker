@@ -11,6 +11,7 @@ import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/features/auth/presentation/providers/auth_providers.dart';
 import 'package:habit_tracker/features/profile/domain/entities/league_tier.dart';
+import 'package:habit_tracker/features/profile/domain/entities/profile_customization.dart';
 import 'package:habit_tracker/features/profile/presentation/providers/profile_providers.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/profile_ui_helpers.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -45,7 +46,9 @@ class AccountSection extends ConsumerWidget {
             profile?.photoUrl ?? user.photoUrl,
             1,
             level: profile?.level ?? 1,
-            equippedFrameId: profile?.equippedFrameId,
+            equippedFrameId: profile != null
+                ? ProfileCustomization.resolveFrameForProfile(profile).id
+                : null,
             league: profile?.league ?? LeagueTier.bronze,
           ),
         ],

@@ -8,7 +8,9 @@ import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../data/datasources/profile_score_calculator.dart';
 import '../../domain/entities/badge_entity.dart';
+import '../../domain/entities/profile_customization.dart';
 import 'profile_ui_helpers.dart';
 
 class BadgesSectionCard extends StatefulWidget {
@@ -94,6 +96,8 @@ class BadgesSectionCard extends StatefulWidget {
     final meta = ProfileUiHelpers.badgeMeta(context, badge.id);
     final rarityColor = ProfileUiHelpers.rarityColor(badge.rarity);
     final rarityLabel = ProfileUiHelpers.rarityLabel(context, badge.rarity);
+    final rewardXp = ProfileScoreCalculator.badgeRewardXp(badge.rarity);
+    final unlockedFrame = ProfileCustomization.frameUnlockedByBadge(badge.id);
 
     showDialog<void>(
       context: context,
@@ -193,6 +197,50 @@ class BadgesSectionCard extends StatefulWidget {
                 value: badge.progress,
                 height: 8,
                 accentColor: rarityColor,
+              ),
+              const SizedBox(height: 12),
+              NeuSurface(
+                depth: NeuDepth.inset,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                borderRadius: AppRadius.wellRadius,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.badgeRewardTitle,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        SvgNeuPill(
+                          label: l10n.questRewardXpLabel(rewardXp),
+                          svgPath: ProfileUiHelpers.lightningSvg,
+                          color: const Color(0xFFF59E0B),
+                          iconSize: 13,
+                        ),
+                        if (unlockedFrame != null)
+                          SvgNeuPill(
+                            label: l10n.badgeRewardFrameLabel(
+                              ProfileUiHelpers.frameLabel(
+                                context,
+                                unlockedFrame.id,
+                              ),
+                            ),
+                            svgPath: unlockedFrame.svgPath,
+                            color: unlockedFrame.glowColor,
+                            iconSize: 15,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               if (badge.isUnlocked && badge.unlockedAt != null) ...[
                 const SizedBox(height: 12),

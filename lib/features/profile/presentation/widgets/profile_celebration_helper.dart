@@ -8,6 +8,7 @@ import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../domain/entities/profile_customization.dart';
 import '../providers/profile_providers.dart';
 import 'profile_ui_helpers.dart';
 
@@ -28,7 +29,22 @@ abstract final class ProfileCelebrationHelper {
         final String svgPath;
         final Color accentColor;
 
-        if (next.unlockedBadgeId != null) {
+        if (next.unlockedFrameId != null) {
+          final frameSpec = ProfileCustomization.frameById(
+            next.unlockedFrameId!,
+          );
+          final frameName = ProfileUiHelpers.frameLabel(
+            context,
+            next.unlockedFrameId!,
+          );
+          title = next.xpGained > 0
+              ? '${l10n.profileXpGainedTitle(next.xpGained)}  •  ${l10n.profileFrameUnlockedTitle}'
+              : l10n.profileFrameUnlockedTitle;
+          subtitle = l10n.profileFrameUnlockedBanner(frameName);
+          svgPath =
+              frameSpec?.svgPath ?? 'assets/svg/frames/frame_ignite_spark.svg';
+          accentColor = frameSpec?.glowColor ?? const Color(0xFFA855F7);
+        } else if (next.unlockedBadgeId != null) {
           final meta = ProfileUiHelpers.badgeMeta(
             context,
             next.unlockedBadgeId!,

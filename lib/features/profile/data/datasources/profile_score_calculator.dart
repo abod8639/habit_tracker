@@ -199,20 +199,35 @@ abstract final class ProfileScoreCalculator {
 
     final double activeMultiplier =
         1.0 + (math.min(currentStreak ~/ 7, 5) * 0.1);
-    final levelData = calculateLevel(totalXp);
     final league = LeagueTier.fromWeeklyXp(weeklyXp);
     final int totalActiveDays = sortedDays.length;
 
-    final badges = _evaluateBadges(
-      totalActiveDays: totalActiveDays,
-      currentStreak: currentStreak,
-      bestStreak: bestStreak,
-      perfectDaysCount: perfectDaysCount,
-      totalXp: totalXp,
-      weeklyXp: weeklyXp,
-      previousBadges: previousBadges,
-      now: effectiveNow,
-    );
+    // Deterministic fixed-point evaluation for badges + achievement bonus XP
+    // so XP-threshold badges accurately reflect bonus XP from earned badges.
+    int effectiveTotalXp = totalXp;
+    int achievementBonusXp = 0;
+    List<BadgeEntity> badges = const [];
+    for (int pass = 0; pass < 3; pass++) {
+      badges = _evaluateBadges(
+        totalActiveDays: totalActiveDays,
+        currentStreak: currentStreak,
+        bestStreak: bestStreak,
+        perfectDaysCount: perfectDaysCount,
+        totalXp: effectiveTotalXp,
+        weeklyXp: weeklyXp,
+        cheerCount: math.max(0, cheerCount),
+        previousBadges: previousBadges,
+        now: effectiveNow,
+      );
+      final nextBonus = badges
+          .where((b) => b.isUnlocked)
+          .fold<int>(0, (sum, b) => sum + badgeRewardXp(b.rarity));
+      if (nextBonus == achievementBonusXp && pass > 0) break;
+      achievementBonusXp = nextBonus;
+      effectiveTotalXp = totalXp + achievementBonusXp;
+    }
+
+    final levelData = calculateLevel(effectiveTotalXp);
 
     final streakMilestones = _evaluateStreakMilestones(
       currentStreak: currentStreak,
@@ -257,7 +272,7 @@ abstract final class ProfileScoreCalculator {
       displayName: displayName,
       email: email,
       photoUrl: photoUrl,
-      totalXp: totalXp,
+      totalXp: effectiveTotalXp,
       weeklyXp: weeklyXp,
       level: levelData.level,
       xpIntoCurrentLevel: levelData.xpIntoLevel,
@@ -286,6 +301,7 @@ abstract final class ProfileScoreCalculator {
         baseXp: totalBaseXp,
         perfectBonusXp: totalPerfectBonusXp,
         streakMultiplierBonusXp: totalMultiplierBonusXp,
+        achievementBonusXp: achievementBonusXp,
         currentMultiplier: activeMultiplier,
       ),
       weeklyXpBreakdown: XpBreakdownEntity(
@@ -306,9 +322,9 @@ abstract final class ProfileScoreCalculator {
 
     final String? resolvedFrame =
         (equippedFrameId != null &&
-            ProfileCustomization.isFrameUnlocked(
+            ProfileCustomization.isFrameUnlockedForProfile(
               equippedFrameId,
-              levelData.level,
+              baseProfile,
             ))
         ? equippedFrameId
         : null;
@@ -317,6 +333,20 @@ abstract final class ProfileScoreCalculator {
       equippedTitleId: resolvedTitle,
       equippedFrameId: resolvedFrame,
     );
+  }
+
+  /// Deterministic bonus XP granted to `totalXp` when unlocking a badge.
+  static int badgeRewardXp(BadgeRarity rarity) {
+    switch (rarity) {
+      case BadgeRarity.common:
+        return 25;
+      case BadgeRarity.rare:
+        return 60;
+      case BadgeRarity.epic:
+        return 120;
+      case BadgeRarity.legendary:
+        return 250;
+    }
   }
 
   static List<WeeklyQuestEntity> _evaluateWeeklyQuests({
@@ -331,24 +361,42 @@ abstract final class ProfileScoreCalculator {
         currentValue: weeklyActiveDays.clamp(0, 5),
         targetValue: 5,
         svgPath: 'assets/svg/badges/badge_active_14.svg',
+        rewardXp: 50,
       ),
       WeeklyQuestEntity(
         id: 'weekly_perfect_2',
         currentValue: weeklyPerfectDays.clamp(0, 2),
         targetValue: 2,
         svgPath: 'assets/svg/badges/badge_perfect_day.svg',
+        rewardXp: 60,
+      ),
+      WeeklyQuestEntity(
+        id: 'weekly_perfect_4',
+        currentValue: weeklyPerfectDays.clamp(0, 4),
+        targetValue: 4,
+        svgPath: 'assets/svg/badges/badge_perfect_14.svg',
+        rewardXp: 100,
       ),
       WeeklyQuestEntity(
         id: 'weekly_flame_7',
         currentValue: currentStreak.clamp(0, 7),
         targetValue: 7,
         svgPath: 'assets/svg/badges/streak_flame.svg',
+        rewardXp: 75,
       ),
       WeeklyQuestEntity(
         id: 'weekly_xp_350',
         currentValue: weeklyXp.clamp(0, 350),
         targetValue: 350,
         svgPath: 'assets/svg/badges/badge_weekly_champ.svg',
+        rewardXp: 80,
+      ),
+      WeeklyQuestEntity(
+        id: 'weekly_xp_600',
+        currentValue: weeklyXp.clamp(0, 600),
+        targetValue: 600,
+        svgPath: 'assets/svg/badges/badge_platinum_league.svg',
+        rewardXp: 150,
       ),
     ];
   }
@@ -370,6 +418,7 @@ abstract final class ProfileScoreCalculator {
     required int perfectDaysCount,
     required int totalXp,
     required int weeklyXp,
+    required int cheerCount,
     required List<BadgeEntity> previousBadges,
     required DateTime now,
   }) {
@@ -455,10 +504,38 @@ abstract final class ProfileScoreCalculator {
         current: perfectDaysCount,
       ),
       buildBadge(
+        id: 'perfect_14',
+        category: BadgeCategory.consistency,
+        rarity: BadgeRarity.epic,
+        target: 14,
+        current: perfectDaysCount,
+      ),
+      buildBadge(
+        id: 'perfect_30',
+        category: BadgeCategory.consistency,
+        rarity: BadgeRarity.legendary,
+        target: 30,
+        current: perfectDaysCount,
+      ),
+      buildBadge(
         id: 'active_14',
         category: BadgeCategory.milestone,
         rarity: BadgeRarity.rare,
         target: 14,
+        current: totalActiveDays,
+      ),
+      buildBadge(
+        id: 'active_30',
+        category: BadgeCategory.milestone,
+        rarity: BadgeRarity.rare,
+        target: 30,
+        current: totalActiveDays,
+      ),
+      buildBadge(
+        id: 'active_100',
+        category: BadgeCategory.milestone,
+        rarity: BadgeRarity.epic,
+        target: 100,
         current: totalActiveDays,
       ),
       buildBadge(
@@ -469,10 +546,45 @@ abstract final class ProfileScoreCalculator {
         current: weeklyXp,
       ),
       buildBadge(
+        id: 'platinum_tier',
+        category: BadgeCategory.competition,
+        rarity: BadgeRarity.epic,
+        target: 600,
+        current: weeklyXp,
+      ),
+      buildBadge(
+        id: 'diamond_tier',
+        category: BadgeCategory.competition,
+        rarity: BadgeRarity.legendary,
+        target: 1000,
+        current: weeklyXp,
+      ),
+      buildBadge(
+        id: 'social_beacon',
+        category: BadgeCategory.competition,
+        rarity: BadgeRarity.rare,
+        target: 5,
+        current: cheerCount,
+      ),
+      buildBadge(
         id: 'xp_master',
         category: BadgeCategory.competition,
         rarity: BadgeRarity.legendary,
         target: 2000,
+        current: totalXp,
+      ),
+      buildBadge(
+        id: 'xp_titan',
+        category: BadgeCategory.competition,
+        rarity: BadgeRarity.epic,
+        target: 5000,
+        current: totalXp,
+      ),
+      buildBadge(
+        id: 'xp_immortal',
+        category: BadgeCategory.competition,
+        rarity: BadgeRarity.legendary,
+        target: 10000,
         current: totalXp,
       ),
     ];

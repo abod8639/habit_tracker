@@ -12,6 +12,7 @@ import '../../data/repositories/profile_repository_impl.dart';
 import '../../domain/entities/leaderboard_entry_entity.dart';
 import '../../domain/entities/league_tier.dart';
 import '../../domain/entities/profile_bundle_entity.dart';
+import '../../domain/entities/profile_customization.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../../domain/usecases/get_leaderboard_usecase.dart';
 import '../../domain/usecases/get_profile_bundle_usecase.dart';
@@ -111,6 +112,7 @@ class ProfileCelebrationEvent {
   final int currentLevel;
   final int? newLevel;
   final String? unlockedBadgeId;
+  final String? unlockedFrameId;
   final LeagueTier? promotedLeague;
   final int? rankImprovedTo;
   final int? newBestStreak;
@@ -122,6 +124,7 @@ class ProfileCelebrationEvent {
     this.currentLevel = 1,
     this.newLevel,
     this.unlockedBadgeId,
+    this.unlockedFrameId,
     this.promotedLeague,
     this.rankImprovedTo,
     this.newBestStreak,
@@ -590,9 +593,21 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
         ? newlyUnlocked.first.id
         : null;
 
+    final prevUnlockedFrames = ProfileCustomization.unlockedFramesForProfile(
+      previous.profile,
+    ).map((f) => f.id).toSet();
+    final newlyUnlockedFrames = ProfileCustomization.unlockedFramesForProfile(
+      next.profile,
+    ).where((f) => !prevUnlockedFrames.contains(f.id)).toList();
+    newlyUnlockedFrames.sort((a, b) => b.tierOrder.compareTo(a.tierOrder));
+    final String? frameId = newlyUnlockedFrames.isNotEmpty
+        ? newlyUnlockedFrames.first.id
+        : null;
+
     if (xpDelta <= 0 &&
         newLevel == null &&
         badgeId == null &&
+        frameId == null &&
         promotedLeague == null &&
         rankImprovedTo == null &&
         newBestStreak == null) {
@@ -605,6 +620,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
       currentLevel: next.profile.level,
       newLevel: newLevel,
       unlockedBadgeId: badgeId,
+      unlockedFrameId: frameId,
       promotedLeague: promotedLeague,
       rankImprovedTo: rankImprovedTo,
       newBestStreak: newBestStreak,

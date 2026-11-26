@@ -65,6 +65,7 @@ class ProfileHeaderCard extends StatelessWidget {
                 photoUrl: profile.photoUrl,
                 level: profile.level,
                 equippedFrameId: profile.equippedFrameId,
+                profile: profile,
                 league: profile.league,
                 size: 74,
               ),

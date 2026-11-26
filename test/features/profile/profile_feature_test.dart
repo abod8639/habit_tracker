@@ -441,7 +441,7 @@ void main() {
         now: now,
       );
 
-      expect(profileTwo.totalXp, 105); // 10*8 + 25 perfect day bonus
+      expect(profileTwo.totalXp, 155); // 10*8 + 25 perfect day + 50 badge bonuses
       expect(profileTwenty.totalXp, profileTwo.totalXp);
       expect(profileTwo.perfectDaysCount, 1);
       expect(profileTwo.currentStreak, 1);
@@ -464,7 +464,7 @@ void main() {
         heatmapData: const {},
         now: now,
       );
-      expect(partialProfile.totalXp, 8);
+      expect(partialProfile.totalXp, 33); // 8 daily XP + 25 first_step badge bonus
     });
 
     test('applies streak multiplier and preserves badge unlock timestamps', () {
@@ -504,10 +504,11 @@ void main() {
         now: now,
       );
 
-      // Days 1..6: 105 XP each (630); days 7..8: round(105 * 1.1) = 116 each (232) -> 862 XP
+      // Days 1..6: 105 XP each (630); days 7..8: round(105 * 1.1) = 116 each (232) -> 862 + 255 badge bonuses = 1117 XP
       expect(profile.currentStreak, 8);
       expect(profile.bestStreak, 8);
-      expect(profile.totalXp, 862);
+      expect(profile.totalXp, 1117);
+      expect(profile.totalXpBreakdown.achievementBonusXp, 255);
       expect(profile.level, greaterThan(1));
 
       final firstStep = profile.badges.firstWhere((b) => b.id == 'first_step');
@@ -649,7 +650,7 @@ void main() {
 
       final bundle = result.getOrElse(() => throw StateError('unexpected'));
       expect(bundle.isCloudSynced, isFalse);
-      expect(bundle.profile.totalXp, 105);
+      expect(bundle.profile.totalXp, 155);
       expect(bundle.weeklyLeaderboard.length, 1);
       expect(bundle.weeklyLeaderboard.first.rank, 1);
     });
@@ -1062,7 +1063,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
 
-        expect(find.textContaining('+40 XP'), findsOneWidget);
+        expect(find.textContaining('+65 XP'), findsOneWidget);
 
         // Allow toast auto-dismiss timer to complete cleanly before teardown
         await tester.pump(const Duration(seconds: 3));
@@ -1128,7 +1129,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 2300));
 
         expect(remote.lastUpsertedProfile?.uid, 'cloud_user');
-        expect(remote.lastUpsertedProfile?.totalXp, 105);
+        expect(remote.lastUpsertedProfile?.totalXp, 155);
       },
     );
 
@@ -1467,7 +1468,7 @@ void main() {
 
         expect(profile.weeklyActiveDays, 3); // Mon, Tue, Wed (Nov 23, 24, 25)
         expect(profile.weeklyPerfectDays, 3);
-        expect(profile.weeklyQuests.length, 4);
+        expect(profile.weeklyQuests.length, 6);
         final perfectQuest = profile.weeklyQuests.firstWhere(
           (q) => q.id == 'weekly_perfect_2',
         );
@@ -2762,6 +2763,217 @@ void main() {
 
         expect(find.text('DM'), findsOneWidget);
         expect(find.byType(SvgPicture), findsWidgets);
+      },
+    );
+
+    test(
+      'All 16 frames and 19 badges SVG assets load cleanly and unlock tiers progress from fast to legendary',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        expect(ProfileCustomization.avatarFrames.length, 16);
+        expect(ProfileCustomization.titles.length, 12);
+
+        for (final frame in ProfileCustomization.avatarFrames) {
+          final svg = await rootBundle.loadString(frame.svgPath);
+          expect(svg, contains('<svg'));
+        }
+
+        // Fast 3-day streak unlocks ignite_spark & Auto mode resolves it above Lv 2
+        final now = DateTime(2026, 11, 25, 12, 0);
+        final Map<DateTime, int> streak3Map = {
+          for (int i = 0; i < 3; i++) DateTime(2026, 11, 25 - i): 10,
+        };
+        final fastProfile = ProfileScoreCalculator.calculate(
+          uid: 'fast_1',
+          displayName: 'Fast Hero',
+          isGuest: false,
+          habits: [
+            HabitEntity(
+              id: 'h1',
+              name: 'Water',
+              isCompleted: true,
+              createdAt: now,
+            ),
+          ],
+          heatmapData: streak3Map,
+          now: now,
+        );
+        expect(
+          ProfileCustomization.isFrameUnlockedForProfile(
+            'ignite_spark',
+            fastProfile,
+          ),
+          isTrue,
+        );
+        expect(
+          ProfileCustomization.isFrameUnlockedForProfile(
+            'legend_crest',
+            fastProfile,
+          ),
+          isFalse,
+        );
+
+        // Social cheers unlock shield_of_resolve
+        final socialProfile = ProfileScoreCalculator.calculate(
+          uid: 'social_1',
+          displayName: 'Social Hero',
+          isGuest: false,
+          habits: const [],
+          heatmapData: const {},
+          cheerCount: 5,
+          now: now,
+        );
+        expect(
+          ProfileCustomization.isFrameUnlockedForProfile(
+            'shield_of_resolve',
+            socialProfile,
+          ),
+          isTrue,
+        );
+        expect(
+          ProfileCustomization.resolveFrameForProfile(socialProfile).id,
+          'shield_of_resolve',
+        );
+
+        // 100-day perfect streak unlocks hard legendary frames & titles
+        final Map<DateTime, int> streak100Map = {
+          for (int i = 0; i < 100; i++)
+            DateTime(now.year, now.month, now.day).subtract(Duration(days: i)): 10,
+        };
+        final legendProfile = ProfileScoreCalculator.calculate(
+          uid: 'legend_1',
+          displayName: 'Legend',
+          isGuest: false,
+          habits: [
+            HabitEntity(
+              id: 'h1',
+              name: 'Focus',
+              isCompleted: true,
+              createdAt: now,
+            ),
+          ],
+          heatmapData: streak100Map,
+          now: now,
+        );
+        expect(legendProfile.badges.length, 19);
+        expect(
+          ProfileCustomization.isFrameUnlockedForProfile(
+            'willpower_blades',
+            legendProfile,
+          ),
+          isTrue,
+        );
+        expect(
+          ProfileCustomization.isFrameUnlockedForProfile(
+            'apex_horizon',
+            legendProfile,
+          ),
+          isTrue,
+        );
+        expect(
+          ProfileCustomization.isFrameUnlockedForProfile(
+            'legend_crest',
+            legendProfile,
+          ),
+          isTrue,
+        );
+        expect(
+          ProfileCustomization.resolveFrameForProfile(legendProfile).id,
+          'legend_crest',
+        );
+        expect(
+          ProfileCustomization.isTitleUnlocked('unbreakable', legendProfile),
+          isTrue,
+        );
+      },
+    );
+
+    testWidgets(
+      'ProfileCelebrationHelper displays New Frame Unlocked banner when achieving a frame',
+      (tester) async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final storage = KeyValueStorage(db);
+        await storage.init();
+
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final habitRepo = FakeHabitRepository()
+          ..habits = [
+            HabitEntity(
+              id: 'h1',
+              name: 'Read',
+              isCompleted: false,
+              createdAt: now,
+            ),
+            HabitEntity(
+              id: 'h2',
+              name: 'Meditate',
+              isCompleted: false,
+              createdAt: now,
+            ),
+          ]
+          ..heatmapData = {
+            today.subtract(const Duration(days: 1)): 10,
+            today.subtract(const Duration(days: 2)): 10,
+          };
+
+        final profileRepo = ProfileRepositoryImpl(
+          localDataSource: ProfileLocalDataSourceImpl(storage: storage),
+          remoteDataSource: FakeProfileRemoteDataSource(),
+          habitRepository: habitRepo,
+          currentUserProvider: () => null,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              keyValueStorageProvider.overrideWithValue(storage),
+              habitRepositoryProvider.overrideWithValue(habitRepo),
+              authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+              profileRepositoryProvider.overrideWithValue(profileRepo),
+            ],
+            child: MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: const [
+                S.delegate,
+                GlobalWidgetsLocalizations.delegate,
+              ],
+              supportedLocales: S.delegate.supportedLocales,
+              home: Scaffold(
+                body: Consumer(
+                  builder: (context, ref, _) {
+                    ProfileCelebrationHelper.attach(ref, context);
+                    return ElevatedButton(
+                      onPressed: () {
+                        habitRepo.habits = [
+                          habitRepo.habits[0].copyWith(isCompleted: true),
+                          habitRepo.habits[1],
+                        ];
+                        ref
+                            .read(profileNotifierProvider.notifier)
+                            .refreshProfile(syncRemote: false);
+                      },
+                      child: const Text('UnlockFrame'),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('UnlockFrame'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+
+        expect(find.textContaining('New Frame Unlocked!'), findsOneWidget);
+        expect(find.textContaining('Ignition Spark'), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
       },
     );
   });

@@ -71,6 +71,11 @@ abstract final class ProfileMetricDetailsDialog {
               ),
               value: '+${breakdown.streakMultiplierBonusXp} XP',
             ),
+            if (breakdown.achievementBonusXp > 0)
+              _BreakdownRow(
+                label: l10n.xpBreakdownAchievements,
+                value: '+${breakdown.achievementBonusXp} XP',
+              ),
           ],
         ),
       ),

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/badge_entity.dart';
 import '../../domain/entities/league_tier.dart';
 import '../../domain/entities/profile_customization.dart';
+import '../../domain/entities/user_profile_entity.dart';
 
 class LeagueVisualMeta {
   final String title;
@@ -96,6 +97,13 @@ abstract final class ProfileUiHelpers {
           svgPath: spec.svgPath,
           color: spec.color,
         );
+      case 'social_beacon':
+        return TitleVisualMeta(
+          title: l10n.titleSocialBeacon,
+          requirement: l10n.titleSocialBeaconReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
       case 'diamond_elite':
         return TitleVisualMeta(
           title: l10n.titleDiamondElite,
@@ -107,6 +115,34 @@ abstract final class ProfileUiHelpers {
         return TitleVisualMeta(
           title: l10n.titleCenturyLegend,
           requirement: l10n.titleCenturyLegendReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'active_centurion':
+        return TitleVisualMeta(
+          title: l10n.titleActiveCenturion,
+          requirement: l10n.titleActiveCenturionReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'perfect_sovereign':
+        return TitleVisualMeta(
+          title: l10n.titlePerfectSovereign,
+          requirement: l10n.titlePerfectSovereignReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'xp_titan':
+        return TitleVisualMeta(
+          title: l10n.titleXpTitan,
+          requirement: l10n.titleXpTitanReq,
+          svgPath: spec.svgPath,
+          color: spec.color,
+        );
+      case 'unbreakable':
+        return TitleVisualMeta(
+          title: l10n.titleUnbreakable,
+          requirement: l10n.titleUnbreakableReq,
           svgPath: spec.svgPath,
           color: spec.color,
         );
@@ -126,19 +162,54 @@ abstract final class ProfileUiHelpers {
     switch (frameId) {
       case 'pastel_bunny':
         return l10n.frameVelvetBunny;
+      case 'ignite_spark':
+        return l10n.frameIgniteSpark;
       case 'emerald_aura':
         return l10n.frameEmeraldAura;
+      case 'momentum_surge':
+        return l10n.frameMomentumSurge;
       case 'solar_flare':
         return l10n.frameSolarFlare;
+      case 'shield_of_resolve':
+        return l10n.frameShieldOfResolve;
       case 'royal_cobalt':
         return l10n.frameRoyalCobalt;
+      case 'routine_clockwork':
+        return l10n.frameRoutineClockwork;
+      case 'focus_prism':
+        return l10n.frameFocusPrism;
       case 'cosmic_amethyst':
         return l10n.frameCosmicAmethyst;
+      case 'mastery_seals':
+        return l10n.frameMasterySeals;
+      case 'willpower_blades':
+        return l10n.frameWillpowerBlades;
       case 'mythic_prism':
         return l10n.frameMythicPrism;
+      case 'apex_horizon':
+        return l10n.frameApexHorizon;
+      case 'legend_crest':
+        return l10n.frameLegendCrest;
       case 'classic':
       default:
         return l10n.frameClassic;
+    }
+  }
+
+  static String frameUnlockRequirementLabel(
+    BuildContext context,
+    AvatarFrameSpec frame,
+  ) {
+    final l10n = S.of(context);
+    switch (frame.unlockSource) {
+      case FrameUnlockSource.level:
+        return l10n.profileFrameRequiredLevel(frame.requiredLevel);
+      case FrameUnlockSource.badge:
+        final badgeId = frame.requiredBadgeId ?? '';
+        final badgeTitle = badgeMeta(context, badgeId).title;
+        return l10n.profileFrameRequiredBadge(badgeTitle);
+      case FrameUnlockSource.weeklyQuests:
+        return l10n.profileFrameRequiredQuests(frame.requiredQuestsCount);
     }
   }
 
@@ -155,10 +226,20 @@ abstract final class ProfileUiHelpers {
           title: l10n.questWeeklyPerfectTitle,
           description: l10n.questWeeklyPerfectDesc,
         );
+      case 'weekly_perfect_4':
+        return QuestVisualMeta(
+          title: l10n.questWeeklyPerfect4Title,
+          description: l10n.questWeeklyPerfect4Desc,
+        );
       case 'weekly_flame_7':
         return QuestVisualMeta(
           title: l10n.questWeeklyFlameTitle,
           description: l10n.questWeeklyFlameDesc,
+        );
+      case 'weekly_xp_600':
+        return QuestVisualMeta(
+          title: l10n.questWeeklyXp600Title,
+          description: l10n.questWeeklyXp600Desc,
         );
       case 'weekly_xp_350':
       default:
@@ -321,11 +402,35 @@ abstract final class ProfileUiHelpers {
           description: l10n.badgePerfectWeekDesc,
           svgPath: 'assets/svg/badges/badge_perfect_week.svg',
         );
+      case 'perfect_14':
+        return BadgeVisualMeta(
+          title: l10n.badgePerfect14Title,
+          description: l10n.badgePerfect14Desc,
+          svgPath: 'assets/svg/badges/badge_perfect_14.svg',
+        );
+      case 'perfect_30':
+        return BadgeVisualMeta(
+          title: l10n.badgePerfect30Title,
+          description: l10n.badgePerfect30Desc,
+          svgPath: 'assets/svg/badges/badge_perfect_30.svg',
+        );
       case 'active_14':
         return BadgeVisualMeta(
           title: l10n.badgeActive14Title,
           description: l10n.badgeActive14Desc,
           svgPath: 'assets/svg/badges/badge_active_14.svg',
+        );
+      case 'active_30':
+        return BadgeVisualMeta(
+          title: l10n.badgeActive30Title,
+          description: l10n.badgeActive30Desc,
+          svgPath: 'assets/svg/badges/badge_active_30.svg',
+        );
+      case 'active_100':
+        return BadgeVisualMeta(
+          title: l10n.badgeActive100Title,
+          description: l10n.badgeActive100Desc,
+          svgPath: 'assets/svg/badges/badge_active_100.svg',
         );
       case 'weekly_champ':
         return BadgeVisualMeta(
@@ -333,11 +438,41 @@ abstract final class ProfileUiHelpers {
           description: l10n.badgeWeeklyChampDesc,
           svgPath: 'assets/svg/badges/badge_weekly_champ.svg',
         );
+      case 'platinum_tier':
+        return BadgeVisualMeta(
+          title: l10n.badgePlatinumTierTitle,
+          description: l10n.badgePlatinumTierDesc,
+          svgPath: 'assets/svg/badges/badge_platinum_league.svg',
+        );
+      case 'diamond_tier':
+        return BadgeVisualMeta(
+          title: l10n.badgeDiamondTierTitle,
+          description: l10n.badgeDiamondTierDesc,
+          svgPath: 'assets/svg/badges/badge_diamond_league.svg',
+        );
+      case 'social_beacon':
+        return BadgeVisualMeta(
+          title: l10n.badgeSocialBeaconTitle,
+          description: l10n.badgeSocialBeaconDesc,
+          svgPath: 'assets/svg/badges/badge_social_beacon.svg',
+        );
       case 'xp_master':
         return BadgeVisualMeta(
           title: l10n.badgeXpMasterTitle,
           description: l10n.badgeXpMasterDesc,
           svgPath: 'assets/svg/badges/badge_xp_master.svg',
+        );
+      case 'xp_titan':
+        return BadgeVisualMeta(
+          title: l10n.badgeXpTitanTitle,
+          description: l10n.badgeXpTitanDesc,
+          svgPath: 'assets/svg/badges/badge_xp_titan.svg',
+        );
+      case 'xp_immortal':
+        return BadgeVisualMeta(
+          title: l10n.badgeXpImmortalTitle,
+          description: l10n.badgeXpImmortalDesc,
+          svgPath: 'assets/svg/badges/badge_xp_immortal.svg',
         );
       default:
         return BadgeVisualMeta(
@@ -713,12 +848,13 @@ class RedditStreakMedallion extends StatelessWidget {
   }
 }
 
-/// Avatar wrapped in a Discord-style level-unlocked SVG frame + optional league crest badge.
+/// Avatar wrapped in a Discord-style level/achievement-unlocked SVG frame + optional league crest badge.
 class FramedProfileAvatar extends StatelessWidget {
   final String displayName;
   final String? photoUrl;
   final int level;
   final String? equippedFrameId;
+  final UserProfileEntity? profile;
   final LeagueTier league;
   final double size;
   final bool showLeagueCrest;
@@ -729,6 +865,7 @@ class FramedProfileAvatar extends StatelessWidget {
     this.photoUrl,
     required this.level,
     this.equippedFrameId,
+    this.profile,
     required this.league,
     this.size = 78,
     this.showLeagueCrest = true,
@@ -739,7 +876,16 @@ class FramedProfileAvatar extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final leagueMeta = ProfileUiHelpers.leagueMeta(context, league);
-    final frame = ProfileCustomization.resolveFrame(equippedFrameId, level);
+    final frame = profile != null
+        ? ProfileCustomization.resolveFrameForProfile(
+            profile!,
+            overrideFrameId: equippedFrameId,
+          )
+        : ProfileCustomization.resolveFrame(
+            equippedFrameId,
+            level,
+            trustEquippedId: true,
+          );
     final Color glow = frame.id == 'classic' ? leagueMeta.color : frame.glowColor;
     // SVG frames use a 120x120 canvas with a 82-unit avatar opening (~0.683 ratio).
     final double innerDiameter = size * 0.90;
