@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +10,9 @@ import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/features/auth/presentation/providers/auth_providers.dart';
+import 'package:habit_tracker/features/profile/domain/entities/league_tier.dart';
+import 'package:habit_tracker/features/profile/presentation/providers/profile_providers.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/profile_ui_helpers.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 
 class AccountSection extends ConsumerWidget {
@@ -29,16 +31,22 @@ class AccountSection extends ConsumerWidget {
     final user = ref.watch(
       authNotifierProvider.select((state) => state.user),
     );
+    final profile = ref.watch(
+      profileNotifierProvider.select((state) => state.value?.bundle?.profile),
+    );
 
     if (user != null) {
       return Column(
         children: [
           buildAnimatedUserCard(
             animationController,
-            user.displayName ?? S.current.user,
+            profile?.displayName ?? user.displayName ?? S.current.user,
             user.email ?? '',
-            user.photoUrl,
+            profile?.photoUrl ?? user.photoUrl,
             1,
+            level: profile?.level ?? 1,
+            equippedFrameId: profile?.equippedFrameId,
+            league: profile?.league ?? LeagueTier.bronze,
           ),
         ],
       );
@@ -68,8 +76,11 @@ Widget buildAnimatedUserCard(
   String name,
   String email,
   String? photoUrl,
-  int index,
-) {
+  int index, {
+  int level = 1,
+  String? equippedFrameId,
+  LeagueTier league = LeagueTier.bronze,
+}) {
   final Animation<double> animation = CurvedAnimation(
     parent: animationController,
     curve: Interval(
@@ -109,40 +120,13 @@ Widget buildAnimatedUserCard(
               ),
               child: Row(
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surface.withValues(alpha: 0.5),
-                        width: 3,
-                      ),
-                      boxShadow: AppShadows.dotIndicator(isDark: isDark),
-                    ),
-                    child: CircleAvatar(
-                      radius: 36,
-                      backgroundColor: Theme.of(context).colorScheme.surface,
-                      backgroundImage: photoUrl != null
-                          ? CachedNetworkImageProvider(photoUrl)
-                          : null,
-                      onBackgroundImageError: photoUrl != null
-                          ? (exception, stackTrace) {
-                              // debugPrint('Error loading profile image: $exception');
-                            }
-                          : null,
-                      child: photoUrl == null
-                          ? SvgPicture.asset(
-                              'assets/svg/setting/setting_person.svg',
-                              width: 36,
-                              height: 36,
-                              colorFilter: ColorFilter.mode(
-                                Theme.of(context).colorScheme.primary,
-                                BlendMode.srcIn,
-                              ),
-                            )
-                          : null,
-                    ),
+                  FramedProfileAvatar(
+                    displayName: name,
+                    photoUrl: photoUrl,
+                    level: level,
+                    equippedFrameId: equippedFrameId,
+                    league: league,
+                    size: 72,
                   ),
                   const SizedBox(width: 20),
                   Expanded(
