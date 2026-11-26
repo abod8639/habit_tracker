@@ -4311,6 +4311,286 @@ class S {
       args: [],
     );
   }
+
+  /// `Account Privacy`
+  String get profilePrivacyTitle {
+    return Intl.message(
+      'Account Privacy',
+      name: 'profilePrivacyTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Private Account`
+  String get profilePrivateAccount {
+    return Intl.message(
+      'Private Account',
+      name: 'profilePrivateAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Public Account`
+  String get profilePublicAccount {
+    return Intl.message(
+      'Public Account',
+      name: 'profilePublicAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only accepted friends can see your progress and streak.`
+  String get profilePrivateAccountDesc {
+    return Intl.message(
+      'Only accepted friends can see your progress and streak.',
+      name: 'profilePrivateAccountDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Everyone can view your rank and progress on the leaderboard.`
+  String get profilePublicAccountDesc {
+    return Intl.message(
+      'Everyone can view your rank and progress on the leaderboard.',
+      name: 'profilePublicAccountDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This account is private. Become rivals to see full progress!`
+  String get profilePrivateNotice {
+    return Intl.message(
+      'This account is private. Become rivals to see full progress!',
+      name: 'profilePrivateNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Private`
+  String get profilePrivateBadge {
+    return Intl.message(
+      'Private',
+      name: 'profilePrivateBadge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Friend Requests`
+  String get friendRequestsTitle {
+    return Intl.message(
+      'Friend Requests',
+      name: 'friendRequestsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Incoming`
+  String get friendRequestsIncomingTab {
+    return Intl.message(
+      'Incoming',
+      name: 'friendRequestsIncomingTab',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sent`
+  String get friendRequestsOutgoingTab {
+    return Intl.message(
+      'Sent',
+      name: 'friendRequestsOutgoingTab',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No pending friend requests`
+  String get friendRequestsEmpty {
+    return Intl.message(
+      'No pending friend requests',
+      name: 'friendRequestsEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Accept`
+  String get friendRequestAccept {
+    return Intl.message(
+      'Accept',
+      name: 'friendRequestAccept',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Decline`
+  String get friendRequestDecline {
+    return Intl.message(
+      'Decline',
+      name: 'friendRequestDecline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel`
+  String get friendRequestCancel {
+    return Intl.message(
+      'Cancel',
+      name: 'friendRequestCancel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Friend request sent!`
+  String get friendRequestSentSuccess {
+    return Intl.message(
+      'Friend request sent!',
+      name: 'friendRequestSentSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Friend request accepted!`
+  String get friendRequestAcceptedSuccess {
+    return Intl.message(
+      'Friend request accepted!',
+      name: 'friendRequestAcceptedSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Friend request declined`
+  String get friendRequestDeclinedSuccess {
+    return Intl.message(
+      'Friend request declined',
+      name: 'friendRequestDeclinedSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Requests`
+  String get friendRequestsButtonLabel {
+    return Intl.message(
+      'Requests',
+      name: 'friendRequestsButtonLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send Friend Request`
+  String get friendRequestSend {
+    return Intl.message(
+      'Send Friend Request',
+      name: 'friendRequestSend',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pending`
+  String get friendRequestPendingBadge {
+    return Intl.message(
+      'Pending',
+      name: 'friendRequestPendingBadge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Private Account`
+  String get profilePrivacyPrivate {
+    return Intl.message(
+      'Private Account',
+      name: 'profilePrivacyPrivate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Friends`
+  String get friendsTabTitle {
+    return Intl.message('Friends', name: 'friendsTabTitle', desc: '', args: []);
+  }
+
+  /// `Friends & Requests`
+  String get friendsAndRequestsTitle {
+    return Intl.message(
+      'Friends & Requests',
+      name: 'friendsAndRequestsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No friends added yet`
+  String get friendsEmpty {
+    return Intl.message(
+      'No friends added yet',
+      name: 'friendsEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add friends using their Friend Code or from the leaderboard to compete together!`
+  String get friendsEmptyDesc {
+    return Intl.message(
+      'Add friends using their Friend Code or from the leaderboard to compete together!',
+      name: 'friendsEmptyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unfriend`
+  String get unfriendButton {
+    return Intl.message('Unfriend', name: 'unfriendButton', desc: '', args: []);
+  }
+
+  /// `Remove Friend`
+  String get unfriendConfirmTitle {
+    return Intl.message(
+      'Remove Friend',
+      name: 'unfriendConfirmTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Are you sure you want to unfriend {name}? You won't be able to see their progress if their account is private.`
+  String unfriendConfirmMessage(String name) {
+    return Intl.message(
+      'Are you sure you want to unfriend $name? You won\'t be able to see their progress if their account is private.',
+      name: 'unfriendConfirmMessage',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Friend removed successfully`
+  String get unfriendSuccess {
+    return Intl.message(
+      'Friend removed successfully',
+      name: 'unfriendSuccess',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

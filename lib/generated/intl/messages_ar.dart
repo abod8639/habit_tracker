@@ -114,11 +114,14 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m44(unlocked, total) => "مفتوح ${unlocked} من ${total}";
 
-  static String m45(done, total) => "أنجزت ${done} / ${total}";
+  static String m45(name) =>
+      "هل أنت متأكد من إلغاء الصداقة مع ${name}؟ لن تتمكن من رؤية تقدمه إذا كان حسابه خاصاً.";
 
-  static String m46(mult) => "مضاعف الاستمرارية (${mult}x)";
+  static String m46(done, total) => "أنجزت ${done} / ${total}";
 
-  static String m47(category) => "خطتك في ${category}";
+  static String m47(mult) => "مضاعف الاستمرارية (${mult}x)";
+
+  static String m48(category) => "خطتك في ${category}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -523,6 +526,47 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "frameRoyalCobalt": MessageLookupByLibrary.simpleMessage("الكوبالت الملكي"),
     "frameSolarFlare": MessageLookupByLibrary.simpleMessage("توهج الشمس"),
+    "friendRequestAccept": MessageLookupByLibrary.simpleMessage("قبول"),
+    "friendRequestAcceptedSuccess": MessageLookupByLibrary.simpleMessage(
+      "تم قبول دعوة الصداقة!",
+    ),
+    "friendRequestCancel": MessageLookupByLibrary.simpleMessage("إلغاء"),
+    "friendRequestDecline": MessageLookupByLibrary.simpleMessage("رفض"),
+    "friendRequestDeclinedSuccess": MessageLookupByLibrary.simpleMessage(
+      "تم رفض دعوة الصداقة",
+    ),
+    "friendRequestPendingBadge": MessageLookupByLibrary.simpleMessage("معلق"),
+    "friendRequestSend": MessageLookupByLibrary.simpleMessage(
+      "إرسال طلب صداقة",
+    ),
+    "friendRequestSentSuccess": MessageLookupByLibrary.simpleMessage(
+      "تم إرسال دعوة الصداقة بنجاح!",
+    ),
+    "friendRequestsButtonLabel": MessageLookupByLibrary.simpleMessage(
+      "الطلبات",
+    ),
+    "friendRequestsEmpty": MessageLookupByLibrary.simpleMessage(
+      "لا توجد دعوات صداقة معلقة حالياً",
+    ),
+    "friendRequestsIncomingTab": MessageLookupByLibrary.simpleMessage(
+      "الواردة",
+    ),
+    "friendRequestsOutgoingTab": MessageLookupByLibrary.simpleMessage(
+      "المرسلة",
+    ),
+    "friendRequestsTitle": MessageLookupByLibrary.simpleMessage(
+      "دعوات الصداقة",
+    ),
+    "friendsAndRequestsTitle": MessageLookupByLibrary.simpleMessage(
+      "الأصدقاء والطلبات",
+    ),
+    "friendsEmpty": MessageLookupByLibrary.simpleMessage(
+      "لا يوجد أصدقاء مضافون حالياً",
+    ),
+    "friendsEmptyDesc": MessageLookupByLibrary.simpleMessage(
+      "أضف أصدقاءك برمز الصديق أو من لوحة المتصدرين للمنافسة معاً!",
+    ),
+    "friendsTabTitle": MessageLookupByLibrary.simpleMessage("الأصدقاء"),
     "gallery": MessageLookupByLibrary.simpleMessage("المعرض"),
     "geminiApiKeyError": MessageLookupByLibrary.simpleMessage(
       "خطأ في إعدادات مفتاح API الخاص بـ Gemini.",
@@ -765,6 +809,22 @@ class MessageLookup extends MessageLookupByLibrary {
       "ثبّت حتى 3 أوسمة مفتوحة",
     ),
     "profilePinnedBadgesTitle": m34,
+    "profilePrivacyPrivate": MessageLookupByLibrary.simpleMessage("حساب خاص"),
+    "profilePrivacyTitle": MessageLookupByLibrary.simpleMessage(
+      "خصوصية الحساب",
+    ),
+    "profilePrivateAccount": MessageLookupByLibrary.simpleMessage("حساب خاص"),
+    "profilePrivateAccountDesc": MessageLookupByLibrary.simpleMessage(
+      "لا يستطيع رؤية تقدمك وسلسلتك سوى الأصدقاء المقبولين.",
+    ),
+    "profilePrivateBadge": MessageLookupByLibrary.simpleMessage("خاص"),
+    "profilePrivateNotice": MessageLookupByLibrary.simpleMessage(
+      "هذا الحساب خاص. أضف المستخدم للمنافسة لرؤية كامل تقدمه!",
+    ),
+    "profilePublicAccount": MessageLookupByLibrary.simpleMessage("حساب عام"),
+    "profilePublicAccountDesc": MessageLookupByLibrary.simpleMessage(
+      "يستطيع الجميع رؤية رتبتك وتقدمك في لوحة المتصدرين.",
+    ),
     "profileRank": MessageLookupByLibrary.simpleMessage("الترتيب"),
     "profileRankImprovedBanner": MessageLookupByLibrary.simpleMessage(
       "تتقدم بثبات في الترتيب الأسبوعي",
@@ -1030,9 +1090,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "حدث خطأ غير متوقع.",
     ),
+    "unfriendButton": MessageLookupByLibrary.simpleMessage("إلغاء الصداقة"),
+    "unfriendConfirmMessage": m45,
+    "unfriendConfirmTitle": MessageLookupByLibrary.simpleMessage(
+      "تأكيد إلغاء الصداقة",
+    ),
+    "unfriendSuccess": MessageLookupByLibrary.simpleMessage(
+      "تم إلغاء الصداقة بنجاح",
+    ),
     "user": MessageLookupByLibrary.simpleMessage("مستخدم"),
     "weekly": MessageLookupByLibrary.simpleMessage("تقدم الأسبوعي"),
-    "weeklyQuestsProgress": m45,
+    "weeklyQuestsProgress": m46,
     "weeklyQuestsTitle": MessageLookupByLibrary.simpleMessage(
       "المهام الأسبوعية",
     ),
@@ -1042,10 +1110,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "xpBreakdownPerfect": MessageLookupByLibrary.simpleMessage(
       "بونص الأيام المثالية",
     ),
-    "xpBreakdownStreak": m46,
+    "xpBreakdownStreak": m47,
     "xpBreakdownTitle": MessageLookupByLibrary.simpleMessage(
       "تفصيل مصدر النقاط",
     ),
-    "yourPlanTitle": m47,
+    "yourPlanTitle": m48,
   };
 }

@@ -114,11 +114,14 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m44(unlocked, total) => "${unlocked} of ${total} unlocked";
 
-  static String m45(done, total) => "${done} / ${total} Done";
+  static String m45(name) =>
+      "Are you sure you want to unfriend ${name}? You won\'t be able to see their progress if their account is private.";
 
-  static String m46(mult) => "Streak Multiplier (${mult}x)";
+  static String m46(done, total) => "${done} / ${total} Done";
 
-  static String m47(category) => "Your ${category} Plan";
+  static String m47(mult) => "Streak Multiplier (${mult}x)";
+
+  static String m48(category) => "Your ${category} Plan";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -505,6 +508,47 @@ class MessageLookup extends MessageLookupByLibrary {
     "frameMythicPrism": MessageLookupByLibrary.simpleMessage("Mythic Prism"),
     "frameRoyalCobalt": MessageLookupByLibrary.simpleMessage("Royal Cobalt"),
     "frameSolarFlare": MessageLookupByLibrary.simpleMessage("Solar Flare"),
+    "friendRequestAccept": MessageLookupByLibrary.simpleMessage("Accept"),
+    "friendRequestAcceptedSuccess": MessageLookupByLibrary.simpleMessage(
+      "Friend request accepted!",
+    ),
+    "friendRequestCancel": MessageLookupByLibrary.simpleMessage("Cancel"),
+    "friendRequestDecline": MessageLookupByLibrary.simpleMessage("Decline"),
+    "friendRequestDeclinedSuccess": MessageLookupByLibrary.simpleMessage(
+      "Friend request declined",
+    ),
+    "friendRequestPendingBadge": MessageLookupByLibrary.simpleMessage(
+      "Pending",
+    ),
+    "friendRequestSend": MessageLookupByLibrary.simpleMessage(
+      "Send Friend Request",
+    ),
+    "friendRequestSentSuccess": MessageLookupByLibrary.simpleMessage(
+      "Friend request sent!",
+    ),
+    "friendRequestsButtonLabel": MessageLookupByLibrary.simpleMessage(
+      "Requests",
+    ),
+    "friendRequestsEmpty": MessageLookupByLibrary.simpleMessage(
+      "No pending friend requests",
+    ),
+    "friendRequestsIncomingTab": MessageLookupByLibrary.simpleMessage(
+      "Incoming",
+    ),
+    "friendRequestsOutgoingTab": MessageLookupByLibrary.simpleMessage("Sent"),
+    "friendRequestsTitle": MessageLookupByLibrary.simpleMessage(
+      "Friend Requests",
+    ),
+    "friendsAndRequestsTitle": MessageLookupByLibrary.simpleMessage(
+      "Friends & Requests",
+    ),
+    "friendsEmpty": MessageLookupByLibrary.simpleMessage(
+      "No friends added yet",
+    ),
+    "friendsEmptyDesc": MessageLookupByLibrary.simpleMessage(
+      "Add friends using their Friend Code or from the leaderboard to compete together!",
+    ),
+    "friendsTabTitle": MessageLookupByLibrary.simpleMessage("Friends"),
     "gallery": MessageLookupByLibrary.simpleMessage("Gallery"),
     "geminiApiKeyError": MessageLookupByLibrary.simpleMessage(
       "Invalid Gemini API key configuration.",
@@ -747,6 +791,28 @@ class MessageLookup extends MessageLookupByLibrary {
       "Pin up to 3 unlocked badges",
     ),
     "profilePinnedBadgesTitle": m34,
+    "profilePrivacyPrivate": MessageLookupByLibrary.simpleMessage(
+      "Private Account",
+    ),
+    "profilePrivacyTitle": MessageLookupByLibrary.simpleMessage(
+      "Account Privacy",
+    ),
+    "profilePrivateAccount": MessageLookupByLibrary.simpleMessage(
+      "Private Account",
+    ),
+    "profilePrivateAccountDesc": MessageLookupByLibrary.simpleMessage(
+      "Only accepted friends can see your progress and streak.",
+    ),
+    "profilePrivateBadge": MessageLookupByLibrary.simpleMessage("Private"),
+    "profilePrivateNotice": MessageLookupByLibrary.simpleMessage(
+      "This account is private. Become rivals to see full progress!",
+    ),
+    "profilePublicAccount": MessageLookupByLibrary.simpleMessage(
+      "Public Account",
+    ),
+    "profilePublicAccountDesc": MessageLookupByLibrary.simpleMessage(
+      "Everyone can view your rank and progress on the leaderboard.",
+    ),
     "profileRank": MessageLookupByLibrary.simpleMessage("Rank"),
     "profileRankImprovedBanner": MessageLookupByLibrary.simpleMessage(
       "Climbing the weekly leaderboard",
@@ -1012,16 +1078,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "An unexpected error occurred.",
     ),
+    "unfriendButton": MessageLookupByLibrary.simpleMessage("Unfriend"),
+    "unfriendConfirmMessage": m45,
+    "unfriendConfirmTitle": MessageLookupByLibrary.simpleMessage(
+      "Remove Friend",
+    ),
+    "unfriendSuccess": MessageLookupByLibrary.simpleMessage(
+      "Friend removed successfully",
+    ),
     "user": MessageLookupByLibrary.simpleMessage("User"),
     "weekly": MessageLookupByLibrary.simpleMessage("weekly Progress"),
-    "weeklyQuestsProgress": m45,
+    "weeklyQuestsProgress": m46,
     "weeklyQuestsTitle": MessageLookupByLibrary.simpleMessage("Weekly Quests"),
     "xpBreakdownBase": MessageLookupByLibrary.simpleMessage("Base Completions"),
     "xpBreakdownPerfect": MessageLookupByLibrary.simpleMessage(
       "Perfect Day Bonus",
     ),
-    "xpBreakdownStreak": m46,
+    "xpBreakdownStreak": m47,
     "xpBreakdownTitle": MessageLookupByLibrary.simpleMessage("XP Breakdown"),
-    "yourPlanTitle": m47,
+    "yourPlanTitle": m48,
   };
 }

@@ -758,5 +758,41 @@
     }
   },
   "duelTiedStatus": "تعادل!",
-  "competitorCompareYou": "أنت"
+  "competitorCompareYou": "أنت",
+  "profilePrivacyTitle": "خصوصية الحساب",
+  "profilePrivateAccount": "حساب خاص",
+  "profilePublicAccount": "حساب عام",
+  "profilePrivateAccountDesc": "لا يستطيع رؤية تقدمك وسلسلتك سوى الأصدقاء المقبولين.",
+  "profilePublicAccountDesc": "يستطيع الجميع رؤية رتبتك وتقدمك في لوحة المتصدرين.",
+  "profilePrivateNotice": "هذا الحساب خاص. أضف المستخدم للمنافسة لرؤية كامل تقدمه!",
+  "profilePrivateBadge": "خاص",
+  "friendRequestsTitle": "دعوات الصداقة",
+  "friendRequestsIncomingTab": "الواردة",
+  "friendRequestsOutgoingTab": "المرسلة",
+  "friendRequestsEmpty": "لا توجد دعوات صداقة معلقة حالياً",
+  "friendRequestAccept": "قبول",
+  "friendRequestDecline": "رفض",
+  "friendRequestCancel": "إلغاء",
+  "friendRequestSentSuccess": "تم إرسال دعوة الصداقة بنجاح!",
+  "friendRequestAcceptedSuccess": "تم قبول دعوة الصداقة!",
+  "friendRequestDeclinedSuccess": "تم رفض دعوة الصداقة",
+  "friendRequestsButtonLabel": "الطلبات",
+  "friendRequestSend": "إرسال طلب صداقة",
+  "friendRequestPendingBadge": "معلق",
+  "profilePrivacyPrivate": "حساب خاص",
+  "friendsTabTitle": "الأصدقاء",
+  "friendsAndRequestsTitle": "الأصدقاء والطلبات",
+  "friendsEmpty": "لا يوجد أصدقاء مضافون حالياً",
+  "friendsEmptyDesc": "أضف أصدقاءك برمز الصديق أو من لوحة المتصدرين للمنافسة معاً!",
+  "unfriendButton": "إلغاء الصداقة",
+  "unfriendConfirmTitle": "تأكيد إلغاء الصداقة",
+  "unfriendConfirmMessage": "هل أنت متأكد من إلغاء الصداقة مع {name}؟ لن تتمكن من رؤية تقدمه إذا كان حسابه خاصاً.",
+  "@unfriendConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unfriendSuccess": "تم إلغاء الصداقة بنجاح"
 }

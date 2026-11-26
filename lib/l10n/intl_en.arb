@@ -842,5 +842,41 @@
     }
   },
   "duelTiedStatus": "Tied!",
-  "competitorCompareYou": "You"
+  "competitorCompareYou": "You",
+  "profilePrivacyTitle": "Account Privacy",
+  "profilePrivateAccount": "Private Account",
+  "profilePublicAccount": "Public Account",
+  "profilePrivateAccountDesc": "Only accepted friends can see your progress and streak.",
+  "profilePublicAccountDesc": "Everyone can view your rank and progress on the leaderboard.",
+  "profilePrivateNotice": "This account is private. Become rivals to see full progress!",
+  "profilePrivateBadge": "Private",
+  "friendRequestsTitle": "Friend Requests",
+  "friendRequestsIncomingTab": "Incoming",
+  "friendRequestsOutgoingTab": "Sent",
+  "friendRequestsEmpty": "No pending friend requests",
+  "friendRequestAccept": "Accept",
+  "friendRequestDecline": "Decline",
+  "friendRequestCancel": "Cancel",
+  "friendRequestSentSuccess": "Friend request sent!",
+  "friendRequestAcceptedSuccess": "Friend request accepted!",
+  "friendRequestDeclinedSuccess": "Friend request declined",
+  "friendRequestsButtonLabel": "Requests",
+  "friendRequestSend": "Send Friend Request",
+  "friendRequestPendingBadge": "Pending",
+  "profilePrivacyPrivate": "Private Account",
+  "friendsTabTitle": "Friends",
+  "friendsAndRequestsTitle": "Friends & Requests",
+  "friendsEmpty": "No friends added yet",
+  "friendsEmptyDesc": "Add friends using their Friend Code or from the leaderboard to compete together!",
+  "unfriendButton": "Unfriend",
+  "unfriendConfirmTitle": "Remove Friend",
+  "unfriendConfirmMessage": "Are you sure you want to unfriend {name}? You won't be able to see their progress if their account is private.",
+  "@unfriendConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unfriendSuccess": "Friend removed successfully"
 }
