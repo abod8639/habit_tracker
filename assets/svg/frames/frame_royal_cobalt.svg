@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="frc_wing" x1="10" y1="22" x2="40" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="frc_ring" x1="18" y1="18" x2="102" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+    <linearGradient id="frc_gem" x1="54" y1="7" x2="66" y2="23" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <!-- Left cyber/sapphire wings -->
+  <path d="M22 44 L5 26 L16 49 L7 48 L19 64 L12 67 L24 78 L21 58 Z" fill="url(#frc_wing)" stroke="#BAE6FD" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Right cyber/sapphire wings -->
+  <path d="M98 44 L115 26 L104 49 L113 48 L101 64 L108 67 L96 78 L99 58 Z" fill="url(#frc_wing)" stroke="#BAE6FD" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Royal cobalt metallic ring -->
+  <circle cx="60" cy="60" r="42.5" stroke="#3B82F6" stroke-opacity="0.25" stroke-width="5"/>
+  <circle cx="60" cy="60" r="41.5" stroke="url(#frc_ring)" stroke-width="3.2"/>
+  <circle cx="60" cy="60" r="39.3" stroke="#E0F2FE" stroke-opacity="0.45" stroke-width="0.9"/>
+  <!-- Top sapphire diamond crown crest -->
+  <polygon points="60,6 68,15 60,24 52,15" fill="url(#frc_gem)" stroke="#E0F2FE" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="60,8 64,15 60,22 56,15" fill="#FFFFFF" opacity="0.35"/>
+  <!-- Bottom jewel stud -->
+  <polygon points="60,97 64,102 60,107 56,102" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1"/>
+</svg>

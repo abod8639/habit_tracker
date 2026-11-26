@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fe_wave1" x1="12" y1="20" x2="108" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="fe_wave2" x1="100" y1="16" x2="18" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="50%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer glowing aurora halo waves -->
+  <ellipse cx="60" cy="60" rx="49" ry="43" transform="rotate(-22 60 60)" stroke="#10B981" stroke-opacity="0.22" stroke-width="6"/>
+  <ellipse cx="60" cy="60" rx="48" ry="42" transform="rotate(28 60 60)" stroke="#06B6D4" stroke-opacity="0.22" stroke-width="6"/>
+  <ellipse cx="60" cy="60" rx="46.5" ry="42.5" transform="rotate(-22 60 60)" stroke="url(#fe_wave1)" stroke-width="2.6"/>
+  <ellipse cx="60" cy="60" rx="45.5" ry="42" transform="rotate(28 60 60)" stroke="url(#fe_wave2)" stroke-width="2.4"/>
+  <!-- Crisp luminous avatar ring -->
+  <circle cx="60" cy="60" r="41.2" stroke="#D1FAE5" stroke-width="1.6"/>
+  <circle cx="60" cy="60" r="42.5" stroke="#10B981" stroke-opacity="0.65" stroke-width="1.5"/>
+  <!-- Sparkles -->
+  <path d="M23 27 L24.6 30.8 L28.4 32.4 L24.6 34 L23 37.8 L21.4 34 L17.6 32.4 L21.4 30.8 Z" fill="#A7F3D0"/>
+  <path d="M96 84 L97.3 87 L100.3 88.3 L97.3 89.6 L96 92.6 L94.7 89.6 L91.7 88.3 L94.7 87 Z" fill="#67E8F9"/>
+  <circle cx="94" cy="24" r="2.2" fill="#FEF08A"/>
+  <circle cx="28" cy="96" r="1.8" fill="#34D399"/>
+</svg>

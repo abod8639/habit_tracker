@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fcs_cyan" x1="10" y1="20" x2="110" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="50%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="fcs_magenta" x1="20" y1="12" x2="100" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="50%" stop-color="#D946EF"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="fcs_gold" x1="70" y1="14" x2="108" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="50%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="fcs_pearl" x1="12" y1="30" x2="104" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft outer neon glow layers -->
+  <ellipse cx="60" cy="60" rx="51" ry="42" transform="rotate(-32 60 60)" stroke="#06B6D4" stroke-opacity="0.24" stroke-width="6.5"/>
+  <ellipse cx="60" cy="60" rx="50" ry="42" transform="rotate(26 60 60)" stroke="#D946EF" stroke-opacity="0.24" stroke-width="6.5"/>
+  <ellipse cx="60" cy="60" rx="48" ry="44" transform="rotate(64 60 60)" stroke="#FDE047" stroke-opacity="0.20" stroke-width="5.5"/>
+  <!-- Crisp iridescent cosmic swirl ribbons -->
+  <ellipse cx="60" cy="60" rx="49.5" ry="41.5" transform="rotate(-32 60 60)" stroke="url(#fcs_cyan)" stroke-width="2.8"/>
+  <ellipse cx="60" cy="60" rx="48.5" ry="41.5" transform="rotate(26 60 60)" stroke="url(#fcs_magenta)" stroke-width="2.8"/>
+  <ellipse cx="60" cy="60" rx="47" ry="43" transform="rotate(64 60 60)" stroke="url(#fcs_pearl)" stroke-width="2.2" stroke-opacity="0.88"/>
+  <!-- Accent energy arc on upper right -->
+  <path d="M74 16 C92 22 103 39 104 59" stroke="url(#fcs_gold)" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M16 58 C17 37 29 21 48 16" stroke="#67E8F9" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Luminous inner rim -->
+  <circle cx="60" cy="60" r="41" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.4"/>
+  <!-- Glowing 4-point sparkles -->
+  <path d="M30 81 L31.8 85.2 L36 87 L31.8 88.8 L30 93 L28.2 88.8 L24 87 L28.2 85.2 Z" fill="#FEF08A"/>
+  <path d="M84 87 L85.3 90 L88.3 91.3 L85.3 92.6 L84 95.6 L82.7 92.6 L79.7 91.3 L82.7 90 Z" fill="#FDE68A"/>
+  <circle cx="94" cy="29" r="2" fill="#FFFFFF"/>
+  <circle cx="23" cy="36" r="1.8" fill="#67E8F9"/>
+</svg>

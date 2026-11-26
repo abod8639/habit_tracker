@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fc_ring" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="45%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="fc_gem" x1="56" y1="12" x2="64" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="42.5" stroke="#0F172A" stroke-opacity="0.25" stroke-width="5"/>
+  <circle cx="60" cy="60" r="41.5" stroke="url(#fc_ring)" stroke-width="3.2"/>
+  <circle cx="60" cy="60" r="39.4" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9"/>
+  <polygon points="60,13 64,18.5 60,24 56,18.5" fill="url(#fc_gem)" stroke="#FFFFFF" stroke-width="0.9"/>
+  <polygon points="60,96 63.5,101 60,106 56.5,101" fill="#CBD5E1" stroke="#475569" stroke-width="0.8"/>
+  <polygon points="14,60 18.5,56.5 23,60 18.5,63.5" fill="#CBD5E1" stroke="#475569" stroke-width="0.8"/>
+  <polygon points="97,60 101.5,56.5 106,60 101.5,63.5" fill="#CBD5E1" stroke="#475569" stroke-width="0.8"/>
+</svg>

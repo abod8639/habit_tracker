@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fsc_ring" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+    <linearGradient id="fsc_claw" x1="20" y1="15" x2="100" y2="105" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C2D12"/>
+      <stop offset="50%" stop-color="#450A0A"/>
+      <stop offset="100%" stop-color="#1C0A09"/>
+    </linearGradient>
+    <linearGradient id="fsc_edge" x1="16" y1="12" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+  </defs>
+  <!-- Glowing ember ring -->
+  <circle cx="60" cy="60" r="42.5" stroke="#F97316" stroke-opacity="0.28" stroke-width="5.5"/>
+  <circle cx="60" cy="60" r="41.5" stroke="url(#fsc_ring)" stroke-width="2.6"/>
+  <!-- 6 Molten Ember Claws wrapping inward over the avatar edge -->
+  <path d="M24 27 C25 14 35 9 46 12 C51 14 55 19 57 22 C49 19 41 19 34 22 C31 24 28 28 24 27 Z" fill="url(#fsc_claw)" stroke="url(#fsc_edge)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M84 22 C93 13 102 12 106 18 C100 18 93 22 86 30 C82 34 78 36 74 36 C78 30 81 25 84 22 Z" fill="url(#fsc_claw)" stroke="url(#fsc_edge)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M19 60 C11 54 9 44 13 38 C16 34 23 35 28 38 C22 39 18 44 18 50 C18 54 20 58 19 60 Z" fill="url(#fsc_claw)" stroke="url(#fsc_edge)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M101 52 C108 58 110 68 105 78 C100 86 92 89 84 87 C92 84 98 78 99 69 C100 62 98 56 101 52 Z" fill="url(#fsc_claw)" stroke="url(#fsc_edge)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M35 96 C26 104 19 103 18 94 C18 86 24 78 33 75 C27 81 26 88 29 93 C31 95 33 96 35 96 Z" fill="url(#fsc_claw)" stroke="url(#fsc_edge)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M77 98 C72 107 62 111 54 109 C62 105 68 97 70 88 C71 84 71 80 71 77 C76 83 79 91 77 98 Z" fill="url(#fsc_claw)" stroke="url(#fsc_edge)" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Flying ember sparks -->
+  <circle cx="17" cy="24" r="1.8" fill="#FACC15"/>
+  <circle cx="103" cy="36" r="1.6" fill="#FB923C"/>
+  <circle cx="46" cy="107" r="1.7" fill="#F97316"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fb_ear" x1="18" y1="22" x2="36" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF5F7"/>
+      <stop offset="60%" stop-color="#FCE7F3"/>
+      <stop offset="100%" stop-color="#D4B5BD"/>
+    </linearGradient>
+    <linearGradient id="fb_inner" x1="18" y1="54" x2="30" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F9A8D4"/>
+      <stop offset="100%" stop-color="#C08497"/>
+    </linearGradient>
+    <linearGradient id="fb_bow" x1="36" y1="6" x2="84" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBCFE8"/>
+      <stop offset="45%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#BE185D"/>
+    </linearGradient>
+    <linearGradient id="fb_ring" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCE7F3"/>
+      <stop offset="50%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+  </defs>
+  <!-- Left floppy bunny ear -->
+  <path d="M33 25 C21 23 13 33 11 52 C9 72 11 94 21 98 C29 101 34 94 34 86 C26 77 22 65 23 50 C24 38 28 30 33 25 Z" fill="url(#fb_ear)" stroke="#5B3242" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M21 63 C16 68 15 84 21 91 C25 94 29 90 29 84 C24 78 22 71 21 63 Z" fill="url(#fb_inner)" stroke="#7E4A5E" stroke-width="1"/>
+  <!-- Right floppy bunny ear -->
+  <path d="M87 25 C99 23 107 33 109 52 C111 72 109 94 99 98 C91 101 86 94 86 86 C94 77 98 65 97 50 C96 38 92 30 87 25 Z" fill="url(#fb_ear)" stroke="#5B3242" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M99 63 C104 68 105 84 99 91 C95 94 91 90 91 84 C96 78 98 71 99 63 Z" fill="url(#fb_inner)" stroke="#7E4A5E" stroke-width="1"/>
+  <!-- Soft pink rim around avatar -->
+  <circle cx="60" cy="60" r="41.5" stroke="url(#fb_ring)" stroke-width="3"/>
+  <!-- Top pink ribbon bow -->
+  <path d="M56 20 L46 28 L42 23 L52 17 Z" fill="#DB2777" stroke="#5B2141" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M64 20 L74 28 L78 23 L68 17 Z" fill="#DB2777" stroke="#5B2141" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M57 14 C48 6 39 7 38 15 C37 22 44 27 56 20 Z" fill="url(#fb_bow)" stroke="#5B2141" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M63 14 C72 6 81 7 82 15 C83 22 76 27 64 20 Z" fill="url(#fb_bow)" stroke="#5B2141" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M44 14 C48 13 52 15 54 17 M76 14 C72 13 68 15 66 17" stroke="#FFF1F2" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
+  <rect x="55" y="12.5" width="10" height="8.5" rx="3.2" fill="#F9A8D4" stroke="#5B2141" stroke-width="1.4"/>
+  <path d="M58 15 H62" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="24" cy="18" r="1.8" fill="#FBCFE8"/>
+  <circle cx="96" cy="18" r="1.8" fill="#FBCFE8"/>
+</svg>

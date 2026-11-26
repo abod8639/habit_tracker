@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="fcc_gold" x1="18" y1="8" x2="102" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="45%" stop-color="#FACC15"/>
+      <stop offset="80%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+    <linearGradient id="fcc_gem" x1="54" y1="25" x2="66" y2="39" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="40%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <!-- Base golden rim -->
+  <circle cx="60" cy="60" r="41.5" stroke="url(#fcc_gold)" stroke-width="2.4"/>
+  <!-- Top celestial spiky gothic crown / tiara -->
+  <path d="M17 44 L10 38 L22 33 L21 16 L35 23 L42 12 L52 19 L60 15 L68 19 L78 12 L85 23 L99 16 L98 33 L110 38 L103 44" stroke="url(#fcc_gold)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M21 44 C23 27 40 17 60 17 C80 17 97 27 99 44" stroke="#FEF08A" stroke-width="1.5"/>
+  <!-- Pearl accents inside crown arches -->
+  <circle cx="26" cy="29" r="1.9" fill="#FFFBEB"/>
+  <circle cx="43" cy="20" r="1.9" fill="#FFFBEB"/>
+  <circle cx="77" cy="20" r="1.9" fill="#FFFBEB"/>
+  <circle cx="94" cy="29" r="1.9" fill="#FFFBEB"/>
+  <!-- Draped golden pearl chains -->
+  <path d="M60 17 C48 27 33 34 19 42" stroke="#FDE68A" stroke-width="1" stroke-dasharray="2 1.8"/>
+  <path d="M60 17 C72 27 87 34 101 42" stroke="#FDE68A" stroke-width="1" stroke-dasharray="2 1.8"/>
+  <path d="M60 17 C50 32 39 39 24 46" stroke="#F59E0B" stroke-width="0.9" stroke-dasharray="1.8 1.8"/>
+  <path d="M60 17 C70 32 81 39 96 46" stroke="#F59E0B" stroke-width="0.9" stroke-dasharray="1.8 1.8"/>
+  <circle cx="38" cy="31" r="1.6" fill="#FFFFFF"/>
+  <circle cx="82" cy="31" r="1.6" fill="#FFFFFF"/>
+  <circle cx="31" cy="40" r="1.7" fill="#FFFFFF"/>
+  <circle cx="89" cy="40" r="1.7" fill="#FFFFFF"/>
+  <!-- Top Crescent Moon & Star -->
+  <path d="M56 7 C53.5 9.5 53.5 14.5 56 17 C59 19 63 18 65 15.5 C61.5 16.2 58.5 14 58.5 11.5 C58.5 9 60.5 7 63 6.5 C60.5 5.5 57.8 5.6 56 7 Z" fill="#FEF9C3" stroke="#D97706" stroke-width="0.8"/>
+  <path d="M60 18 L61.2 21 L64.2 22.2 L61.2 23.4 L60 26.4 L58.8 23.4 L55.8 22.2 L58.8 21 Z" fill="#FFFFFF"/>
+  <!-- Center dangling faceted amber crystal -->
+  <polygon points="60,26 64.5,30.5 64.5,35.5 60,39.5 55.5,35.5 55.5,30.5" fill="url(#fcc_gem)" stroke="#FEF9C3" stroke-width="1"/>
+  <polygon points="60,26 62.5,30.5 60,39.5 57.5,30.5" fill="#FFFFFF" opacity="0.38"/>
+  <!-- Left dangling crystal chains + sun charm -->
+  <path d="M21 44 V78 M31 58 V90" stroke="#FDE68A" stroke-width="1.1"/>
+  <circle cx="21" cy="57" r="1.7" fill="#FFFFFF"/>
+  <circle cx="21" cy="68" r="1.7" fill="#FFFFFF"/>
+  <polygon points="21,74 26,80 21,86 16,80" fill="url(#fcc_gem)" stroke="#FEF9C3" stroke-width="0.9"/>
+  <path d="M21 86 V99" stroke="#F59E0B" stroke-width="1.1"/>
+  <circle cx="21" cy="104" r="3.4" stroke="url(#fcc_gold)" stroke-width="1.4" fill="#FDE047"/>
+  <path d="M21 98.5 V100 M21 108 V109.5 M15.5 104 H17 M25 104 H26.5" stroke="#FEF08A" stroke-width="1.2" stroke-linecap="round"/>
+  <polygon points="31,64 35,73 31,82 27,73" fill="url(#fcc_gem)" stroke="#FEF9C3" stroke-width="0.9"/>
+  <circle cx="31" cy="86" r="1.5" fill="#FFFFFF"/>
+  <!-- Right dangling crystal chains + sun charm -->
+  <path d="M99 44 V78 M89 58 V90" stroke="#FDE68A" stroke-width="1.1"/>
+  <circle cx="99" cy="57" r="1.7" fill="#FFFFFF"/>
+  <circle cx="99" cy="68" r="1.7" fill="#FFFFFF"/>
+  <polygon points="99,74 104,80 99,86 94,80" fill="url(#fcc_gem)" stroke="#FEF9C3" stroke-width="0.9"/>
+  <path d="M99 86 V99" stroke="#F59E0B" stroke-width="1.1"/>
+  <circle cx="99" cy="104" r="3.4" stroke="url(#fcc_gold)" stroke-width="1.4" fill="#FDE047"/>
+  <path d="M99 98.5 V100 M99 108 V109.5 M93.5 104 H95 M103 104 H104.5" stroke="#FEF08A" stroke-width="1.2" stroke-linecap="round"/>
+  <polygon points="89,64 93,73 89,82 85,73" fill="url(#fcc_gem)" stroke="#FEF9C3" stroke-width="0.9"/>
+  <circle cx="89" cy="86" r="1.5" fill="#FFFFFF"/>
+</svg>

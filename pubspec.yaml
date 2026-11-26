@@ -63,6 +63,7 @@ flutter:
     - assets/icon/
     - assets/svg/
     - assets/svg/badges/
+    - assets/svg/frames/
     - assets/svg/habitstats/
     - assets/svg/home/
     - assets/svg/setting/
