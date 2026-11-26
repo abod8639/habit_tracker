@@ -4719,6 +4719,531 @@ class S {
       args: [],
     );
   }
+
+  /// `Ignition Spark`
+  String get frameIgniteSpark {
+    return Intl.message(
+      'Ignition Spark',
+      name: 'frameIgniteSpark',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Momentum Surge`
+  String get frameMomentumSurge {
+    return Intl.message(
+      'Momentum Surge',
+      name: 'frameMomentumSurge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Shield of Resolve`
+  String get frameShieldOfResolve {
+    return Intl.message(
+      'Shield of Resolve',
+      name: 'frameShieldOfResolve',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Routine Clockwork`
+  String get frameRoutineClockwork {
+    return Intl.message(
+      'Routine Clockwork',
+      name: 'frameRoutineClockwork',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Focus Prism`
+  String get frameFocusPrism {
+    return Intl.message(
+      'Focus Prism',
+      name: 'frameFocusPrism',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mastery Seals`
+  String get frameMasterySeals {
+    return Intl.message(
+      'Mastery Seals',
+      name: 'frameMasterySeals',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Willpower Blades`
+  String get frameWillpowerBlades {
+    return Intl.message(
+      'Willpower Blades',
+      name: 'frameWillpowerBlades',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apex Horizon`
+  String get frameApexHorizon {
+    return Intl.message(
+      'Apex Horizon',
+      name: 'frameApexHorizon',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Legend's Crest`
+  String get frameLegendCrest {
+    return Intl.message(
+      'Legend\'s Crest',
+      name: 'frameLegendCrest',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All`
+  String get profileFramesFilterAll {
+    return Intl.message(
+      'All',
+      name: 'profileFramesFilterAll',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `By Level`
+  String get profileFramesFilterLevel {
+    return Intl.message(
+      'By Level',
+      name: 'profileFramesFilterLevel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Achievements`
+  String get profileFramesFilterAchievements {
+    return Intl.message(
+      'Achievements',
+      name: 'profileFramesFilterAchievements',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Badge: {badge}`
+  String profileFrameRequiredBadge(String badge) {
+    return Intl.message(
+      'Badge: $badge',
+      name: 'profileFrameRequiredBadge',
+      desc: '',
+      args: [badge],
+    );
+  }
+
+  /// `Complete {count} Weekly Quests`
+  String profileFrameRequiredQuests(int count) {
+    return Intl.message(
+      'Complete $count Weekly Quests',
+      name: 'profileFrameRequiredQuests',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Social Beacon`
+  String get titleSocialBeacon {
+    return Intl.message(
+      'Social Beacon',
+      name: 'titleSocialBeacon',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `5+ Cheers or Platinum League`
+  String get titleSocialBeaconReq {
+    return Intl.message(
+      '5+ Cheers or Platinum League',
+      name: 'titleSocialBeaconReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Active Centurion`
+  String get titleActiveCenturion {
+    return Intl.message(
+      'Active Centurion',
+      name: 'titleActiveCenturion',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `100 total active days`
+  String get titleActiveCenturionReq {
+    return Intl.message(
+      '100 total active days',
+      name: 'titleActiveCenturionReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Perfect Sovereign`
+  String get titlePerfectSovereign {
+    return Intl.message(
+      'Perfect Sovereign',
+      name: 'titlePerfectSovereign',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `30 perfect 100% days`
+  String get titlePerfectSovereignReq {
+    return Intl.message(
+      '30 perfect 100% days',
+      name: 'titlePerfectSovereignReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `XP Titan`
+  String get titleXpTitan {
+    return Intl.message('XP Titan', name: 'titleXpTitan', desc: '', args: []);
+  }
+
+  /// `5,000 Total XP`
+  String get titleXpTitanReq {
+    return Intl.message(
+      '5,000 Total XP',
+      name: 'titleXpTitanReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Unbreakable`
+  String get titleUnbreakable {
+    return Intl.message(
+      'The Unbreakable',
+      name: 'titleUnbreakable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `100-day streak or 10,000 XP`
+  String get titleUnbreakableReq {
+    return Intl.message(
+      '100-day streak or 10,000 XP',
+      name: 'titleUnbreakableReq',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fortnight Master`
+  String get badgePerfect14Title {
+    return Intl.message(
+      'Fortnight Master',
+      name: 'badgePerfect14Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Achieve 14 perfect 100% completion days.`
+  String get badgePerfect14Desc {
+    return Intl.message(
+      'Achieve 14 perfect 100% completion days.',
+      name: 'badgePerfect14Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Month of Perfection`
+  String get badgePerfect30Title {
+    return Intl.message(
+      'Month of Perfection',
+      name: 'badgePerfect30Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Achieve 30 perfect 100% completion days.`
+  String get badgePerfect30Desc {
+    return Intl.message(
+      'Achieve 30 perfect 100% completion days.',
+      name: 'badgePerfect30Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Monthly Pillar`
+  String get badgeActive30Title {
+    return Intl.message(
+      'Monthly Pillar',
+      name: 'badgeActive30Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stay active across 30 different days.`
+  String get badgeActive30Desc {
+    return Intl.message(
+      'Stay active across 30 different days.',
+      name: 'badgeActive30Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Centurion of Habits`
+  String get badgeActive100Title {
+    return Intl.message(
+      'Centurion of Habits',
+      name: 'badgeActive100Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stay active across 100 different days.`
+  String get badgeActive100Desc {
+    return Intl.message(
+      'Stay active across 100 different days.',
+      name: 'badgeActive100Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Platinum Vanguard`
+  String get badgePlatinumTierTitle {
+    return Intl.message(
+      'Platinum Vanguard',
+      name: 'badgePlatinumTierTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Earn 600 XP in a single week to reach Platinum League.`
+  String get badgePlatinumTierDesc {
+    return Intl.message(
+      'Earn 600 XP in a single week to reach Platinum League.',
+      name: 'badgePlatinumTierDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Diamond Sovereign`
+  String get badgeDiamondTierTitle {
+    return Intl.message(
+      'Diamond Sovereign',
+      name: 'badgeDiamondTierTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Earn 1,000 XP in a single week to reach Diamond League.`
+  String get badgeDiamondTierDesc {
+    return Intl.message(
+      'Earn 1,000 XP in a single week to reach Diamond League.',
+      name: 'badgeDiamondTierDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Community Spark`
+  String get badgeSocialBeaconTitle {
+    return Intl.message(
+      'Community Spark',
+      name: 'badgeSocialBeaconTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Receive 5 cheers from friends and rivals.`
+  String get badgeSocialBeaconDesc {
+    return Intl.message(
+      'Receive 5 cheers from friends and rivals.',
+      name: 'badgeSocialBeaconDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `XP Titan`
+  String get badgeXpTitanTitle {
+    return Intl.message(
+      'XP Titan',
+      name: 'badgeXpTitanTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Accumulate 5,000 Total XP across your journey.`
+  String get badgeXpTitanDesc {
+    return Intl.message(
+      'Accumulate 5,000 Total XP across your journey.',
+      name: 'badgeXpTitanDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Immortal Discipline`
+  String get badgeXpImmortalTitle {
+    return Intl.message(
+      'Immortal Discipline',
+      name: 'badgeXpImmortalTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Accumulate 10,000 Total XP across your journey.`
+  String get badgeXpImmortalDesc {
+    return Intl.message(
+      'Accumulate 10,000 Total XP across your journey.',
+      name: 'badgeXpImmortalDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Flawless Focus`
+  String get questWeeklyPerfect4Title {
+    return Intl.message(
+      'Flawless Focus',
+      name: 'questWeeklyPerfect4Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Achieve 4 perfect 100% days this week`
+  String get questWeeklyPerfect4Desc {
+    return Intl.message(
+      'Achieve 4 perfect 100% days this week',
+      name: 'questWeeklyPerfect4Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Platinum Surge`
+  String get questWeeklyXp600Title {
+    return Intl.message(
+      'Platinum Surge',
+      name: 'questWeeklyXp600Title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Earn 600 XP this week for Platinum League`
+  String get questWeeklyXp600Desc {
+    return Intl.message(
+      'Earn 600 XP this week for Platinum League',
+      name: 'questWeeklyXp600Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Complete all 6 quests to unlock the Routine Clockwork frame!`
+  String get weeklyQuestsAllRewardHint {
+    return Intl.message(
+      'Complete all 6 quests to unlock the Routine Clockwork frame!',
+      name: 'weeklyQuestsAllRewardHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `+{xp} XP`
+  String questRewardXpLabel(int xp) {
+    return Intl.message(
+      '+$xp XP',
+      name: 'questRewardXpLabel',
+      desc: '',
+      args: [xp],
+    );
+  }
+
+  /// `Completion Reward`
+  String get badgeRewardTitle {
+    return Intl.message(
+      'Completion Reward',
+      name: 'badgeRewardTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unlocks Frame: {frame}`
+  String badgeRewardFrameLabel(String frame) {
+    return Intl.message(
+      'Unlocks Frame: $frame',
+      name: 'badgeRewardFrameLabel',
+      desc: '',
+      args: [frame],
+    );
+  }
+
+  /// `Achievements Bonus`
+  String get xpBreakdownAchievements {
+    return Intl.message(
+      'Achievements Bonus',
+      name: 'xpBreakdownAchievements',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New Frame Unlocked!`
+  String get profileFrameUnlockedTitle {
+    return Intl.message(
+      'New Frame Unlocked!',
+      name: 'profileFrameUnlockedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unlocked {frame} frame — tap to customize!`
+  String profileFrameUnlockedBanner(String frame) {
+    return Intl.message(
+      'Unlocked $frame frame — tap to customize!',
+      name: 'profileFrameUnlockedBanner',
+      desc: '',
+      args: [frame],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

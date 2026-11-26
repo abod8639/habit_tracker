@@ -941,5 +941,93 @@
       }
     }
   },
-  "leagueViewLeaderboardHint": "Leaderboard"
+  "leagueViewLeaderboardHint": "Leaderboard",
+  "frameIgniteSpark": "Ignition Spark",
+  "frameMomentumSurge": "Momentum Surge",
+  "frameShieldOfResolve": "Shield of Resolve",
+  "frameRoutineClockwork": "Routine Clockwork",
+  "frameFocusPrism": "Focus Prism",
+  "frameMasterySeals": "Mastery Seals",
+  "frameWillpowerBlades": "Willpower Blades",
+  "frameApexHorizon": "Apex Horizon",
+  "frameLegendCrest": "Legend's Crest",
+  "profileFramesFilterAll": "All",
+  "profileFramesFilterLevel": "By Level",
+  "profileFramesFilterAchievements": "Achievements",
+  "profileFrameRequiredBadge": "Badge: {badge}",
+  "@profileFrameRequiredBadge": {
+    "placeholders": {
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "profileFrameRequiredQuests": "Complete {count} Weekly Quests",
+  "@profileFrameRequiredQuests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSocialBeacon": "Social Beacon",
+  "titleSocialBeaconReq": "5+ Cheers or Platinum League",
+  "titleActiveCenturion": "Active Centurion",
+  "titleActiveCenturionReq": "100 total active days",
+  "titlePerfectSovereign": "Perfect Sovereign",
+  "titlePerfectSovereignReq": "30 perfect 100% days",
+  "titleXpTitan": "XP Titan",
+  "titleXpTitanReq": "5,000 Total XP",
+  "titleUnbreakable": "The Unbreakable",
+  "titleUnbreakableReq": "100-day streak or 10,000 XP",
+  "badgePerfect14Title": "Fortnight Master",
+  "badgePerfect14Desc": "Achieve 14 perfect 100% completion days.",
+  "badgePerfect30Title": "Month of Perfection",
+  "badgePerfect30Desc": "Achieve 30 perfect 100% completion days.",
+  "badgeActive30Title": "Monthly Pillar",
+  "badgeActive30Desc": "Stay active across 30 different days.",
+  "badgeActive100Title": "Centurion of Habits",
+  "badgeActive100Desc": "Stay active across 100 different days.",
+  "badgePlatinumTierTitle": "Platinum Vanguard",
+  "badgePlatinumTierDesc": "Earn 600 XP in a single week to reach Platinum League.",
+  "badgeDiamondTierTitle": "Diamond Sovereign",
+  "badgeDiamondTierDesc": "Earn 1,000 XP in a single week to reach Diamond League.",
+  "badgeSocialBeaconTitle": "Community Spark",
+  "badgeSocialBeaconDesc": "Receive 5 cheers from friends and rivals.",
+  "badgeXpTitanTitle": "XP Titan",
+  "badgeXpTitanDesc": "Accumulate 5,000 Total XP across your journey.",
+  "badgeXpImmortalTitle": "Immortal Discipline",
+  "badgeXpImmortalDesc": "Accumulate 10,000 Total XP across your journey.",
+  "questWeeklyPerfect4Title": "Flawless Focus",
+  "questWeeklyPerfect4Desc": "Achieve 4 perfect 100% days this week",
+  "questWeeklyXp600Title": "Platinum Surge",
+  "questWeeklyXp600Desc": "Earn 600 XP this week for Platinum League",
+  "weeklyQuestsAllRewardHint": "Complete all 6 quests to unlock the Routine Clockwork frame!",
+  "questRewardXpLabel": "+{xp} XP",
+  "@questRewardXpLabel": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeRewardTitle": "Completion Reward",
+  "badgeRewardFrameLabel": "Unlocks Frame: {frame}",
+  "@badgeRewardFrameLabel": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "xpBreakdownAchievements": "Achievements Bonus",
+  "profileFrameUnlockedTitle": "New Frame Unlocked!",
+  "profileFrameUnlockedBanner": "Unlocked {frame} frame — tap to customize!",
+  "@profileFrameUnlockedBanner": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  }
 }

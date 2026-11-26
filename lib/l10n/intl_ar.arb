@@ -857,5 +857,93 @@
       }
     }
   },
-  "leagueViewLeaderboardHint": "الترتيب"
+  "leagueViewLeaderboardHint": "الترتيب",
+  "frameIgniteSpark": "شرارة الانطلاق",
+  "frameMomentumSurge": "زخم الإنجاز",
+  "frameShieldOfResolve": "درع العزيمة",
+  "frameRoutineClockwork": "انضباط الساعة",
+  "frameFocusPrism": "بلورة التركيز",
+  "frameMasterySeals": "أختام الإتقان",
+  "frameWillpowerBlades": "نصال الإرادة",
+  "frameApexHorizon": "أفق التفوق",
+  "frameLegendCrest": "تاج الأسطورة",
+  "profileFramesFilterAll": "الكل",
+  "profileFramesFilterLevel": "بالمستوى",
+  "profileFramesFilterAchievements": "بالإنجازات",
+  "profileFrameRequiredBadge": "وسام: {badge}",
+  "@profileFrameRequiredBadge": {
+    "placeholders": {
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "profileFrameRequiredQuests": "أكمل {count} مهام أسبوعية",
+  "@profileFrameRequiredQuests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSocialBeacon": "ملهم المنافسين",
+  "titleSocialBeaconReq": "5 تشجيعات أو الدوري البلاتيني",
+  "titleActiveCenturion": "صامد المئة",
+  "titleActiveCenturionReq": "100 يوم نشاط إجمالي",
+  "titlePerfectSovereign": "حاكم الإتقان",
+  "titlePerfectSovereignReq": "30 يوماً مثالياً بنسبة 100%",
+  "titleXpTitan": "عملاق الخبرة",
+  "titleXpTitanReq": "5,000 XP إجمالي",
+  "titleUnbreakable": "الأسطورة الخالدة",
+  "titleUnbreakableReq": "سلسلة 100 يوم أو 10,000 XP",
+  "badgePerfect14Title": "أسبوعان مثاليان",
+  "badgePerfect14Desc": "حقق 14 يوماً مكتملة بنسبة 100%.",
+  "badgePerfect30Title": "شهر الكمال",
+  "badgePerfect30Desc": "حقق 30 يوماً مكتملة بنسبة 100%.",
+  "badgeActive30Title": "ركيزة الشهر",
+  "badgeActive30Desc": "استمر بالنشاط في 30 يوماً مختلفاً.",
+  "badgeActive100Title": "صامد المئة يوم",
+  "badgeActive100Desc": "استمر بالنشاط في 100 يوم مختلف.",
+  "badgePlatinumTierTitle": "طليعة البلاتين",
+  "badgePlatinumTierDesc": "اجمع 600 XP في أسبوع واحد لبلوغ الدوري البلاتيني.",
+  "badgeDiamondTierTitle": "سيد الماس",
+  "badgeDiamondTierDesc": "اجمع 1,000 XP في أسبوع واحد لبلوغ الدوري الماسي.",
+  "badgeSocialBeaconTitle": "نجم التشجيع",
+  "badgeSocialBeaconDesc": "احصل على 5 تشجيعات من الأصدقاء والمنافسين.",
+  "badgeXpTitanTitle": "عملاق النقاط",
+  "badgeXpTitanDesc": "اجمع 5,000 XP إجمالية في رحلتك.",
+  "badgeXpImmortalTitle": "انضباط خالد",
+  "badgeXpImmortalDesc": "اجمع 10,000 XP إجمالية في رحلتك.",
+  "questWeeklyPerfect4Title": "تركيز بلا ثغرات",
+  "questWeeklyPerfect4Desc": "حقق 4 أيام مثالية (100%) هذا الأسبوع",
+  "questWeeklyXp600Title": "اندفاع البلاتين",
+  "questWeeklyXp600Desc": "اجمع 600 XP هذا الأسبوع للدوري البلاتيني",
+  "weeklyQuestsAllRewardHint": "أكمل المهام الست جميعها لفتح إطار انضباط الساعة!",
+  "questRewardXpLabel": "+{xp} XP",
+  "@questRewardXpLabel": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeRewardTitle": "مكافأة الإنجاز",
+  "badgeRewardFrameLabel": "يفتح إطار: {frame}",
+  "@badgeRewardFrameLabel": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "xpBreakdownAchievements": "مكافأة الإنجازات",
+  "profileFrameUnlockedTitle": "تم فتح إطار جديد!",
+  "profileFrameUnlockedBanner": "حصلت على إطار {frame} — اضغط للتخصيص!",
+  "@profileFrameUnlockedBanner": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  }
 }
