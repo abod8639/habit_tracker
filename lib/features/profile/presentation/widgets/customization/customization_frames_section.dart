@@ -10,8 +10,8 @@ import '../../../domain/entities/profile_customization.dart';
 import '../../../domain/entities/user_profile_entity.dart';
 import '../profile_ui_helpers.dart';
 
-/// Filterable avatar frame selector supporting Auto mode, level frames,
-/// and achievement frames.
+/// Filterable compact horizontal carousel for avatar frames with a "View all"
+/// modal picker so the customization sheet stays uncluttered.
 class CustomizationFramesSection extends StatelessWidget {
   final UserProfileEntity profile;
   final String? selectedFrameId;
@@ -30,6 +30,39 @@ class CustomizationFramesSection extends StatelessWidget {
     required this.onLockedTap,
   });
 
+  List<AvatarFrameSpec> _filteredAndSortedFrames() {
+    final unlocked = <AvatarFrameSpec>[];
+    final locked = <AvatarFrameSpec>[];
+    for (final frame in ProfileCustomization.avatarFrames) {
+      if (filterIndex == 1 && frame.isAchievementFrame) continue;
+      if (filterIndex == 2 && !frame.isAchievementFrame) continue;
+      if (ProfileCustomization.isFrameUnlockedForProfile(frame.id, profile)) {
+        if (frame.id == selectedFrameId) {
+          unlocked.insert(0, frame);
+        } else {
+          unlocked.add(frame);
+        }
+      } else {
+        locked.add(frame);
+      }
+    }
+    return [...unlocked, ...locked];
+  }
+
+  void _openAllFramesSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _FramesPickerSheet(
+        profile: profile,
+        initialSelectedId: selectedFrameId,
+        onSelectFrame: onSelectFrame,
+        onLockedTap: onLockedTap,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -38,21 +71,56 @@ class CustomizationFramesSection extends StatelessWidget {
     final highestAutoFrame = ProfileCustomization.highestUnlockedFrameForProfile(
       profile,
     );
-
-    final filteredFrames = ProfileCustomization.avatarFrames.where((frame) {
-      if (filterIndex == 1) return !frame.isAchievementFrame;
-      if (filterIndex == 2) return frame.isAchievementFrame;
-      return true;
-    });
+    final frames = _filteredAndSortedFrames();
+    final showAutoChip = filterIndex == 0;
+    final totalCount = frames.length + (showAutoChip ? 1 : 0);
+    final unlockedCount = ProfileCustomization.avatarFrames
+        .where((f) => ProfileCustomization.isFrameUnlockedForProfile(f.id, profile))
+        .length;
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.profileFramesSection,
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.profileFramesSection,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  NeuChip(
+                    label: '$unlockedCount/${ProfileCustomization.avatarFrames.length}',
+                    color: colorScheme.primary,
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: () => _openAllFramesSheet(context),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                l10n.streakViewAll,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         NeumorphicPillToggle(
@@ -67,18 +135,24 @@ class CustomizationFramesSection extends StatelessWidget {
           height: 34,
         ),
         const SizedBox(height: 10),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            if (filterIndex == 0)
-              _AutoFrameChip(
-                highestAutoFrame: highestAutoFrame,
-                selected: selectedFrameId == null,
-                primaryColor: colorScheme.primary,
-                onTap: () => onSelectFrame(null),
-              ),
-            ...filteredFrames.map((frame) {
+        SizedBox(
+          height: 82 * textScale,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            itemCount: totalCount,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              if (showAutoChip && index == 0) {
+                return _AutoFrameChip(
+                  highestAutoFrame: highestAutoFrame,
+                  selected: selectedFrameId == null,
+                  primaryColor: colorScheme.primary,
+                  onTap: () => onSelectFrame(null),
+                );
+              }
+              final frame = frames[showAutoChip ? index - 1 : index];
               final unlocked = ProfileCustomization.isFrameUnlockedForProfile(
                 frame.id,
                 profile,
@@ -101,10 +175,210 @@ class CustomizationFramesSection extends StatelessWidget {
                     ? () => onSelectFrame(frame.id)
                     : () => onLockedTap(reqLabel),
               );
-            }),
-          ],
+            },
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _FramesPickerSheet extends StatefulWidget {
+  final UserProfileEntity profile;
+  final String? initialSelectedId;
+  final ValueChanged<String?> onSelectFrame;
+  final ValueChanged<String> onLockedTap;
+
+  const _FramesPickerSheet({
+    required this.profile,
+    required this.initialSelectedId,
+    required this.onSelectFrame,
+    required this.onLockedTap,
+  });
+
+  @override
+  State<_FramesPickerSheet> createState() => _FramesPickerSheetState();
+}
+
+class _FramesPickerSheetState extends State<_FramesPickerSheet> {
+  int _filterIndex = 0;
+  late String? _selectedId;
+  String? _lockedHint;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedId = widget.initialSelectedId;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final l10n = S.of(context);
+    final highestAutoFrame = ProfileCustomization.highestUnlockedFrameForProfile(
+      widget.profile,
+    );
+
+    final filtered = ProfileCustomization.avatarFrames.where((frame) {
+      if (_filterIndex == 1) return !frame.isAchievementFrame;
+      if (_filterIndex == 2) return frame.isAchievementFrame;
+      return true;
+    }).toList();
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.74,
+      minChildSize: 0.45,
+      maxChildSize: 0.92,
+      expand: false,
+      builder: (_, controller) => Container(
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.dialog),
+          ),
+          border: Border(
+            top: BorderSide(
+              color: ThemeUtils.subtleBorderColor(isDark),
+              width: 1.2,
+            ),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  borderRadius: AppRadius.pillRadius,
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.profileFramesSection,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: NeumorphicPillToggle(
+                  options: [
+                    l10n.profileFramesFilterAll,
+                    l10n.profileFramesFilterLevel,
+                    l10n.profileFramesFilterAchievements,
+                  ],
+                  selectedIndex: _filterIndex,
+                  onSelect: (index) => setState(() => _filterIndex = index),
+                  isExpanded: true,
+                  height: 34,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: controller,
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      if (_filterIndex == 0)
+                        _AutoFrameChip(
+                          highestAutoFrame: highestAutoFrame,
+                          selected: _selectedId == null,
+                          primaryColor: colorScheme.primary,
+                          onTap: () {
+                            setState(() => _selectedId = null);
+                            widget.onSelectFrame(null);
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                      ...filtered.map((frame) {
+                        final unlocked =
+                            ProfileCustomization.isFrameUnlockedForProfile(
+                              frame.id,
+                              widget.profile,
+                            );
+                        final reqLabel =
+                            ProfileUiHelpers.frameUnlockRequirementLabel(
+                              context,
+                              frame,
+                            );
+                        final progressData =
+                            ProfileCustomization.frameProgressForProfile(
+                              frame.id,
+                              widget.profile,
+                            );
+                        return _FrameOptionChip(
+                          frame: frame,
+                          unlocked: unlocked,
+                          selected: _selectedId == frame.id,
+                          requirementLabel: reqLabel,
+                          progressData: progressData,
+                          onTap: unlocked
+                              ? () {
+                                  setState(() => _selectedId = frame.id);
+                                  widget.onSelectFrame(frame.id);
+                                  Navigator.of(context).pop();
+                                }
+                              : () {
+                                  setState(
+                                    () => _lockedHint = l10n
+                                        .profileLockedItemHint(reqLabel),
+                                  );
+                                  widget.onLockedTap(reqLabel);
+                                },
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+              if (_lockedHint != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: AppRadius.wellRadius,
+                      color: colorScheme.primary.withValues(alpha: 0.12),
+                    ),
+                    child: Text(
+                      _lockedHint!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -146,6 +420,7 @@ class _AutoFrameChip extends StatelessWidget {
           const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
@@ -214,6 +489,7 @@ class _FrameOptionChip extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 165),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
@@ -289,13 +565,13 @@ class _FramePreviewThumb extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return SizedBox(
-      width: 34,
+      width:  34,
       height: 34,
       child: Stack(
         alignment: Alignment.center,
         children: [
           Container(
-            width: 23,
+            width:  23,
             height: 23,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -304,7 +580,9 @@ class _FramePreviewThumb extends StatelessWidget {
                   : ThemeUtils.debossedSurfaceColor(theme.cardColor, isDark),
             ),
           ),
-          SvgPicture.asset(svgPath, width: 34, height: 34),
+          SvgPicture.asset(svgPath, 
+          width:  40, 
+          height: 40),
           if (!isUnlocked)
             Container(
               width: 18,
