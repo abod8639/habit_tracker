@@ -8,6 +8,7 @@ import 'package:habit_tracker/core/database/database_provider.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
+import 'package:habit_tracker/core/providers/network_status_provider.dart';
 import 'package:habit_tracker/core/routes/app_router.dart';
 import 'package:habit_tracker/core/services/gemini_service.dart';
 import 'package:habit_tracker/core/services/notification_service.dart';
@@ -101,6 +102,7 @@ class AiChatState {
 class AiChatNotifier extends AsyncNotifier<AiChatState> {
   StreamSubscription<dynamic>? _activeStreamSubscription;
   bool _isDisposed = false;
+  bool _isSending = false;
   int? _activeTargetIndex;
   String? _lastContextSignature;
 
@@ -1100,51 +1102,11 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
     }
   }
 
-  Future<void> sendMessage(String text) async {
-    final trimmed = text.trim();
-    if (trimmed.isEmpty) return;
-
-    final currentState = state.value ?? const AiChatState();
-    if (currentState.isStreaming) return;
-
-    final userMessage = ChatMessageEntity(
-      text: trimmed,
-      isUser: true,
-      timestamp: DateTime.now(),
-    );
-    final responsePlaceholder = const ChatMessageEntity(
-      text: '',
-      isUser: false,
-    );
-
-    final updatedMessages = [
-      ...currentState.messages,
-      userMessage,
-      responsePlaceholder,
-    ];
-    state = AsyncValue.data(
-      currentState.copyWith(
-        messages: updatedMessages,
-        clearFailure: true,
-      ),
-    );
-
-    // Refresh session system instruction if habits, completion states, or language changed
-    final freshContext = await _getHabitContextSafe();
-    final isArabic = ref.read(langNotifierProvider).isArabic;
-    final currentSig = _computeContextSignature(freshContext, isArabic);
-    if (_lastContextSignature != currentSig) {
-      await _initSession(freshContext, currentState.messages);
-    }
-
-    final targetIndex = updatedMessages.length - 1;
-    await _sendChatMessageWithRetry(
-      text: trimmed,
-      targetIndex: targetIndex,
-    );
-
+  Future<void> _finalizeFailedTargetMessage(
+    int targetIndex,
+    AiChatState fallbackState,
+  ) async {
     if (_isDisposed) return;
-
     final currentMessages = state.value?.messages ?? [];
     if (currentMessages.length > targetIndex &&
         currentMessages[targetIndex].hasError) {
@@ -1161,17 +1123,133 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
         list[targetIndex] = targetMsg.copyWith(hasError: false);
       }
       state = AsyncValue.data(
-        (state.value ?? currentState).copyWith(messages: list),
+        (state.value ?? fallbackState).copyWith(
+          messages: list,
+          isStreaming: false,
+          statusMessage: '',
+        ),
       );
       await _saveHistory();
     }
   }
 
-  Future<void> retryMessage(ChatMessageEntity userMessage) async {
-    final currentState = state.value ?? const AiChatState();
-    final index = currentState.messages.indexOf(userMessage);
-    if (index == -1 || currentState.isStreaming) return;
+  Future<void> _handleUnexpectedSendError(
+    Object error,
+    StackTrace stackTrace,
+    int targetIndex,
+    AiChatState fallbackState,
+  ) async {
+    final failure = NetworkErrorHandler.handle(error, stackTrace);
+    _lastContextSignature = null;
+    if (_isDisposed) return;
 
+    final current = state.value ?? fallbackState;
+    final list = List<ChatMessageEntity>.from(current.messages);
+    if (targetIndex >= 0 && targetIndex < list.length) {
+      final targetMsg = list[targetIndex];
+      if (!targetMsg.isUser &&
+          targetMsg.actions.isEmpty &&
+          targetMsg.text.isEmpty) {
+        list.removeAt(targetIndex);
+        final userIndex = targetIndex - 1;
+        if (userIndex >= 0 && userIndex < list.length) {
+          list[userIndex] = list[userIndex].copyWith(hasError: true);
+        }
+      } else {
+        list[targetIndex] = targetMsg.copyWith(hasError: true);
+      }
+    }
+
+    state = AsyncValue.data(
+      current.copyWith(
+        messages: list,
+        isStreaming: false,
+        statusMessage: '',
+        activeFailure: failure,
+      ),
+    );
+    await _saveHistory();
+  }
+
+  Future<void> sendMessage(String text) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+
+    final currentState = state.value ?? const AiChatState();
+    if (_isDisposed || _isSending || currentState.isStreaming) return;
+
+    _isSending = true;
+    final userMessage = ChatMessageEntity(
+      text: trimmed,
+      isUser: true,
+      timestamp: DateTime.now(),
+    );
+    final responsePlaceholder = const ChatMessageEntity(
+      text: '',
+      isUser: false,
+    );
+
+    final updatedMessages = [
+      ...currentState.messages,
+      userMessage,
+      responsePlaceholder,
+    ];
+    final targetIndex = updatedMessages.length - 1;
+
+    state = AsyncValue.data(
+      currentState.copyWith(
+        messages: updatedMessages,
+        isStreaming: true,
+        statusMessage: '',
+        clearFailure: true,
+      ),
+    );
+
+    try {
+      // Refresh session system instruction if habits, completion states, or language changed
+      final freshContext = await _getHabitContextSafe();
+      if (_isDisposed) return;
+
+      final isArabic = ref.read(langNotifierProvider).isArabic;
+      final currentSig = _computeContextSignature(freshContext, isArabic);
+      if (_lastContextSignature != currentSig) {
+        await _initSession(freshContext, currentState.messages);
+        if (_isDisposed) return;
+      }
+
+      await _sendChatMessageWithRetry(
+        text: trimmed,
+        targetIndex: targetIndex,
+      );
+
+      if (_isDisposed) return;
+      await _finalizeFailedTargetMessage(targetIndex, currentState);
+    } catch (e, stack) {
+      await _handleUnexpectedSendError(e, stack, targetIndex, currentState);
+    } finally {
+      _isSending = false;
+      if (!_isDisposed && (state.value?.isStreaming ?? false)) {
+        final latest = state.value ?? currentState;
+        state = AsyncValue.data(
+          latest.copyWith(isStreaming: false, statusMessage: ''),
+        );
+      }
+    }
+  }
+
+  Future<void> retryMessage(ChatMessageEntity userMessage) async {
+    final currentState = state.value;
+    if (currentState == null ||
+        _isDisposed ||
+        _isSending ||
+        currentState.isStreaming) {
+      return;
+    }
+
+    final index = currentState.messages.indexOf(userMessage);
+    if (index == -1) return;
+
+    _isSending = true;
     final pruned = currentState.messages.sublist(0, index + 1);
     pruned[index] = pruned[index].copyWith(hasError: false);
 
@@ -1180,51 +1258,49 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
       isUser: false,
     );
     final nextList = [...pruned, responsePlaceholder];
+    final targetIndex = nextList.length - 1;
+
     state = AsyncValue.data(
       currentState.copyWith(
         messages: nextList,
+        isStreaming: true,
+        statusMessage: '',
         clearFailure: true,
       ),
     );
 
-    final List<ChatMessageEntity> historyEntities = [];
-    for (int i = 0; i < index; i++) {
-      final msg = nextList[i];
-      if (!msg.hasError) {
-        historyEntities.add(msg);
-      }
-    }
-
-    final habitContext = await _getHabitContextSafe();
-    _initSession(habitContext, historyEntities);
-
-    final targetIndex = nextList.length - 1;
-    await _sendChatMessageWithRetry(
-      text: userMessage.text,
-      targetIndex: targetIndex,
-    );
-
-    if (_isDisposed) return;
-
-    final currentMessages = state.value?.messages ?? [];
-    if (currentMessages.length > targetIndex &&
-        currentMessages[targetIndex].hasError) {
-      final targetMsg = currentMessages[targetIndex];
-      final list = List<ChatMessageEntity>.from(currentMessages);
-      if (targetMsg.actions.isEmpty && targetMsg.text.isEmpty) {
-        list.removeAt(targetIndex);
-        final uIndex = targetIndex - 1;
-        if (uIndex >= 0 && uIndex < list.length) {
-          list[uIndex] = list[uIndex].copyWith(hasError: true);
+    try {
+      final List<ChatMessageEntity> historyEntities = [];
+      for (int i = 0; i < index; i++) {
+        final msg = nextList[i];
+        if (!msg.hasError) {
+          historyEntities.add(msg);
         }
-      } else {
-        // Retain the message if it has actions or partial text so actions never disappear
-        list[targetIndex] = targetMsg.copyWith(hasError: false);
       }
-      state = AsyncValue.data(
-        (state.value ?? currentState).copyWith(messages: list),
+
+      final habitContext = await _getHabitContextSafe();
+      if (_isDisposed) return;
+
+      await _initSession(habitContext, historyEntities);
+      if (_isDisposed) return;
+
+      await _sendChatMessageWithRetry(
+        text: userMessage.text,
+        targetIndex: targetIndex,
       );
-      await _saveHistory();
+
+      if (_isDisposed) return;
+      await _finalizeFailedTargetMessage(targetIndex, currentState);
+    } catch (e, stack) {
+      await _handleUnexpectedSendError(e, stack, targetIndex, currentState);
+    } finally {
+      _isSending = false;
+      if (!_isDisposed && (state.value?.isStreaming ?? false)) {
+        final latest = state.value ?? currentState;
+        state = AsyncValue.data(
+          latest.copyWith(isStreaming: false, statusMessage: ''),
+        );
+      }
     }
   }
 
@@ -1332,6 +1408,11 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
         }
 
         final failure = encounteredFailure!;
+        _lastContextSignature = null;
+        if (failure is NetworkFailure || failure is TimeoutFailure) {
+          unawaited(ref.read(networkStatusProvider.notifier).checkConnection());
+        }
+
         final failureMsg = failure.toMessage().toLowerCase();
         final isModelError =
             failureMsg.contains('model') ||
@@ -1356,9 +1437,12 @@ class AiChatNotifier extends AsyncNotifier<AiChatState> {
             ),
           );
           final switched = await GeminiService.trySwitchToWorkingModel();
+          if (_isDisposed) return;
           if (switched != null) {
             final habitContext = await _getHabitContextSafe();
+            if (_isDisposed) return;
             await _initSession(habitContext, state.value?.messages ?? []);
+            if (_isDisposed) return;
             continue;
           }
         }

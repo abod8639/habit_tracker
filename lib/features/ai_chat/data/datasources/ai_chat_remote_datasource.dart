@@ -50,7 +50,9 @@ class AiChatRemoteDataSourceImpl implements AiChatRemoteDataSource {
       client.clearSignatures();
     }
 
-    final validHistory = history.where((msg) => !msg.hasError).map((msg) {
+    final validHistory = history
+        .where((msg) => !msg.hasError && msg.text.trim().isNotEmpty)
+        .map((msg) {
       if (msg.isUser) {
         return Content.text(msg.text);
       } else {

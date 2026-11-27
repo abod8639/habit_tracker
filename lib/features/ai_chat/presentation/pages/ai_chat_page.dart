@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/components/app_confirmation_dialog.dart';
+import 'package:habit_tracker/core/components/network_guard_wrapper.dart';
 import 'package:habit_tracker/core/components/page_entrance_transition.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/generated/l10n.dart';
+import '../../domain/entities/chat_message_entity.dart';
 import '../providers/ai_chat_providers.dart';
 import '../widgets/ai_chat_app_bar.dart';
 import '../widgets/ai_chat_error_view.dart';
@@ -214,6 +216,28 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
         data: (chatState) {
           return Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: NetworkGuardWrapper(
+                  hasCachedData: true,
+                  onRetry: () {
+                    final messages = chatState.messages;
+                    final lastFailedUser = messages.lastWhere(
+                      (m) => m.isUser && m.hasError,
+                      orElse: () => const ChatMessageEntity(
+                        text: '',
+                        isUser: true,
+                      ),
+                    );
+                    if (lastFailedUser.text.isNotEmpty) {
+                      ref
+                          .read(aiChatNotifierProvider.notifier)
+                          .retryMessage(lastFailedUser);
+                    }
+                  },
+                  child: const SizedBox.shrink(),
+                ),
+              ),
               // Main Messages View
               Expanded(
                 child: chatState.messages.isEmpty

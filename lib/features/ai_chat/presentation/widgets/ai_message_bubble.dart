@@ -4,6 +4,7 @@ import 'package:flutter/material.dart' as m;
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/features/ai_chat/domain/entities/ai_action_entity.dart';
 import 'package:habit_tracker/features/ai_chat/domain/entities/chat_message_entity.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -455,6 +456,9 @@ class _NeumorphicRetryButtonState extends State<_NeumorphicRetryButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _scaleAnimation;
+  final ClickThrottler _tapThrottler = ClickThrottler(
+    duration: const Duration(milliseconds: 800),
+  );
 
   @override
   void initState() {
@@ -471,16 +475,21 @@ class _NeumorphicRetryButtonState extends State<_NeumorphicRetryButton>
 
   @override
   void dispose() {
+    _tapThrottler.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   Future<void> _handleTap() async {
-    await _controller.forward();
-    if (mounted) {
-      await _controller.reverse();
-    }
-    widget.onPressed();
+    await _tapThrottler.runAsync(() async {
+      await _controller.forward();
+      if (mounted) {
+        await _controller.reverse();
+      }
+      if (mounted) {
+        widget.onPressed();
+      }
+    });
   }
 
   @override
