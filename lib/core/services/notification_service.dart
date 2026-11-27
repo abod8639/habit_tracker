@@ -1,11 +1,20 @@
-import 'package:flutter_local_notifications/flutter_local_notifications.dart'
-    as fln;
-import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:timezone/data/latest.dart' as tz;
-import 'package:timezone/timezone.dart' as tz;
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    as fln;
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
+import '../routes/app_router.dart';
+import '../routes/app_routes.dart';
 import '../utils/app_logger.dart';
 
 class NotificationService {
@@ -18,6 +27,18 @@ class NotificationService {
 
   NotificationService._internal();
 
+  @visibleForTesting
+  NotificationService.forTesting();
+
+  static const int testNotificationId = 777;
+  static const int dailyReminderId = 1001;
+  static const int streakStage1Id = 2001; // 9:00 PM
+  static const int streakStage2Id = 2002; // 10:00 PM
+
+  static const String streakFlameSvgAsset = 'assets/svg/badges/streak_flame.svg';
+  static const String streakUrgentSvgAsset = 'assets/svg/lightning.svg';
+  static const String dailyTargetSvgAsset = 'assets/svg/target.svg';
+
   static const MethodChannel _defaultBatteryChannel = MethodChannel(
     'com.example.habit_tracker/battery_optimization',
   );
@@ -29,6 +50,9 @@ class NotificationService {
 
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
+
+  String? _pendingNavigationPayload;
+  final Map<String, String> _cachedIconPaths = {};
 
   Future<void> init() async {
     if (_isInitialized) return;
@@ -74,9 +98,32 @@ class NotificationService {
     await flutterLocalNotificationsPlugin.initialize(
       settings: initializationSettings,
       onDidReceiveNotificationResponse: (fln.NotificationResponse response) {
-        AppLogger.debug('Notification clicked with payload: ${response.payload}', tag: 'NotificationService');
+        AppLogger.debug(
+          'Notification clicked with payload: ${response.payload}',
+          tag: 'NotificationService',
+        );
+        handleNotificationPayload(response.payload);
       },
     );
+
+    try {
+      final launchDetails =
+          await flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
+      if (launchDetails != null &&
+          launchDetails.didNotificationLaunchApp &&
+          launchDetails.notificationResponse?.payload != null) {
+        _pendingNavigationPayload = launchDetails.notificationResponse!.payload;
+      }
+    } catch (e, stack) {
+      AppLogger.warning(
+        'NotificationService: Failed to inspect launch details: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
+      );
+    }
+
+    await _precacheNotificationIcons();
 
     // Create Notification Channels explicitly on Android
     final androidPlugin = flutterLocalNotificationsPlugin
@@ -327,16 +374,177 @@ class NotificationService {
     }
   }
 
+  Future<void> _precacheNotificationIcons() async {
+    await Future.wait([
+      renderSvgToNotificationIcon(dailyTargetSvgAsset, 'daily_target'),
+      renderSvgToNotificationIcon(streakFlameSvgAsset, 'streak_flame'),
+      renderSvgToNotificationIcon(streakUrgentSvgAsset, 'streak_lightning'),
+    ]);
+  }
+
+  /// Renders an SVG asset into a cached PNG file so Android/iOS notifications
+  /// can display crisp, expressive vector artwork as large icons or attachments.
+  Future<String?> renderSvgToNotificationIcon(
+    String assetPath,
+    String cacheName, {
+    int size = 128,
+  }) async {
+    if (kIsWeb) return null;
+    if (_cachedIconPaths.containsKey(cacheName)) {
+      final cached = _cachedIconPaths[cacheName]!;
+      if (File(cached).existsSync()) return cached;
+    }
+
+    try {
+      final supportDir = await getApplicationSupportDirectory();
+      final iconsDir = Directory(p.join(supportDir.path, 'notif_icons'));
+      if (!iconsDir.existsSync()) {
+        iconsDir.createSync(recursive: true);
+      }
+
+      final filePath = p.join(iconsDir.path, '$cacheName.png');
+      final file = File(filePath);
+      if (file.existsSync()) {
+        _cachedIconPaths[cacheName] = filePath;
+        return filePath;
+      }
+
+      final pictureInfo = await vg.loadPicture(
+        SvgAssetLoader(assetPath),
+        null,
+      );
+
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      final srcSize = pictureInfo.size;
+      if (srcSize.width > 0 && srcSize.height > 0) {
+        canvas.scale(size / srcSize.width, size / srcSize.height);
+      }
+      canvas.drawPicture(pictureInfo.picture);
+      final scaledPicture = recorder.endRecording();
+      final image = await scaledPicture.toImage(size, size);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+
+      pictureInfo.picture.dispose();
+      scaledPicture.dispose();
+      image.dispose();
+
+      if (byteData == null) return null;
+      await file.writeAsBytes(byteData.buffer.asUint8List(), flush: true);
+      _cachedIconPaths[cacheName] = filePath;
+      return filePath;
+    } catch (e, stack) {
+      AppLogger.warning(
+        'NotificationService: Could not render SVG icon $assetPath: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
+      );
+      return null;
+    }
+  }
+
+  /// Resolves a notification payload into a route and navigates cleanly.
+  /// If the navigator is not mounted yet (cold start), queues it until consumed.
+  void handleNotificationPayload(String? payload) {
+    final targetRoute = resolveRouteFromPayload(payload);
+    if (targetRoute == null) return;
+
+    if (AppRouter.navigatorKey.currentContext == null) {
+      _pendingNavigationPayload = payload;
+      return;
+    }
+
+    _pendingNavigationPayload = null;
+    try {
+      if (targetRoute == AppRoutes.home) {
+        AppRouter.router.go(AppRoutes.home);
+      } else {
+        AppRouter.router.push(targetRoute);
+      }
+    } catch (e, stack) {
+      AppLogger.warning(
+        'NotificationService: Navigation failed for route $targetRoute: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
+      );
+    }
+  }
+
+  /// Executes any queued navigation from a cold-start notification tap.
+  void consumePendingNavigation() {
+    final pending = _pendingNavigationPayload;
+    if (pending == null) return;
+    if (AppRouter.navigatorKey.currentContext == null) return;
+    _pendingNavigationPayload = null;
+    handleNotificationPayload(pending);
+  }
+
+  @visibleForTesting
+  String? resolveRouteFromPayload(String? payload) {
+    if (payload == null || payload.trim().isEmpty) return null;
+    final trimmed = payload.trim();
+
+    if (trimmed == 'habit_notification_payload' ||
+        trimmed == 'test_notification_payload') {
+      return AppRoutes.home;
+    }
+
+    try {
+      final decoded = jsonDecode(trimmed);
+      if (decoded is Map) {
+        final explicitRoute = decoded['route']?.toString();
+        if (explicitRoute != null && _isSupportedRoute(explicitRoute)) {
+          return explicitRoute;
+        }
+        final type = decoded['type']?.toString();
+        if (type == 'streak') {
+          return AppRoutes.streak;
+        }
+        if (type == 'daily' || type == 'habit') {
+          return AppRoutes.home;
+        }
+      }
+    } catch (_) {
+      if (_isSupportedRoute(trimmed)) {
+        return trimmed;
+      }
+    }
+
+    return AppRoutes.home;
+  }
+
+  bool _isSupportedRoute(String route) {
+    return route == AppRoutes.home ||
+        route == AppRoutes.streak ||
+        route == AppRoutes.stats ||
+        route == AppRoutes.settings ||
+        route == AppRoutes.profile ||
+        route == AppRoutes.aiCoach ||
+        route == AppRoutes.leaderboard;
+  }
+
   Future<void> scheduleDailyNotification({
     required int id,
     required String title,
     required String body,
     required TimeOfDay time,
+    String? payload,
+    String? largeIconAssetPath,
+    String? largeIconCacheName,
+    String? androidSmallIcon,
+    bool startTomorrow = false,
+    bool useBigText = true,
   }) async {
     await _ensureTimezoneInitialized();
-    final scheduledDate = _nextInstanceOfTime(time.hour, time.minute);
+    final scheduledDate = nextInstanceOfTime(
+      time.hour,
+      time.minute,
+      startTomorrow: startTomorrow,
+    );
     AppLogger.debug(
-      'NotificationService: Scheduling alarm for $scheduledDate (tz: ${tz.local.name})',
+      'NotificationService: Scheduling alarm $id for $scheduledDate (tz: ${tz.local.name})',
       tag: 'NotificationService',
     );
 
@@ -350,14 +558,28 @@ class NotificationService {
       }
     }
 
-    const notificationDetails = fln.NotificationDetails(
+    String? largeIconPath;
+    if (largeIconAssetPath != null && largeIconCacheName != null) {
+      largeIconPath = await renderSvgToNotificationIcon(
+        largeIconAssetPath,
+        largeIconCacheName,
+      );
+    }
+
+    final notificationDetails = fln.NotificationDetails(
       android: fln.AndroidNotificationDetails(
         'daily_reminder_channel',
         'Daily Reminders',
         channelDescription: 'Daily reminders for your habits',
         importance: fln.Importance.max,
         priority: fln.Priority.high,
-        icon: '@mipmap/ic_launcher',
+        icon: androidSmallIcon ?? '@mipmap/ic_launcher',
+        largeIcon: largeIconPath != null
+            ? fln.FilePathAndroidBitmap(largeIconPath)
+            : null,
+        styleInformation: useBigText
+            ? fln.BigTextStyleInformation(body, contentTitle: title)
+            : null,
         playSound: true,
         enableVibration: true,
         channelShowBadge: true,
@@ -366,8 +588,11 @@ class NotificationService {
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
+        attachments: largeIconPath != null
+            ? [fln.DarwinNotificationAttachment(largeIconPath)]
+            : null,
       ),
-      linux: fln.LinuxNotificationDetails(),
+      linux: const fln.LinuxNotificationDetails(),
     );
 
     final androidPlugin = flutterLocalNotificationsPlugin
@@ -393,6 +618,7 @@ class NotificationService {
     final preferredMode = canExact
         ? fln.AndroidScheduleMode.exactAllowWhileIdle
         : fln.AndroidScheduleMode.inexactAllowWhileIdle;
+    final effectivePayload = payload ?? jsonEncode({'type': 'daily'});
 
     try {
       await flutterLocalNotificationsPlugin.zonedSchedule(
@@ -403,10 +629,10 @@ class NotificationService {
         notificationDetails: notificationDetails,
         androidScheduleMode: preferredMode,
         matchDateTimeComponents: fln.DateTimeComponents.time,
-        payload: 'habit_notification_payload',
+        payload: effectivePayload,
       );
       AppLogger.debug(
-        'NotificationService: Scheduled successfully with mode $preferredMode',
+        'NotificationService: Scheduled $id successfully with mode $preferredMode',
         tag: 'NotificationService',
       );
     } catch (e, stack) {
@@ -425,12 +651,15 @@ class NotificationService {
           notificationDetails: notificationDetails,
           androidScheduleMode: fln.AndroidScheduleMode.inexactAllowWhileIdle,
           matchDateTimeComponents: fln.DateTimeComponents.time,
-          payload: 'habit_notification_payload',
+          payload: effectivePayload,
         );
-        AppLogger.debug('NotificationService: Fallback scheduled successfully.', tag: 'NotificationService');
+        AppLogger.debug(
+          'NotificationService: Fallback scheduled $id successfully.',
+          tag: 'NotificationService',
+        );
       } catch (fallbackError, fallbackStack) {
         AppLogger.error(
-          'Failed to schedule notification: $fallbackError',
+          'Failed to schedule notification $id: $fallbackError',
           tag: 'NotificationService',
           error: fallbackError,
           stackTrace: fallbackStack,
@@ -439,9 +668,58 @@ class NotificationService {
     }
   }
 
-  tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
+  /// Schedules the 2-stage Streak Saver alerts at 9:00 PM and 10:00 PM
+  /// using distinct messages and expressive SVG artwork.
+  /// When [skipToday] is true (all habits completed), cancels today's alerts
+  /// and arms them starting tomorrow.
+  Future<void> scheduleStreakSaverNotifications({
+    required String stage1Title,
+    required String stage1Body,
+    required String stage2Title,
+    required String stage2Body,
+    bool skipToday = false,
+  }) async {
+    await cancelStreakSaverNotifications();
+
+    await scheduleDailyNotification(
+      id: streakStage1Id,
+      title: stage1Title,
+      body: stage1Body,
+      time: const TimeOfDay(hour: 21, minute: 0),
+      payload: jsonEncode({'type': 'streak', 'stage': 1}),
+      largeIconAssetPath: streakFlameSvgAsset,
+      largeIconCacheName: 'streak_flame',
+      androidSmallIcon: '@drawable/ic_notif_streak',
+      startTomorrow: skipToday,
+    );
+
+    await scheduleDailyNotification(
+      id: streakStage2Id,
+      title: stage2Title,
+      body: stage2Body,
+      time: const TimeOfDay(hour: 22, minute: 0),
+      payload: jsonEncode({'type': 'streak', 'stage': 2}),
+      largeIconAssetPath: streakUrgentSvgAsset,
+      largeIconCacheName: 'streak_lightning',
+      androidSmallIcon: '@drawable/ic_notif_streak',
+      startTomorrow: skipToday,
+    );
+  }
+
+  Future<void> cancelStreakSaverNotifications() async {
+    await cancelNotification(streakStage1Id);
+    await cancelNotification(streakStage2Id);
+  }
+
+  @visibleForTesting
+  tz.TZDateTime nextInstanceOfTime(
+    int hour,
+    int minute, {
+    bool startTomorrow = false,
+    tz.TZDateTime? nowOverride,
+  }) {
     final local = tz.local;
-    final now = tz.TZDateTime.now(local);
+    final now = nowOverride ?? tz.TZDateTime.now(local);
 
     tz.TZDateTime scheduledDate = tz.TZDateTime(
       local,
@@ -451,7 +729,7 @@ class NotificationService {
       hour,
       minute,
     );
-    if (scheduledDate.isBefore(now)) {
+    if (startTomorrow || !scheduledDate.isAfter(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
     return scheduledDate;
@@ -461,7 +739,12 @@ class NotificationService {
     try {
       await flutterLocalNotificationsPlugin.cancel(id: id);
     } catch (e, stack) {
-      AppLogger.warning('Failed to cancel notification $id: $e', tag: 'NotificationService', error: e, stackTrace: stack);
+      AppLogger.warning(
+        'Failed to cancel notification $id: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -469,7 +752,12 @@ class NotificationService {
     try {
       await flutterLocalNotificationsPlugin.cancelAll();
     } catch (e, stack) {
-      AppLogger.warning('Failed to cancel all notifications: $e', tag: 'NotificationService', error: e, stackTrace: stack);
+      AppLogger.warning(
+        'Failed to cancel all notifications: $e',
+        tag: 'NotificationService',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 }

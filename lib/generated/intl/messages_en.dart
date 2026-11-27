@@ -142,14 +142,17 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m53(unlocked, total) => "${unlocked} of ${total} unlocked";
 
-  static String m54(name) =>
+  static String m54(count) =>
+      "${Intl.plural(count, one: 'You still have 1 habit left today. Complete it now to keep your streak alive.', other: 'You still have ${count} habits left today. Complete them now to keep your streak alive.')}";
+
+  static String m55(name) =>
       "Are you sure you want to unfriend ${name}? You won\'t be able to see their progress if their account is private.";
 
-  static String m55(done, total) => "${done} / ${total} Done";
+  static String m56(done, total) => "${done} / ${total} Done";
 
-  static String m56(mult) => "Streak Multiplier (${mult}x)";
+  static String m57(mult) => "Streak Multiplier (${mult}x)";
 
-  static String m57(category) => "Your ${category} Plan";
+  static String m58(category) => "Your ${category} Plan";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1157,9 +1160,28 @@ class MessageLookup extends MessageLookupByLibrary {
       "Next Milestone",
     ),
     "streakPageTitle": MessageLookupByLibrary.simpleMessage("Habit Streak"),
+    "streakSaverSubtitle": MessageLookupByLibrary.simpleMessage(
+      "Two-stage evening reminder at 9:00 PM & 10:00 PM",
+    ),
+    "streakSaverTitle": MessageLookupByLibrary.simpleMessage(
+      "Streak Saver Alerts",
+    ),
     "streakSectionTitle": MessageLookupByLibrary.simpleMessage("Habit Streak"),
     "streakUnlockedCount": m53,
     "streakViewAll": MessageLookupByLibrary.simpleMessage("View all"),
+    "streakWarning10PmBody": MessageLookupByLibrary.simpleMessage(
+      "Only 2 hours left before the day ends! Finish your remaining habits now so your streak does not reset.",
+    ),
+    "streakWarning10PmTitle": MessageLookupByLibrary.simpleMessage(
+      "Last Chance Before Midnight",
+    ),
+    "streakWarning9PmBody": m54,
+    "streakWarning9PmDefaultBody": MessageLookupByLibrary.simpleMessage(
+      "Check your remaining habits before the day ends to keep your streak alive.",
+    ),
+    "streakWarning9PmTitle": MessageLookupByLibrary.simpleMessage(
+      "Protect Your Streak",
+    ),
     "success": MessageLookupByLibrary.simpleMessage("Habit Success"),
     "summary": MessageLookupByLibrary.simpleMessage("Habit Summary"),
     "syncError": MessageLookupByLibrary.simpleMessage("Sync failed"),
@@ -1249,7 +1271,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "An unexpected error occurred.",
     ),
     "unfriendButton": MessageLookupByLibrary.simpleMessage("Unfriend"),
-    "unfriendConfirmMessage": m54,
+    "unfriendConfirmMessage": m55,
     "unfriendConfirmTitle": MessageLookupByLibrary.simpleMessage(
       "Remove Friend",
     ),
@@ -1261,7 +1283,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "weeklyQuestsAllRewardHint": MessageLookupByLibrary.simpleMessage(
       "Complete all 6 quests to unlock the Routine Clockwork frame!",
     ),
-    "weeklyQuestsProgress": m55,
+    "weeklyQuestsProgress": m56,
     "weeklyQuestsTitle": MessageLookupByLibrary.simpleMessage("Weekly Quests"),
     "xpBreakdownAchievements": MessageLookupByLibrary.simpleMessage(
       "Achievements Bonus",
@@ -1270,8 +1292,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "xpBreakdownPerfect": MessageLookupByLibrary.simpleMessage(
       "Perfect Day Bonus",
     ),
-    "xpBreakdownStreak": m56,
+    "xpBreakdownStreak": m57,
     "xpBreakdownTitle": MessageLookupByLibrary.simpleMessage("XP Breakdown"),
-    "yourPlanTitle": m57,
+    "yourPlanTitle": m58,
   };
 }

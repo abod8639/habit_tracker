@@ -11,6 +11,7 @@ class AnimatedSettingTile extends StatefulWidget {
   final IconData? icon;
   final String? svgPath;
   final Color? svgColor;
+  final bool preserveSvgColors;
   final String? trailingSvgPath;
   final String title;
   final String subtitle;
@@ -25,6 +26,7 @@ class AnimatedSettingTile extends StatefulWidget {
     this.icon,
     this.svgPath,
     this.svgColor,
+    this.preserveSvgColors = false,
     this.trailingSvgPath,
     required this.title,
     required this.subtitle,
@@ -239,10 +241,12 @@ class _AnimatedSettingTileState extends State<AnimatedSettingTile>
                 widget.svgPath!,
                 width: 22,
                 height: 22,
-                colorFilter: ColorFilter.mode(
-                  widget.svgColor ?? primaryColor,
-                  BlendMode.srcIn,
-                ),
+                colorFilter: widget.preserveSvgColors
+                    ? null
+                    : ColorFilter.mode(
+                        widget.svgColor ?? primaryColor,
+                        BlendMode.srcIn,
+                      ),
               )
             : Icon(
                 shadows: AppShadows.buttonPressed(isDark: isDark),

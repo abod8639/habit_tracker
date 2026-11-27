@@ -1760,6 +1760,79 @@ class S {
     );
   }
 
+  /// `Protect Your Streak`
+  String get streakWarning9PmTitle {
+    return Intl.message(
+      'Protect Your Streak',
+      name: 'streakWarning9PmTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{You still have 1 habit left today. Complete it now to keep your streak alive.} other{You still have {count} habits left today. Complete them now to keep your streak alive.}}`
+  String streakWarning9PmBody(int count) {
+    return Intl.plural(
+      count,
+      one: 'You still have 1 habit left today. Complete it now to keep your streak alive.',
+      other:
+          'You still have $count habits left today. Complete them now to keep your streak alive.',
+      name: 'streakWarning9PmBody',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Check your remaining habits before the day ends to keep your streak alive.`
+  String get streakWarning9PmDefaultBody {
+    return Intl.message(
+      'Check your remaining habits before the day ends to keep your streak alive.',
+      name: 'streakWarning9PmDefaultBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Last Chance Before Midnight`
+  String get streakWarning10PmTitle {
+    return Intl.message(
+      'Last Chance Before Midnight',
+      name: 'streakWarning10PmTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only 2 hours left before the day ends! Finish your remaining habits now so your streak does not reset.`
+  String get streakWarning10PmBody {
+    return Intl.message(
+      'Only 2 hours left before the day ends! Finish your remaining habits now so your streak does not reset.',
+      name: 'streakWarning10PmBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Streak Saver Alerts`
+  String get streakSaverTitle {
+    return Intl.message(
+      'Streak Saver Alerts',
+      name: 'streakSaverTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Two-stage evening reminder at 9:00 PM & 10:00 PM`
+  String get streakSaverSubtitle {
+    return Intl.message(
+      'Two-stage evening reminder at 9:00 PM & 10:00 PM',
+      name: 'streakSaverSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Day {streak}`
   String streakDay(int streak) {
     return Intl.message(

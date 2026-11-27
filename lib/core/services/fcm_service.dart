@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -125,7 +127,7 @@ class FcmService {
             body: notification.body ?? '',
             channelId: 'fcm_channel',
             channelName: 'Firebase Notifications',
-            payload: message.data.toString(),
+            payload: jsonEncode(message.data),
           );
         }
       });
@@ -136,6 +138,9 @@ class FcmService {
           'App opened from background via notification: ${message.data}',
           tag: 'FcmService',
         );
+        NotificationService().handleNotificationPayload(
+          jsonEncode(message.data),
+        );
       });
 
       // 8. Notification tap handling when app was terminated
@@ -144,6 +149,9 @@ class FcmService {
         AppLogger.debug(
           'App opened from terminated state via notification: ${initialMessage.data}',
           tag: 'FcmService',
+        );
+        NotificationService().handleNotificationPayload(
+          jsonEncode(initialMessage.data),
         );
       }
     } catch (e, stack) {

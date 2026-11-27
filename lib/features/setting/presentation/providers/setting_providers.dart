@@ -5,11 +5,14 @@ import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
 import 'package:habit_tracker/core/services/gemini_service.dart';
+import 'package:habit_tracker/core/services/notification_service.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
 import 'package:habit_tracker/features/home/presentation/providers/habit_providers.dart';
 import 'package:habit_tracker/features/setting/data/datasources/setting_local_datasource.dart';
 import 'package:habit_tracker/features/setting/data/datasources/setting_remote_datasource.dart';
 import 'package:habit_tracker/features/setting/data/repositories/setting_repository_impl.dart';
+import 'package:habit_tracker/features/setting/domain/entities/smart_notification_content.dart';
 import 'package:habit_tracker/features/setting/domain/repositories/setting_repository.dart';
 import 'package:habit_tracker/features/setting/domain/usecases/clear_all_data_usecase.dart';
 import 'package:habit_tracker/features/setting/domain/usecases/clear_custom_api_key_usecase.dart';
@@ -412,23 +415,28 @@ final syncFailureProvider = Provider<Failure?>((ref) {
 // ── NOTIFICATION STATE & NOTIFIER ──────────────────────────────────────────
 class NotificationState {
   final bool isNotificationEnabled;
+  final bool isStreakNotificationEnabled;
   final TimeOfDay? notificationTime;
   final bool isBatteryOptimizationIgnored;
 
   const NotificationState({
     this.isNotificationEnabled = false,
+    this.isStreakNotificationEnabled = true,
     this.notificationTime,
     this.isBatteryOptimizationIgnored = true,
   });
 
   NotificationState copyWith({
     bool? isNotificationEnabled,
+    bool? isStreakNotificationEnabled,
     TimeOfDay? notificationTime,
     bool? isBatteryOptimizationIgnored,
   }) {
     return NotificationState(
       isNotificationEnabled:
           isNotificationEnabled ?? this.isNotificationEnabled,
+      isStreakNotificationEnabled:
+          isStreakNotificationEnabled ?? this.isStreakNotificationEnabled,
       notificationTime: notificationTime ?? this.notificationTime,
       isBatteryOptimizationIgnored:
           isBatteryOptimizationIgnored ?? this.isBatteryOptimizationIgnored,
@@ -461,14 +469,22 @@ class NotificationNotifier extends Notifier<NotificationState> {
 
     final isEnabled = enabledResult.getOrElse(() => false);
     final time = timeResult.getOrElse(() => null);
+    bool streakEnabled = true;
+    try {
+      streakEnabled =
+          ref.read(settingsStorageServiceProvider).isStreakNotificationEnabled;
+    } catch (_) {
+      streakEnabled = true;
+    }
 
     state = state.copyWith(
       isNotificationEnabled: isEnabled,
+      isStreakNotificationEnabled: streakEnabled,
       notificationTime: time,
     );
 
-    if (isEnabled && time != null && !_isDisposed) {
-      await _scheduleDailyReminder(time);
+    if (isEnabled && !_isDisposed) {
+      await _syncFromCurrentHabits();
     }
 
     if (!_isDisposed) {
@@ -504,25 +520,83 @@ class NotificationNotifier extends Notifier<NotificationState> {
     }
   }
 
-  Future<void> _scheduleDailyReminder(TimeOfDay time) async {
+  Future<void> _syncFromCurrentHabits() async {
+    int remainingCount = 0;
+    int totalCount = 0;
+    try {
+      final habits = ref.read(habitNotifierProvider).habits;
+      totalCount = habits.length;
+      remainingCount = habits.where((h) => !h.isCompleted).length;
+    } catch (_) {
+      // HabitNotifier may not be initialized yet; HabitNotifier will push live counts once loaded.
+    }
+    await syncWithHabits(
+      remainingCount: remainingCount,
+      totalCount: totalCount,
+    );
+  }
+
+  /// Synchronizes both the smart daily reminder and the 2-stage Streak Saver
+  /// notifications (9:00 PM & 10:00 PM) with current habit completion state.
+  Future<void> syncWithHabits({
+    required int remainingCount,
+    required int totalCount,
+  }) async {
+    if (_isDisposed || !state.isNotificationEnabled) return;
+
     final notificationService = ref.read(notificationServiceProvider);
-    if (notificationService != null) {
-      await notificationService.scheduleDailyNotification(
-        id: 1001,
-        title: S.current.dailyReminderTitle,
-        body: S.current.dailyReminderBody,
-        time: time,
+    if (notificationService == null) return;
+
+    if (state.notificationTime != null) {
+      final smartContent = getSmartNotificationContent(
+        remainingCount: remainingCount,
+        totalCount: totalCount,
       );
+      await notificationService.scheduleDailyNotification(
+        id: NotificationService.dailyReminderId,
+        title: smartContent.title,
+        body: smartContent.body,
+        time: state.notificationTime!,
+        largeIconAssetPath: NotificationService.dailyTargetSvgAsset,
+        largeIconCacheName: 'daily_target',
+      );
+    }
+
+    if (state.isStreakNotificationEnabled && totalCount > 0) {
+      final skipToday = remainingCount <= 0;
+      await notificationService.scheduleStreakSaverNotifications(
+        stage1Title: S.current.streakWarning9PmTitle,
+        stage1Body: skipToday
+            ? S.current.streakWarning9PmDefaultBody
+            : S.current.streakWarning9PmBody(remainingCount),
+        stage2Title: S.current.streakWarning10PmTitle,
+        stage2Body: S.current.streakWarning10PmBody,
+        skipToday: skipToday,
+      );
+    } else {
+      await notificationService.cancelStreakSaverNotifications();
     }
   }
 
-  Future<void> sendTestNotification() async {
-    final notificationService = ref.read(notificationServiceProvider);
-    if (notificationService != null) {
-      await notificationService.showTestNotification(
-        title: S.current.notificationTestTitle,
-        body: S.current.notificationTestSent,
+  Future<void> toggleStreakNotification(bool enabled) async {
+    try {
+      await ref
+          .read(settingsStorageServiceProvider)
+          .setStreakNotificationEnabled(enabled);
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to persist streak notification preference: $e',
+        tag: 'NotificationNotifier',
+        error: e,
+        stackTrace: stack,
       );
+    }
+
+    if (_isDisposed) return;
+    state = state.copyWith(isStreakNotificationEnabled: enabled);
+
+    if (state.isNotificationEnabled) {
+      await _syncFromCurrentHabits();
     }
   }
 
@@ -544,8 +618,8 @@ class NotificationNotifier extends Notifier<NotificationState> {
     state = state.copyWith(isNotificationEnabled: enabled);
 
     if (enabled) {
-      if (state.notificationTime != null && !_isDisposed) {
-        await _scheduleDailyReminder(state.notificationTime!);
+      if (!_isDisposed) {
+        await _syncFromCurrentHabits();
       }
     } else {
       if (notificationService != null) {
@@ -562,7 +636,7 @@ class NotificationNotifier extends Notifier<NotificationState> {
     state = state.copyWith(notificationTime: time);
 
     if (state.isNotificationEnabled && !_isDisposed) {
-      await _scheduleDailyReminder(time);
+      await _syncFromCurrentHabits();
     }
   }
 }

@@ -142,14 +142,17 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m53(unlocked, total) => "مفتوح ${unlocked} من ${total}";
 
-  static String m54(name) =>
+  static String m54(count) =>
+      "${Intl.plural(count, one: 'لا تزال لديك عادة واحدة متبقية اليوم، أنجزها الآن لتحافظ على سلسلتك.', two: 'لا تزال لديك عادتان متبقيتان اليوم، أنجزهما الآن لتحافظ على سلسلتك.', few: 'لا تزال لديك ${count} عادات متبقية اليوم، أنجزها الآن لتحافظ على سلسلتك.', many: 'لا تزال لديك ${count} عادة متبقية اليوم، أنجزها الآن لتحافظ على سلسلتك.', other: 'لا تزال لديك ${count} عادة متبقية اليوم، أنجزها الآن لتحافظ على سلسلتك.')}";
+
+  static String m55(name) =>
       "هل أنت متأكد من إلغاء الصداقة مع ${name}؟ لن تتمكن من رؤية تقدمه إذا كان حسابه خاصاً.";
 
-  static String m55(done, total) => "أنجزت ${done} / ${total}";
+  static String m56(done, total) => "أنجزت ${done} / ${total}";
 
-  static String m56(mult) => "مضاعف الاستمرارية (${mult}x)";
+  static String m57(mult) => "مضاعف الاستمرارية (${mult}x)";
 
-  static String m57(category) => "خطتك في ${category}";
+  static String m58(category) => "خطتك في ${category}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1153,11 +1156,30 @@ class MessageLookup extends MessageLookupByLibrary {
     "streakMysteryTitle": MessageLookupByLibrary.simpleMessage("وسام غامض"),
     "streakNextMilestone": MessageLookupByLibrary.simpleMessage("الهدف القادم"),
     "streakPageTitle": MessageLookupByLibrary.simpleMessage("سلسلة الالتزام"),
+    "streakSaverSubtitle": MessageLookupByLibrary.simpleMessage(
+      "تذكير مزدوج الساعة 9:00 و 10:00 مساءً عند بقاء مهام",
+    ),
+    "streakSaverTitle": MessageLookupByLibrary.simpleMessage(
+      "تنبيهات حماية السلسلة",
+    ),
     "streakSectionTitle": MessageLookupByLibrary.simpleMessage(
       "سلسلة الالتزام",
     ),
     "streakUnlockedCount": m53,
     "streakViewAll": MessageLookupByLibrary.simpleMessage("عرض الكل"),
+    "streakWarning10PmBody": MessageLookupByLibrary.simpleMessage(
+      "تبقى ساعتان فقط على انتهاء اليوم! أنجز ما تبقى من عاداتك الآن ولا تدع سلسلتك تنقطع.",
+    ),
+    "streakWarning10PmTitle": MessageLookupByLibrary.simpleMessage(
+      "الفرصة الأخيرة قبل منتصف الليل",
+    ),
+    "streakWarning9PmBody": m54,
+    "streakWarning9PmDefaultBody": MessageLookupByLibrary.simpleMessage(
+      "تفقد عاداتك المتبقية قبل نهاية اليوم للحفاظ على سلسلتك.",
+    ),
+    "streakWarning9PmTitle": MessageLookupByLibrary.simpleMessage(
+      "حماية سلسلتك",
+    ),
     "success": MessageLookupByLibrary.simpleMessage("معدل النجاح"),
     "summary": MessageLookupByLibrary.simpleMessage("ملخص العادات"),
     "syncError": MessageLookupByLibrary.simpleMessage("فشلت المزامنة"),
@@ -1245,7 +1267,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "حدث خطأ غير متوقع.",
     ),
     "unfriendButton": MessageLookupByLibrary.simpleMessage("إلغاء الصداقة"),
-    "unfriendConfirmMessage": m54,
+    "unfriendConfirmMessage": m55,
     "unfriendConfirmTitle": MessageLookupByLibrary.simpleMessage(
       "تأكيد إلغاء الصداقة",
     ),
@@ -1257,7 +1279,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "weeklyQuestsAllRewardHint": MessageLookupByLibrary.simpleMessage(
       "أكمل المهام الست جميعها لفتح إطار انضباط الساعة!",
     ),
-    "weeklyQuestsProgress": m55,
+    "weeklyQuestsProgress": m56,
     "weeklyQuestsTitle": MessageLookupByLibrary.simpleMessage(
       "المهام الأسبوعية",
     ),
@@ -1270,10 +1292,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "xpBreakdownPerfect": MessageLookupByLibrary.simpleMessage(
       "بونص الأيام المثالية",
     ),
-    "xpBreakdownStreak": m56,
+    "xpBreakdownStreak": m57,
     "xpBreakdownTitle": MessageLookupByLibrary.simpleMessage(
       "تفصيل مصدر النقاط",
     ),
-    "yourPlanTitle": m57,
+    "yourPlanTitle": m58,
   };
 }

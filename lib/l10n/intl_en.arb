@@ -246,6 +246,20 @@
   "notificationTestSent": "Test notification sent! Check your notification bar.",
   "remindersEnabledTitle": "Reminders Enabled!",
   "remindersEnabledBody": "You will receive daily habit checks.",
+  "streakWarning9PmTitle": "Protect Your Streak",
+  "streakWarning9PmBody": "{count, plural, =1{You still have 1 habit left today. Complete it now to keep your streak alive.} other{You still have {count} habits left today. Complete them now to keep your streak alive.}}",
+  "@streakWarning9PmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakWarning9PmDefaultBody": "Check your remaining habits before the day ends to keep your streak alive.",
+  "streakWarning10PmTitle": "Last Chance Before Midnight",
+  "streakWarning10PmBody": "Only 2 hours left before the day ends! Finish your remaining habits now so your streak does not reset.",
+  "streakSaverTitle": "Streak Saver Alerts",
+  "streakSaverSubtitle": "Two-stage evening reminder at 9:00 PM & 10:00 PM",
   "streakDay": "Day {streak}",
   "@streakDay": {
     "placeholders": {

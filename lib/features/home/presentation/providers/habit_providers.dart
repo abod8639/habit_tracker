@@ -32,6 +32,7 @@ import 'habit_state.dart';
 import 'package:habit_tracker/core/database/database_provider.dart';
 import 'package:habit_tracker/features/home/data/datasources/habit_sql_local_data_source.dart';
 import 'package:habit_tracker/features/home/data/datasources/i_habit_local_data_source.dart';
+import 'package:habit_tracker/features/setting/presentation/providers/setting_providers.dart';
 
 // Data Sources
 final habitVaultDataSourceProvider = Provider<HabitOfflineVaultDataSource>((
@@ -259,8 +260,28 @@ class HabitNotifier extends Notifier<HabitState> {
       (loaded) {
         if (!ref.mounted) return;
         state = state.copyWith(habits: loaded, clearActiveFailure: true);
+        _syncNotifications();
       },
     );
+  }
+
+  void _syncNotifications() {
+    try {
+      if (!ref.mounted) return;
+      final totalCount = state.habits.length;
+      final remainingCount = state.habits.where((h) => !h.isCompleted).length;
+      ref.read(notificationNotifierProvider.notifier).syncWithHabits(
+        remainingCount: remainingCount,
+        totalCount: totalCount,
+      );
+    } catch (e, stack) {
+      AppLogger.warning(
+        'HabitNotifier: Skipping notification sync: $e',
+        tag: 'HabitNotifier',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   Future<void> _loadHeatmap() async {

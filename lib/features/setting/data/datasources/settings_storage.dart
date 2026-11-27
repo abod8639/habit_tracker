@@ -6,6 +6,8 @@ import 'package:habit_tracker/core/utils/app_logger.dart';
 class SettingsStorage {
   static const String boxName = 'settings_box';
   static const String _isNotificationEnabledKey = 'is_notification_enabled';
+  static const String _isStreakNotificationEnabledKey =
+      'is_streak_notification_enabled';
   static const String _notificationTimeKey = 'notification_time';
   static const String _hasSkippedLoginKey = 'has_skipped_login';
   static const String _customGeminiApiKeyKey = 'custom_gemini_api_key';
@@ -53,6 +55,13 @@ class SettingsStorage {
 
   Future<void> setNotificationEnabled(bool enabled) async {
     await _storage.setBool(_isNotificationEnabledKey, enabled);
+  }
+
+  bool get isStreakNotificationEnabled =>
+      _storage.getBool(_isStreakNotificationEnabledKey, defaultValue: true);
+
+  Future<void> setStreakNotificationEnabled(bool enabled) async {
+    await _storage.setBool(_isStreakNotificationEnabledKey, enabled);
   }
 
   TimeOfDay? get notificationTime {
