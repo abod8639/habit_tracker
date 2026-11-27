@@ -12,6 +12,10 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   final Color drawerStatsIcon;
   final Color drawerAiIcon;
   final Color drawerSettingsIcon;
+  final Color success;
+  final Color warning;
+  final Color info;
+  final Color danger;
 
   const AppThemeColors({
     required this.debossedSurface,
@@ -21,6 +25,10 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     required this.drawerStatsIcon,
     required this.drawerAiIcon,
     required this.drawerSettingsIcon,
+    required this.success,
+    required this.warning,
+    required this.info,
+    required this.danger,
   });
 
   /// Factory creating an [AppThemeColors] instance tailored for light or dark modes.
@@ -36,6 +44,10 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       drawerStatsIcon: AppColors.drawerStats,
       drawerAiIcon: AppColors.drawerAiCoach,
       drawerSettingsIcon: AppColors.drawerSettings,
+      success: AppColors.success(isDark),
+      warning: AppColors.warning(isDark),
+      info: AppColors.info(isDark),
+      danger: AppColors.danger(isDark),
     );
   }
 
@@ -56,6 +68,10 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     Color? drawerStatsIcon,
     Color? drawerAiIcon,
     Color? drawerSettingsIcon,
+    Color? success,
+    Color? warning,
+    Color? info,
+    Color? danger,
   }) {
     return AppThemeColors(
       debossedSurface: debossedSurface ?? this.debossedSurface,
@@ -65,6 +81,10 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       drawerStatsIcon: drawerStatsIcon ?? this.drawerStatsIcon,
       drawerAiIcon: drawerAiIcon ?? this.drawerAiIcon,
       drawerSettingsIcon: drawerSettingsIcon ?? this.drawerSettingsIcon,
+      success: success ?? this.success,
+      warning: warning ?? this.warning,
+      info: info ?? this.info,
+      danger: danger ?? this.danger,
     );
   }
 
@@ -86,6 +106,10 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
         other.drawerSettingsIcon,
         t,
       )!,
+      success: Color.lerp(success, other.success, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      info: Color.lerp(info, other.info, t)!,
+      danger: Color.lerp(danger, other.danger, t)!,
     );
   }
 }
