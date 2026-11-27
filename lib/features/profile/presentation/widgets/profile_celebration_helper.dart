@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/profile_customization.dart';
+import '../helpers/profile_customization_visuals.dart';
 import '../providers/profile_providers.dart';
 import 'profile_ui_helpers.dart';
 
@@ -24,6 +28,7 @@ abstract final class ProfileCelebrationHelper {
         if (next == null || !context.mounted) return;
 
         final l10n = S.of(context);
+        final appColors = context.appColors;
         final String title;
         final String subtitle;
         final String svgPath;
@@ -43,7 +48,9 @@ abstract final class ProfileCelebrationHelper {
           subtitle = l10n.profileFrameUnlockedBanner(frameName);
           svgPath =
               frameSpec?.svgPath ?? 'assets/svg/frames/frame_ignite_spark.svg';
-          accentColor = frameSpec?.glowColor ?? const Color(0xFFA855F7);
+          accentColor = ProfileCustomizationVisuals.frameGlowColor(
+            next.unlockedFrameId!,
+          );
         } else if (next.unlockedBadgeId != null) {
           final meta = ProfileUiHelpers.badgeMeta(
             context,
@@ -54,7 +61,7 @@ abstract final class ProfileCelebrationHelper {
               : meta.title;
           subtitle = l10n.profileBadgeUnlockedBanner(meta.title);
           svgPath = meta.svgPath;
-          accentColor = const Color(0xFFA855F7);
+          accentColor = AppColors.epicPurple;
         } else if (next.promotedLeague != null) {
           final leagueMeta = ProfileUiHelpers.leagueMeta(
             context,
@@ -70,17 +77,17 @@ abstract final class ProfileCelebrationHelper {
               : l10n.profileLevelLabel(next.newLevel!);
           subtitle = l10n.profileLevelUpBanner(next.newLevel!);
           svgPath = 'assets/svg/badges/badge_xp_master.svg';
-          accentColor = const Color(0xFFF59E0B);
+          accentColor = appColors.warning;
         } else if (next.rankImprovedTo != null) {
           title = l10n.profileRankImprovedTitle(next.rankImprovedTo!);
           subtitle = l10n.profileRankImprovedBanner;
           svgPath = ProfileUiHelpers.trophySvg;
-          accentColor = const Color(0xFF06B6D4);
+          accentColor = appColors.info;
         } else if (next.newBestStreak != null) {
           title = l10n.profileNewBestStreakTitle(next.newBestStreak!);
           subtitle = l10n.profileNewBestStreakBanner;
           svgPath = ProfileUiHelpers.flameSvg;
-          accentColor = const Color(0xFF10B981);
+          accentColor = appColors.success;
         } else if (next.xpGained > 0) {
           title = l10n.profileXpGainedTitle(next.xpGained);
           subtitle = l10n.profileXpTotalHint(next.currentLevel, next.totalXp);
@@ -187,6 +194,7 @@ class _FloatingXpToastState extends State<_FloatingXpToast>
   late final Animation<double> _opacity;
   late final Animation<Offset> _slide;
   late final Animation<double> _scale;
+  final ClickThrottler _tapThrottler = ClickThrottler();
   Timer? _dismissTimer;
 
   @override
@@ -226,6 +234,7 @@ class _FloatingXpToastState extends State<_FloatingXpToast>
   @override
   void dispose() {
     _dismissTimer?.cancel();
+    _tapThrottler.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -233,8 +242,8 @@ class _FloatingXpToastState extends State<_FloatingXpToast>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final topPadding = MediaQuery.of(context).padding.top;
+    final isDark = context.isDark;
+    final topPadding = MediaQuery.paddingOf(context).top;
 
     return Positioned(
       top: topPadding + 14,
@@ -252,9 +261,9 @@ class _FloatingXpToastState extends State<_FloatingXpToast>
                 child: ScaleTransition(
                   scale: _scale,
                   child: Material(
-                    color: Colors.transparent,
+                    color: AppColors.transparent,
                     child: GestureDetector(
-                      onTap: widget.onTap,
+                      onTap: () => _tapThrottler.run(widget.onTap),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,

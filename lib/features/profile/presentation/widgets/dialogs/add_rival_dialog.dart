@@ -1,9 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
 import 'package:habit_tracker/core/components/neumorphic_input.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,35 +32,51 @@ class AddRivalDialog extends StatefulWidget {
 
 class _AddRivalDialogState extends State<AddRivalDialog> {
   final TextEditingController _controller = TextEditingController();
+  final ClickThrottler _submitThrottler = ClickThrottler();
   bool _isSaving = false;
   String? _errorText;
 
   @override
   void dispose() {
+    _submitThrottler.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (_isSaving) return;
-    final code = _controller.text.trim().toUpperCase();
-    if (code.isEmpty) {
-      setState(() => _errorText = S.of(context).rivalsAddDialogHint);
-      return;
-    }
-    setState(() {
-      _isSaving = true;
-      _errorText = null;
+    bool shouldResetCooldown = false;
+    await _submitThrottler.runAsync(() async {
+      if (_isSaving) return;
+      final code = _controller.text.trim().toUpperCase();
+      if (code.isEmpty) {
+        shouldResetCooldown = true;
+        if (mounted) {
+          setState(() => _errorText = S.of(context).rivalsAddDialogHint);
+        }
+        return;
+      }
+      if (mounted) {
+        setState(() {
+          _isSaving = true;
+          _errorText = null;
+        });
+      }
+      final error = await widget.onAdd(code);
+      if (!mounted) return;
+      if (error == null) {
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop(true);
+        }
+      } else {
+        shouldResetCooldown = true;
+        setState(() {
+          _isSaving = false;
+          _errorText = error;
+        });
+      }
     });
-    final error = await widget.onAdd(code);
-    if (!mounted) return;
-    if (error == null) {
-      Navigator.of(context).pop(true);
-    } else {
-      setState(() {
-        _isSaving = false;
-        _errorText = error;
-      });
+    if (shouldResetCooldown) {
+      _submitThrottler.reset();
     }
   }
 
@@ -69,7 +87,7 @@ class _AddRivalDialogState extends State<AddRivalDialog> {
     final l10n = S.of(context);
 
     return Dialog(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 360),
         padding: const EdgeInsets.all(22),
@@ -125,7 +143,12 @@ class _AddRivalDialogState extends State<AddRivalDialog> {
                       height: 42,
                       onPressed: _isSaving
                           ? null
-                          : () => Navigator.of(context).pop(false),
+                          : () {
+                              if (!_isSaving &&
+                                  Navigator.of(context).canPop()) {
+                                Navigator.of(context).pop(false);
+                              }
+                            }.throttle(),
                     ),
                   ),
                   const SizedBox(width: 10),

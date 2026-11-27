@@ -1,18 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:habit_tracker/core/components/build_error_screen.dart';
 import 'package:habit_tracker/core/components/my_app_bar.dart';
-import 'package:habit_tracker/core/components/neu_surface.dart';
-import 'package:habit_tracker/core/components/neumorphic_button.dart';
+import 'package:habit_tracker/core/components/network_guard_wrapper.dart';
 import 'package:habit_tracker/core/components/neumorphic_pill_toggle.dart';
 import 'package:habit_tracker/core/components/page_entrance_transition.dart';
-import 'package:habit_tracker/core/components/shimmer_effect.dart';
-import 'package:habit_tracker/core/components/soft_card.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
-import 'package:habit_tracker/core/theme/app_radius.dart';
-import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/core/utils/keyboard_shortcuts.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +24,7 @@ import '../widgets/league_progress_card.dart';
 import '../widgets/profile_celebration_helper.dart';
 import '../widgets/profile_customization_sheet.dart';
 import '../widgets/profile_header_card.dart';
+import '../widgets/profile_skeleton_loader.dart';
 import '../widgets/share_profile_card_dialog.dart';
 import '../widgets/streak_section_card.dart';
 import '../widgets/weekly_quests_card.dart';
@@ -42,6 +40,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   final FocusNode _focusNode = FocusNode();
+  final ClickThrottler _customizeThrottler = ClickThrottler();
+  final ClickThrottler _shareThrottler = ClickThrottler();
+  final ClickThrottler _loginThrottler = ClickThrottler();
+  final ClickThrottler _retryThrottler = ClickThrottler();
   bool _hasPlayedEntrance = false;
   int _selectedSectionTab = 0; // 0 = Overview, 1 = Competition
 
@@ -56,6 +58,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
 
   @override
   void dispose() {
+    _customizeThrottler.dispose();
+    _shareThrottler.dispose();
+    _loginThrottler.dispose();
+    _retryThrottler.dispose();
     _animationController.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -73,48 +79,53 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
   }
 
   Future<void> _navigateToLogin() async {
-    final settingsStorage = ref.read(settingsStorageServiceProvider);
-    await settingsStorage.setSkippedLogin(false);
-    if (mounted) {
-      context.go(AppRoutes.login);
-    }
+    await _loginThrottler.runAsync(() async {
+      final settingsStorage = ref.read(settingsStorageServiceProvider);
+      await settingsStorage.setSkippedLogin(false);
+      if (mounted) {
+        context.go(AppRoutes.login);
+      }
+    });
   }
 
   Future<void> _showCustomizeSheet(UserProfileEntity profile) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final savedMsg = S.of(context).profileCustomizationSaved;
+    await _customizeThrottler.runAsync(() async {
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      final savedMsg = S.of(context).profileCustomizationSaved;
 
-    final saved = await ProfileCustomizationSheet.show(
-      context,
-      profile: profile,
-      onSave: ({
-        String? displayName,
-        String? bio,
-        String? equippedTitleId,
-        String? equippedFrameId,
-        bool resetFrameToAuto = false,
-        List<String>? pinnedBadgeIds,
-        bool? isPrivate,
-      }) => ref.read(profileNotifierProvider.notifier).updateCustomization(
-        displayName: displayName,
-        bio: bio,
-        equippedTitleId: equippedTitleId,
-        equippedFrameId: equippedFrameId,
-        resetFrameToAuto: resetFrameToAuto,
-        pinnedBadgeIds: pinnedBadgeIds,
-        isPrivate: isPrivate,
-      ),
-    );
-
-    if (saved == true && mounted) {
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(savedMsg),
-          behavior: SnackBarBehavior.floating,
+      final saved = await ProfileCustomizationSheet.show(
+        context,
+        profile: profile,
+        onSave: ({
+          String? displayName,
+          String? bio,
+          String? equippedTitleId,
+          String? equippedFrameId,
+          bool resetFrameToAuto = false,
+          List<String>? pinnedBadgeIds,
+          bool? isPrivate,
+        }) => ref.read(profileNotifierProvider.notifier).updateCustomization(
+          displayName: displayName,
+          bio: bio,
+          equippedTitleId: equippedTitleId,
+          equippedFrameId: equippedFrameId,
+          resetFrameToAuto: resetFrameToAuto,
+          pinnedBadgeIds: pinnedBadgeIds,
+          isPrivate: isPrivate,
         ),
       );
-    }
+
+      if (saved == true && mounted) {
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(savedMsg),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    });
   }
 
   @override
@@ -140,9 +151,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
               behavior: SnackBarBehavior.floating,
               action: SnackBarAction(
                 label: l10n.retry,
-                textColor: Colors.white,
-                onPressed: () =>
-                    ref.read(profileNotifierProvider.notifier).refreshProfile(),
+                textColor: colorScheme.onError,
+                onPressed: () => _retryThrottler.runAsync(
+                  () => ref
+                      .read(profileNotifierProvider.notifier)
+                      .refreshProfile(),
+                ),
               ),
             ),
           );
@@ -194,7 +208,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                     horizontal: 16.0,
                     vertical: 8.0,
                   ),
-                  sliver: SliverToBoxAdapter(child: _ProfileSkeletonLoader()),
+                  sliver: SliverToBoxAdapter(child: ProfileSkeletonLoader()),
                 )
               else if (isFatalError)
                 SliverFillRemaining(
@@ -210,34 +224,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                           ? l10n.somethingWentWrong
                           : (activeFailure?.toMessage() ??
                                 l10n.unexpectedError);
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24.0),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.error_outline_rounded,
-                                size: 56,
-                                color: colorScheme.error,
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                errorText,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyLarge,
-                              ),
-                              const SizedBox(height: 20),
-                              NeumorphicButton(
-                                text: l10n.retry,
-                                width: 160,
-                                height: 48,
-                                onPressed: () => ref
-                                    .read(profileNotifierProvider.notifier)
-                                    .refreshProfile(),
-                              ),
-                            ],
-                          ),
+                      return ErrorView(
+                        asCard: false,
+                        errorMessage: errorText,
+                        onRetry: () => _retryThrottler.runAsync(
+                          () => ref
+                              .read(profileNotifierProvider.notifier)
+                              .refreshProfile(),
                         ),
                       );
                     },
@@ -254,6 +247,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                       _ProfileHeaderSlot(
                         animationController: _animationController,
                         onCustomizeTap: _showCustomizeSheet,
+                        onShareTap: (profile) => _shareThrottler.run(
+                          () => ShareProfileCardDialog.show(context, profile),
+                        ),
                       ),
                       const SizedBox(height: 14),
                       PageEntranceTransition(
@@ -303,10 +299,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
 class _ProfileHeaderSlot extends ConsumerWidget {
   final AnimationController animationController;
   final Future<void> Function(UserProfileEntity profile) onCustomizeTap;
+  final void Function(UserProfileEntity profile) onShareTap;
 
   const _ProfileHeaderSlot({
     required this.animationController,
     required this.onCustomizeTap,
+    required this.onShareTap,
   });
 
   @override
@@ -322,7 +320,7 @@ class _ProfileHeaderSlot extends ConsumerWidget {
       child: ProfileHeaderCard(
         profile: profile,
         onCustomizeTap: () => onCustomizeTap(profile),
-        onShareTap: () => ShareProfileCardDialog.show(context, profile),
+        onShareTap: () => onShareTap(profile),
       ),
     );
   }
@@ -416,163 +414,69 @@ class _ProfileCompetitionSection extends ConsumerWidget {
       (d) => d.duel.status != DuelStatus.declined,
     );
 
-    return Column(
-      children: [
-        if (hasVisibleDuels) ...[
-          PageEntranceTransition(
-            animationController: animationController,
-            index: 2,
-            child: DuelsSectionCard(
-              duels: bundle.duels,
-              currentUid: bundle.profile.uid,
-              onRespondDuel: (duelId, accept) => ref
-                  .read(profileNotifierProvider.notifier)
-                  .respondToDuel(duelId: duelId, accept: accept),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-        PageEntranceTransition(
-          animationController: animationController,
-          index: hasVisibleDuels ? 3 : 2,
-          child: LeaderboardSectionCard(
-            entries: topTen,
-            friends: bundle.rivalsLeaderboard
-                .where((e) => !e.isCurrentUser)
-                .toList(),
-            currentUserOutsideTopTen: outsideTopTen,
-            selectedTab: selectedTab,
-            onTabChanged: (index) => ref
-                .read(profileNotifierProvider.notifier)
-                .selectLeaderboardTab(index),
-            isGuest: bundle.profile.isGuest,
-            isCloudSynced: bundle.isCloudSynced,
-            onSignInTap: onSignInTap,
-            currentUserProfile: bundle.profile,
-            cheeredTodayUids: bundle.cheeredTodayUids,
-            rivalUids: bundle.rivalsLeaderboard.map((e) => e.uid).toSet(),
-            duels: bundle.duels,
-            friendRequests: bundle.friendRequests,
-            onAddRivalByCode: (code) => ref
-                .read(profileNotifierProvider.notifier)
-                .addRivalByCodeWithError(code),
-            onAddRivalByUid: (uid) =>
-                ref.read(profileNotifierProvider.notifier).addRivalByUid(uid),
-            onRemoveRival: (uid) =>
-                ref.read(profileNotifierProvider.notifier).removeRival(uid),
-            onSendCheer: (uid) =>
-                ref.read(profileNotifierProvider.notifier).sendCheer(uid),
-            onChallengeDuel: (uid, name) => ref
-                .read(profileNotifierProvider.notifier)
-                .createDuel(opponentUid: uid, opponentName: name),
-            onSendFriendRequest: (code) => ref
-                .read(profileNotifierProvider.notifier)
-                .sendFriendRequestWithError(code),
-            onRespondToFriendRequest: (reqId, accept) => ref
-                .read(profileNotifierProvider.notifier)
-                .respondToFriendRequest(requestId: reqId, accept: accept),
-            onCancelFriendRequest: (reqId) => ref
-                .read(profileNotifierProvider.notifier)
-                .cancelFriendRequest(reqId),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ProfileSkeletonLoader extends StatelessWidget {
-  const _ProfileSkeletonLoader();
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final placeholderColor = ThemeUtils.debossedSurfaceColor(
-      Theme.of(context).cardColor,
-      isDark,
-    );
-
-    Widget bar({double? width, double height = 14}) {
-      return Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          color: placeholderColor,
-          borderRadius: AppRadius.pillRadius,
-        ),
-      );
-    }
-
-    return ShimmerEffect(
+    return NetworkGuardWrapper(
+      requiresInternet: !bundle.profile.isGuest,
+      hasCachedData: true,
+      onRetry: () =>
+          ref.read(profileNotifierProvider.notifier).refreshProfile(),
       child: Column(
         children: [
-          SoftCard(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 74,
-                      height: 74,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: placeholderColor,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          bar(width: 140, height: 18),
-                          const SizedBox(height: 10),
-                          bar(width: 190, height: 12),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                bar(height: 10),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: NeuSurface(
-                        depth: NeuDepth.inset,
-                        height: 56,
-                        borderRadius: AppRadius.wellRadius,
-                        child: const SizedBox.shrink(),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: NeuSurface(
-                        depth: NeuDepth.inset,
-                        height: 56,
-                        borderRadius: AppRadius.wellRadius,
-                        child: const SizedBox.shrink(),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+          if (hasVisibleDuels) ...[
+            PageEntranceTransition(
+              animationController: animationController,
+              index: 2,
+              child: DuelsSectionCard(
+                duels: bundle.duels,
+                currentUid: bundle.profile.uid,
+                onRespondDuel: (duelId, accept) => ref
+                    .read(profileNotifierProvider.notifier)
+                    .respondToDuel(duelId: duelId, accept: accept),
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          SoftCard(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                bar(width: 160, height: 16),
-                const SizedBox(height: 16),
-                bar(height: 44),
-                const SizedBox(height: 12),
-                bar(height: 10),
-              ],
+            const SizedBox(height: 16),
+          ],
+          PageEntranceTransition(
+            animationController: animationController,
+            index: hasVisibleDuels ? 3 : 2,
+            child: LeaderboardSectionCard(
+              entries: topTen,
+              friends: bundle.rivalsLeaderboard
+                  .where((e) => !e.isCurrentUser)
+                  .toList(),
+              currentUserOutsideTopTen: outsideTopTen,
+              selectedTab: selectedTab,
+              onTabChanged: (index) => ref
+                  .read(profileNotifierProvider.notifier)
+                  .selectLeaderboardTab(index),
+              isGuest: bundle.profile.isGuest,
+              isCloudSynced: bundle.isCloudSynced,
+              onSignInTap: onSignInTap,
+              currentUserProfile: bundle.profile,
+              cheeredTodayUids: bundle.cheeredTodayUids,
+              rivalUids: bundle.rivalsLeaderboard.map((e) => e.uid).toSet(),
+              duels: bundle.duels,
+              friendRequests: bundle.friendRequests,
+              onAddRivalByCode: (code) => ref
+                  .read(profileNotifierProvider.notifier)
+                  .addRivalByCodeWithError(code),
+              onAddRivalByUid: (uid) =>
+                  ref.read(profileNotifierProvider.notifier).addRivalByUid(uid),
+              onRemoveRival: (uid) =>
+                  ref.read(profileNotifierProvider.notifier).removeRival(uid),
+              onSendCheer: (uid) =>
+                  ref.read(profileNotifierProvider.notifier).sendCheer(uid),
+              onChallengeDuel: (uid, name) => ref
+                  .read(profileNotifierProvider.notifier)
+                  .createDuel(opponentUid: uid, opponentName: name),
+              onSendFriendRequest: (code) => ref
+                  .read(profileNotifierProvider.notifier)
+                  .sendFriendRequestWithError(code),
+              onRespondToFriendRequest: (reqId, accept) => ref
+                  .read(profileNotifierProvider.notifier)
+                  .respondToFriendRequest(requestId: reqId, accept: accept),
+              onCancelFriendRequest: (reqId) => ref
+                  .read(profileNotifierProvider.notifier)
+                  .cancelFriendRequest(reqId),
             ),
           ),
         ],

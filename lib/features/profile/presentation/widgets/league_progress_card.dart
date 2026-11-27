@@ -3,7 +3,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../data/datasources/profile_score_calculator.dart';
@@ -44,7 +47,7 @@ class LeagueProgressCard extends StatelessWidget {
 
     return SoftCard(
       padding: const EdgeInsets.all(18),
-      onTap: onTapLeague,
+      onTap: onTapLeague?.throttle(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -215,13 +218,13 @@ class LeagueProgressCard extends StatelessWidget {
                 label:
                     '${l10n.xpBreakdownPerfect}: +${breakdown.perfectBonusXp}',
                 icon: Icons.verified_rounded,
-                color: const Color(0xFF10B981),
+                color: context.appColors.success,
               ),
               NeuChip(
                 label:
                     '${l10n.xpBreakdownStreak(breakdown.currentMultiplier.toStringAsFixed(1))}: +${breakdown.streakMultiplierBonusXp}',
                 icon: Icons.local_fire_department_rounded,
-                color: const Color(0xFFFF6D00),
+                color: AppColors.streakFlame,
               ),
             ],
           ),

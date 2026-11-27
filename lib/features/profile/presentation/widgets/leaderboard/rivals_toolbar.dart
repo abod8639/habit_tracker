@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,7 +49,7 @@ class RivalsToolbar extends StatelessWidget {
                   behavior: SnackBarBehavior.floating,
                 ),
               );
-            },
+            }.throttle(),
           ),
         if (onRequestsTap != null)
           _ToolbarActionPill(
@@ -60,10 +62,10 @@ class RivalsToolbar extends StatelessWidget {
                 ? Icons.mark_email_unread_rounded
                 : Icons.people_alt_rounded,
             color: pendingRequestsCount > 0
-                ? const Color(0xFFEF4444)
+                ? context.appColors.danger
                 : colorScheme.onSurfaceVariant,
             depth: NeuDepth.raised,
-            onTap: onRequestsTap!,
+            onTap: onRequestsTap!.throttle(),
           ),
       ],
     );

@@ -3,14 +3,17 @@ import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_pill_toggle.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../data/datasources/profile_score_calculator.dart';
 import '../../domain/entities/badge_entity.dart';
 import '../../domain/entities/profile_customization.dart';
+import '../helpers/profile_customization_visuals.dart';
 import 'profile_ui_helpers.dart';
 
 class BadgesSectionCard extends StatefulWidget {
@@ -34,7 +37,7 @@ class BadgesSectionCard extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       builder: (sheetContext) => DraggableScrollableSheet(
         initialChildSize: 0.78,
         minChildSize: 0.45,
@@ -102,7 +105,7 @@ class BadgesSectionCard extends StatefulWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         child: Container(
           constraints: const BoxConstraints(maxWidth: 360),
           padding: const EdgeInsets.all(24),
@@ -120,9 +123,10 @@ class BadgesSectionCard extends StatefulWidget {
             ),
             boxShadow: AppShadows.softCard(isDark: isDark),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
               SvgBadgeEmblem(
                 svgPath: meta.svgPath,
                 accentColor: rarityColor,
@@ -154,7 +158,7 @@ class BadgesSectionCard extends StatefulWidget {
                         ? 'assets/svg/badges/badge_perfect_day.svg'
                         : ProfileUiHelpers.lockSvg,
                     color: badge.isUnlocked
-                        ? const Color(0xFF10B981)
+                        ? dialogContext.appColors.success
                         : theme.colorScheme.onSurfaceVariant,
                     iconSize: 14,
                   ),
@@ -222,7 +226,7 @@ class BadgesSectionCard extends StatefulWidget {
                         SvgNeuPill(
                           label: l10n.questRewardXpLabel(rewardXp),
                           svgPath: ProfileUiHelpers.lightningSvg,
-                          color: const Color(0xFFF59E0B),
+                          color: dialogContext.appColors.warning,
                           iconSize: 13,
                         ),
                         if (unlockedFrame != null)
@@ -234,7 +238,9 @@ class BadgesSectionCard extends StatefulWidget {
                               ),
                             ),
                             svgPath: unlockedFrame.svgPath,
-                            color: unlockedFrame.glowColor,
+                            color: ProfileCustomizationVisuals.frameGlowColor(
+                              unlockedFrame.id,
+                            ),
                             iconSize: 15,
                           ),
                       ],
@@ -259,6 +265,7 @@ class BadgesSectionCard extends StatefulWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
@@ -308,7 +315,7 @@ class BadgesSectionCard extends StatefulWidget {
 
 class _BadgesSectionCardState extends State<BadgesSectionCard> {
   static const int _previewLimit = 10;
-  static const Color _accentColor = Color(0xFFA855F7);
+  static const Color _accentColor = AppColors.epicPurple;
 
   int _filterIndex = 0;
 
@@ -616,7 +623,7 @@ class _MoreBadgesTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = S.of(context);
-    const Color accentColor = Color(0xFFA855F7);
+    const Color accentColor = AppColors.epicPurple;
 
     return NeuSurface(
       depth: NeuDepth.raised,

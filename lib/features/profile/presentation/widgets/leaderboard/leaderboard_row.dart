@@ -1,7 +1,10 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../domain/entities/leaderboard_entry_entity.dart';
@@ -36,9 +39,9 @@ class LeaderboardRow extends StatelessWidget {
 
     final int score = showWeeklyScore ? entry.weeklyXp : entry.totalXp;
     final Color? medalColor = switch (entry.rank) {
-      1 => const Color(0xFFF59E0B),
-      2 => const Color(0xFF94A3B8),
-      3 => const Color(0xFFCD7F32),
+      1 => AppColors.medalGold,
+      2 => AppColors.medalSilver,
+      3 => AppColors.medalBronze,
       _ => null,
     };
     final String? medalSvg = switch (entry.rank) {
@@ -58,10 +61,10 @@ class LeaderboardRow extends StatelessWidget {
     final int levelPct = (entry.levelProgress * 100).round();
     final int scorePct = (competitionProgress * 100).round();
 
-    const Color promoEmerald = Color(0xFF10B981);
+    final Color promoEmerald = context.appColors.success;
 
     return InkWell(
-      onTap: onTap,
+      onTap: onTap?.throttle(),
       borderRadius: AppRadius.wellRadius,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

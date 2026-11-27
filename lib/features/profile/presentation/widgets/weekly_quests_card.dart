@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/weekly_quest_entity.dart';
@@ -18,8 +19,11 @@ class WeeklyQuestsCard extends StatelessWidget {
     if (quests.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final appColors = context.appColors;
     final l10n = S.of(context);
-    const Color accentColor = Color(0xFF06B6D4);
+    final Color accentColor = appColors.info;
+    final Color successColor = appColors.success;
+    final Color warningColor = appColors.warning;
     final int doneCount = quests.where((q) => q.isCompleted).length;
 
     return SoftCard(
@@ -33,16 +37,14 @@ class WeeklyQuestsCard extends StatelessWidget {
             title: l10n.weeklyQuestsTitle,
             trailing: NeuChip(
               label: l10n.weeklyQuestsProgress(doneCount, quests.length),
-              color: doneCount == quests.length
-                  ? const Color(0xFF10B981)
-                  : accentColor,
+              color: doneCount == quests.length ? successColor : accentColor,
             ),
           ),
           Column(
             children: quests.map((quest) {
               final meta = ProfileUiHelpers.questMeta(context, quest.id);
               final Color itemColor = quest.isCompleted
-                  ? const Color(0xFF10B981)
+                  ? successColor
                   : accentColor;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -61,7 +63,7 @@ class WeeklyQuestsCard extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            width:  40,
+                            width: 40,
                             height: 40,
                             padding: const EdgeInsets.all(5),
                             decoration: BoxDecoration(
@@ -97,9 +99,9 @@ class WeeklyQuestsCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           if (quest.isCompleted)
-                            const Icon(
+                            Icon(
                               Icons.check_circle_rounded,
-                              color: Color(0xFF10B981),
+                              color: successColor,
                               size: 20,
                             )
                           else
@@ -119,7 +121,7 @@ class WeeklyQuestsCard extends StatelessWidget {
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFFF59E0B),
+                                      color: warningColor,
                                     ),
                                   ),
                               ],
@@ -156,7 +158,7 @@ class WeeklyQuestsCard extends StatelessWidget {
                     l10n.weeklyQuestsAllRewardHint,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: doneCount == quests.length
-                          ? const Color(0xFF10B981)
+                          ? successColor
                           : colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                     ),

@@ -4,9 +4,12 @@ import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/badge_entity.dart';
@@ -44,38 +47,39 @@ class StreakSectionCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Row(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
-                    Flexible(
-                      child: Text(
-                        l10n.streakSectionTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
+                    Text(
+                      l10n.streakSectionTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     SvgNeuPill(
                       label: l10n.streakDayShort(currentStreak),
                       svgPath: ProfileUiHelpers.flameSvg,
-                      color: const Color(0xFFFF6D00),
+                      color: AppColors.streakFlame,
                       iconSize: 14,
                     ),
-                    if (bestStreak != null && bestStreak! > currentStreak) ...[
-                      const SizedBox(width: 6),
+                    if (bestStreak != null && bestStreak! > currentStreak)
                       NeuChip(
-                        label: '${l10n.profileBestStreak}: ${l10n.streakDayShort(bestStreak!)}',
-                        color: const Color(0xFF10B981),
+                        label:
+                            '${l10n.profileBestStreak}: ${l10n.streakDayShort(bestStreak!)}',
+                        color: context.appColors.success,
                       ),
-                    ],
                   ],
                 ),
               ),
               TextButton(
-                onPressed: () => context.push(AppRoutes.streak),
+                onPressed: () {
+                  context.push(AppRoutes.streak);
+                }.throttle(),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -188,12 +192,12 @@ class StreakSectionCard extends StatelessWidget {
     final String description = item.isSecretDistant
         ? l10n.streakMysteryDesc
         : meta.description;
-    const Color flameOrange = Color(0xFFFF6D00);
+    const Color flameOrange = AppColors.streakFlame;
 
     showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         child: Container(
           constraints: const BoxConstraints(maxWidth: 360),
           padding: const EdgeInsets.all(24),
@@ -205,41 +209,42 @@ class StreakSectionCard extends StatelessWidget {
             ),
             border: Border.all(
               color: milestone.isUnlocked
-                  ? const Color(0xFFF59E0B).withValues(alpha: 0.55)
+                  ? AppColors.warningDark.withValues(alpha: 0.55)
                   : ThemeUtils.subtleBorderColor(isDark),
               width: 1.4,
             ),
             boxShadow: AppShadows.softCard(isDark: isDark),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              RedditStreakMedallion(
-                svgPath: meta.svgPath,
-                size: 108,
-                isUnlocked: milestone.isUnlocked,
-                isNextTarget: item.isNextTarget,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RedditStreakMedallion(
+                  svgPath: meta.svgPath,
+                  size: 108,
+                  isUnlocked: milestone.isUnlocked,
+                  isNextTarget: item.isNextTarget,
                 ),
-              ),
-              const SizedBox(height: 8),
-              if (item.isNextTarget)
-                NeuChip(
-                  label: l10n.streakNextMilestone,
-                  color: flameOrange,
-                )
-              else if (milestone.isUnlocked)
-                SvgNeuPill(
-                  label: l10n.badgeUnlockedStatus,
-                  svgPath: 'assets/svg/badges/badge_perfect_day.svg',
-                  color: const Color(0xFF10B981),
-                )
+                const SizedBox(height: 16),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (item.isNextTarget)
+                  NeuChip(
+                    label: l10n.streakNextMilestone,
+                    color: flameOrange,
+                  )
+                else if (milestone.isUnlocked)
+                  SvgNeuPill(
+                    label: l10n.badgeUnlockedStatus,
+                    svgPath: 'assets/svg/badges/badge_perfect_day.svg',
+                    color: dialogContext.appColors.success,
+                  )
               else
                 SvgNeuPill(
                   label: l10n.badgeLockedStatus,
@@ -303,6 +308,7 @@ class StreakSectionCard extends StatelessWidget {
               ),
             ],
           ),
+          ),
         ),
       ),
     );
@@ -350,7 +356,7 @@ class _StreakCarouselItem extends StatelessWidget {
     final l10n = S.of(context);
     final milestone = item.milestone;
     final meta = ProfileUiHelpers.badgeMeta(context, milestone.id);
-    const Color flameOrange = Color(0xFFFF5722);
+    const Color flameOrange = AppColors.streakEmber;
 
     final String label = item.isSecretDistant
         ? l10n.streakMysteryTitle

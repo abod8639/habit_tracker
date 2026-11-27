@@ -2,7 +2,10 @@ import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/rival_duel_entity.dart';
@@ -26,18 +29,29 @@ class DuelsSectionCard extends StatefulWidget {
 
 class _DuelsSectionCardState extends State<DuelsSectionCard> {
   final Set<String> _respondingDuelIds = {};
+  final ClickThrottler _throttler = ClickThrottler();
+
+  @override
+  void dispose() {
+    _throttler.dispose();
+    super.dispose();
+  }
 
   Future<void> _handleRespond(String duelId, bool accept) async {
-    final handler = widget.onRespondDuel;
-    if (handler == null || _respondingDuelIds.contains(duelId)) return;
-    setState(() => _respondingDuelIds.add(duelId));
-    try {
-      await handler(duelId, accept);
-    } finally {
+    await _throttler.runAsync(() async {
+      final handler = widget.onRespondDuel;
+      if (handler == null || _respondingDuelIds.contains(duelId)) return;
       if (mounted) {
-        setState(() => _respondingDuelIds.remove(duelId));
+        setState(() => _respondingDuelIds.add(duelId));
       }
-    }
+      try {
+        await handler(duelId, accept);
+      } finally {
+        if (mounted) {
+          setState(() => _respondingDuelIds.remove(duelId));
+        }
+      }
+    });
   }
 
   @override
@@ -49,8 +63,9 @@ class _DuelsSectionCardState extends State<DuelsSectionCard> {
 
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final appColors = context.appColors;
     final l10n = S.of(context);
-    const Color duelAccent = Color(0xFFEC4899);
+    const Color duelAccent = AppColors.duelPink;
 
     return SoftCard(
       padding: const EdgeInsets.all(18),
@@ -82,9 +97,7 @@ class _DuelsSectionCardState extends State<DuelsSectionCard> {
                 DuelStatus.declined => l10n.duelStatusDeclined,
               };
               final Color statusColor = duel.status == DuelStatus.active
-                  ? (view.isLeading
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFFF59E0B))
+                  ? (view.isLeading ? appColors.success : appColors.warning)
                   : duelAccent;
 
               return Padding(
@@ -133,6 +146,8 @@ class _DuelsSectionCardState extends State<DuelsSectionCard> {
                                                   : l10n.duelTrailingStatus(
                                                       diff,
                                                     ))),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                     fontWeight: FontWeight.w600,
@@ -141,6 +156,7 @@ class _DuelsSectionCardState extends State<DuelsSectionCard> {
                               ],
                             ),
                           ),
+                          const SizedBox(width: 8),
                           NeuChip(label: statusLabel, color: statusColor),
                         ],
                       ),
@@ -148,18 +164,27 @@ class _DuelsSectionCardState extends State<DuelsSectionCard> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            '${view.myWeeklyXp} XP',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.primary,
+                          Flexible(
+                            child: Text(
+                              '${view.myWeeklyXp} XP',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.primary,
+                              ),
                             ),
                           ),
-                          Text(
-                            '${view.opponentWeeklyXp} XP',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: duelAccent,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              '${view.opponentWeeklyXp} XP',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: duelAccent,
+                              ),
                             ),
                           ),
                         ],
@@ -189,7 +214,7 @@ class _DuelsSectionCardState extends State<DuelsSectionCard> {
                               child: NeumorphicButton(
                                 text: l10n.duelAccept,
                                 height: 38,
-                                accentColor: const Color(0xFF10B981),
+                                accentColor: appColors.success,
                                 isLoading: isBusy,
                                 onPressed: isBusy
                                     ? null

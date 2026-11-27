@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'badge_entity.dart';
 import 'league_tier.dart';
 import 'user_profile_entity.dart';
@@ -6,12 +5,10 @@ import 'user_profile_entity.dart';
 class ProfileTitleSpec {
   final String id;
   final String svgPath;
-  final Color color;
 
   const ProfileTitleSpec({
     required this.id,
     required this.svgPath,
-    required this.color,
   });
 }
 
@@ -29,8 +26,6 @@ class AvatarFrameSpec {
   final int requiredQuestsCount;
   final BadgeRarity rarity;
   final int tierOrder;
-  final List<Color> gradientColors;
-  final Color glowColor;
   final String svgPath;
 
   const AvatarFrameSpec({
@@ -41,8 +36,6 @@ class AvatarFrameSpec {
     this.requiredQuestsCount = 0,
     this.rarity = BadgeRarity.common,
     this.tierOrder = 10,
-    required this.gradientColors,
-    required this.glowColor,
     required this.svgPath,
   });
 
@@ -60,62 +53,50 @@ abstract final class ProfileCustomization {
     ProfileTitleSpec(
       id: 'rookie',
       svgPath: 'assets/svg/badges/badge_first_step.svg',
-      color: Color(0xFF10B981),
     ),
     ProfileTitleSpec(
       id: 'habit_builder',
       svgPath: 'assets/svg/badges/badge_active_14.svg',
-      color: Color(0xFF3B82F6),
     ),
     ProfileTitleSpec(
       id: 'streak_warrior',
       svgPath: 'assets/svg/badges/badge_streak_7.svg',
-      color: Color(0xFFFF6D00),
     ),
     ProfileTitleSpec(
       id: 'perfectionist',
       svgPath: 'assets/svg/badges/badge_perfect_week.svg',
-      color: Color(0xFF06B6D4),
     ),
     ProfileTitleSpec(
       id: 'weekly_titan',
       svgPath: 'assets/svg/badges/badge_weekly_champ.svg',
-      color: Color(0xFFF59E0B),
     ),
     ProfileTitleSpec(
       id: 'social_beacon',
       svgPath: 'assets/svg/badges/badge_social_beacon.svg',
-      color: Color(0xFFFB923C),
     ),
     ProfileTitleSpec(
       id: 'diamond_elite',
       svgPath: 'assets/svg/badges/league_diamond.svg',
-      color: Color(0xFF8B5CF6),
     ),
     ProfileTitleSpec(
       id: 'century_legend',
       svgPath: 'assets/svg/badges/badge_xp_master.svg',
-      color: Color(0xFFEC4899),
     ),
     ProfileTitleSpec(
       id: 'active_centurion',
       svgPath: 'assets/svg/badges/badge_active_100.svg',
-      color: Color(0xFF7C3AED),
     ),
     ProfileTitleSpec(
       id: 'perfect_sovereign',
       svgPath: 'assets/svg/badges/badge_perfect_30.svg',
-      color: Color(0xFFD97706),
     ),
     ProfileTitleSpec(
       id: 'xp_titan',
       svgPath: 'assets/svg/badges/badge_xp_titan.svg',
-      color: Color(0xFFF43F5E),
     ),
     ProfileTitleSpec(
       id: 'unbreakable',
       svgPath: 'assets/svg/badges/badge_streak_100.svg',
-      color: Color(0xFFEF4444),
     ),
   ];
 
@@ -126,8 +107,6 @@ abstract final class ProfileCustomization {
       unlockSource: FrameUnlockSource.level,
       rarity: BadgeRarity.common,
       tierOrder: 10,
-      gradientColors: [Color(0xFF94A3B8), Color(0xFF64748B)],
-      glowColor: Color(0xFF94A3B8),
       svgPath: 'assets/svg/frames/frame_classic.svg',
     ),
     AvatarFrameSpec(
@@ -136,8 +115,6 @@ abstract final class ProfileCustomization {
       unlockSource: FrameUnlockSource.level,
       rarity: BadgeRarity.common,
       tierOrder: 20,
-      gradientColors: [Color(0xFFFBCFE8), Color(0xFFF472B6)],
-      glowColor: Color(0xFFF472B6),
       svgPath: 'assets/svg/frames/frame_bunny_ribbon.svg',
     ),
     AvatarFrameSpec(
@@ -146,8 +123,6 @@ abstract final class ProfileCustomization {
       requiredBadgeId: 'streak_3',
       rarity: BadgeRarity.common,
       tierOrder: 25,
-      gradientColors: [Color(0xFFFACC15), Color(0xFFEA580C)],
-      glowColor: Color(0xFFF97316),
       svgPath: 'assets/svg/frames/frame_ignite_spark.svg',
     ),
     AvatarFrameSpec(
@@ -156,8 +131,6 @@ abstract final class ProfileCustomization {
       unlockSource: FrameUnlockSource.level,
       rarity: BadgeRarity.common,
       tierOrder: 30,
-      gradientColors: [Color(0xFF10B981), Color(0xFF06B6D4)],
-      glowColor: Color(0xFF10B981),
       svgPath: 'assets/svg/frames/frame_emerald_aura.svg',
     ),
     AvatarFrameSpec(
@@ -166,8 +139,6 @@ abstract final class ProfileCustomization {
       requiredBadgeId: 'streak_7',
       rarity: BadgeRarity.rare,
       tierOrder: 35,
-      gradientColors: [Color(0xFFBEF264), Color(0xFF16A34A)],
-      glowColor: Color(0xFF22C55E),
       svgPath: 'assets/svg/frames/frame_momentum_surge.svg',
     ),
     AvatarFrameSpec(
@@ -176,8 +147,6 @@ abstract final class ProfileCustomization {
       unlockSource: FrameUnlockSource.level,
       rarity: BadgeRarity.rare,
       tierOrder: 40,
-      gradientColors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
-      glowColor: Color(0xFFF59E0B),
       svgPath: 'assets/svg/frames/frame_ember_claws.svg',
     ),
     AvatarFrameSpec(
@@ -186,8 +155,6 @@ abstract final class ProfileCustomization {
       requiredBadgeId: 'social_beacon',
       rarity: BadgeRarity.rare,
       tierOrder: 45,
-      gradientColors: [Color(0xFFF59E0B), Color(0xFF0EA5E9)],
-      glowColor: Color(0xFF0EA5E9),
       svgPath: 'assets/svg/frames/frame_shield_resolve.svg',
     ),
     AvatarFrameSpec(
@@ -196,8 +163,6 @@ abstract final class ProfileCustomization {
       unlockSource: FrameUnlockSource.level,
       rarity: BadgeRarity.rare,
       tierOrder: 50,
-      gradientColors: [Color(0xFF3B82F6), Color(0xFF6366F1)],
-      glowColor: Color(0xFF3B82F6),
       svgPath: 'assets/svg/frames/frame_royal_cobalt.svg',
     ),
     AvatarFrameSpec(
@@ -206,8 +171,6 @@ abstract final class ProfileCustomization {
       requiredQuestsCount: 6,
       rarity: BadgeRarity.rare,
       tierOrder: 55,
-      gradientColors: [Color(0xFFB45309), Color(0xFFA855F7)],
-      glowColor: Color(0xFFA855F7),
       svgPath: 'assets/svg/frames/frame_routine_clockwork.svg',
     ),
     AvatarFrameSpec(
@@ -216,8 +179,6 @@ abstract final class ProfileCustomization {
       requiredBadgeId: 'active_30',
       rarity: BadgeRarity.rare,
       tierOrder: 60,
-      gradientColors: [Color(0xFF22D3EE), Color(0xFF2563EB)],
-      glowColor: Color(0xFF06B6D4),
       svgPath: 'assets/svg/frames/frame_focus_prism.svg',
     ),
     AvatarFrameSpec(
@@ -226,8 +187,6 @@ abstract final class ProfileCustomization {
       unlockSource: FrameUnlockSource.level,
       rarity: BadgeRarity.epic,
       tierOrder: 65,
-      gradientColors: [Color(0xFFA855F7), Color(0xFFEC4899)],
-      glowColor: Color(0xFFA855F7),
       svgPath: 'assets/svg/frames/frame_cosmic_swirl.svg',
     ),
     AvatarFrameSpec(
@@ -236,8 +195,6 @@ abstract final class ProfileCustomization {
       requiredBadgeId: 'perfect_14',
       rarity: BadgeRarity.epic,
       tierOrder: 75,
-      gradientColors: [Color(0xFF6366F1), Color(0xFF38BDF8)],
-      glowColor: Color(0xFF6366F1),
       svgPath: 'assets/svg/frames/frame_mastery_seals.svg',
     ),
     AvatarFrameSpec(
@@ -246,8 +203,6 @@ abstract final class ProfileCustomization {
       requiredBadgeId: 'streak_30',
       rarity: BadgeRarity.epic,
       tierOrder: 85,
-      gradientColors: [Color(0xFF94A3B8), Color(0xFF06B6D4)],
-      glowColor: Color(0xFF22D3EE),
       svgPath: 'assets/svg/frames/frame_willpower_blades.svg',
     ),
     AvatarFrameSpec(
@@ -256,8 +211,6 @@ abstract final class ProfileCustomization {
       unlockSource: FrameUnlockSource.level,
       rarity: BadgeRarity.legendary,
       tierOrder: 90,
-      gradientColors: [Color(0xFFFACC15), Color(0xFF06B6D4), Color(0xFFA855F7)],
-      glowColor: Color(0xFFFACC15),
       svgPath: 'assets/svg/frames/frame_celestial_crown.svg',
     ),
     AvatarFrameSpec(
@@ -266,8 +219,6 @@ abstract final class ProfileCustomization {
       requiredBadgeId: 'xp_titan',
       rarity: BadgeRarity.legendary,
       tierOrder: 100,
-      gradientColors: [Color(0xFFF472B6), Color(0xFF2DD4BF)],
-      glowColor: Color(0xFF2DD4BF),
       svgPath: 'assets/svg/frames/frame_apex_horizon.svg',
     ),
     AvatarFrameSpec(
@@ -276,8 +227,6 @@ abstract final class ProfileCustomization {
       requiredBadgeId: 'streak_100',
       rarity: BadgeRarity.legendary,
       tierOrder: 110,
-      gradientColors: [Color(0xFFFACC15), Color(0xFFDC2626)],
-      glowColor: Color(0xFFFACC15),
       svgPath: 'assets/svg/frames/frame_legend_crest.svg',
     ),
   ];
@@ -469,9 +418,6 @@ abstract final class ProfileCustomization {
     return best;
   }
 
-  /// Resolves the active avatar frame when only [level] is known (e.g. peers on
-  /// leaderboard): when [trustEquippedId] is true, any valid [equippedFrameId]
-  /// is honored even if it is an achievement-unlocked frame.
   static AvatarFrameSpec resolveFrame(
     String? equippedFrameId,
     int level, {
@@ -489,9 +435,6 @@ abstract final class ProfileCustomization {
     return highestUnlockedFrameForLevel(level);
   }
 
-  /// Resolves the active avatar frame against the full [profile], auto-selecting
-  /// the highest-tier unlocked frame across levels and achievements when
-  /// [equippedFrameId] is null.
   static AvatarFrameSpec resolveFrameForProfile(
     UserProfileEntity profile, {
     String? overrideFrameId,

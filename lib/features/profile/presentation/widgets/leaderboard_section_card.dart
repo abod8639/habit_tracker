@@ -4,7 +4,9 @@ import 'package:habit_tracker/core/components/neumorphic_button.dart';
 import 'package:habit_tracker/core/components/neumorphic_pill_toggle.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/friend_request_entity.dart';
@@ -103,7 +105,7 @@ class LeaderboardSectionCard extends StatelessWidget {
         children: [
           SvgSectionHeader(
             svgPath: 'assets/svg/badges/badge_weekly_champ.svg',
-            accentColor: const Color(0xFFF59E0B),
+            accentColor: context.appColors.warning,
             title: l10n.leaderboardTopTenTitle,
             trailing: Wrap(
               spacing: 6,
@@ -111,7 +113,7 @@ class LeaderboardSectionCard extends StatelessWidget {
               children: [
                 NeuChip(
                   label: l10n.leaderboardTopTenBadge,
-                  color: const Color(0xFFF59E0B),
+                  color: context.appColors.warning,
                 ),
                 NeuChip(
                   label: isCloudSynced
@@ -121,7 +123,7 @@ class LeaderboardSectionCard extends StatelessWidget {
                       ? Icons.cloud_done_rounded
                       : Icons.offline_bolt_rounded,
                   color: isCloudSynced
-                      ? const Color(0xFF10B981)
+                      ? context.appColors.success
                       : colorScheme.onSurfaceVariant,
                 ),
               ],
@@ -166,7 +168,7 @@ class LeaderboardSectionCard extends StatelessWidget {
                     NeumorphicButton(
                       text: l10n.loginToAccount,
                       height: 42,
-                      onPressed: onSignInTap,
+                      onPressed: onSignInTap?.throttle(),
                     ),
                   ],
                 ],
@@ -274,7 +276,9 @@ class LeaderboardSectionCard extends StatelessWidget {
                         leaderScore: leaderScore,
                         inPromotionZone: showPromotionZone && entry.rank <= 3,
                         isRival: rivalUids.contains(entry.uid),
-                        onTap: () => _openCompetitorPreview(context, entry),
+                        onTap: () {
+                          _openCompetitorPreview(context, entry);
+                        }.throttle(),
                       ),
                     ),
                   )

@@ -2,9 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/user_profile_entity.dart';
@@ -72,7 +74,7 @@ class ShareProfileCardDialog extends StatelessWidget {
     );
 
     return Dialog(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 370),
         padding: const EdgeInsets.all(22),
@@ -227,7 +229,11 @@ class ShareProfileCardDialog extends StatelessWidget {
                       text: l10n.close,
                       isPrimary: false,
                       height: 44,
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () {
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        }
+                      }.throttle(),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -236,7 +242,9 @@ class ShareProfileCardDialog extends StatelessWidget {
                       text: l10n.profileShareCopySummary,
                       icon: Icons.copy_rounded,
                       height: 44,
-                      onPressed: () => _copySummary(context),
+                      onPressed: () {
+                        _copySummary(context);
+                      }.throttle(),
                     ),
                   ),
                 ],

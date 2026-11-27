@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_switch.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,9 +62,8 @@ class CustomizationPrivacyCard extends StatelessWidget {
       );
     }
 
-    final Color statusColor = isPrivate
-        ? const Color(0xFFF59E0B)
-        : const Color(0xFF10B981);
+    final appColors = context.appColors;
+    final Color statusColor = isPrivate ? appColors.warning : appColors.success;
 
     return NeuSurface(
       borderRadius: AppRadius.cardRadius,
@@ -102,7 +102,7 @@ class CustomizationPrivacyCard extends StatelessWidget {
           const SizedBox(width: 8),
           NeumorphicSwitch(
             value: isPrivate,
-            activeColor: const Color(0xFFF59E0B),
+            activeColor: appColors.warning,
             onChanged: onChanged,
           ),
         ],

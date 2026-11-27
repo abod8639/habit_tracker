@@ -1,10 +1,14 @@
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:habit_tracker/core/components/app_confirmation_dialog.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../domain/entities/friend_request_entity.dart';
@@ -270,82 +274,15 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
   }
 
   Future<bool?> _confirmUnfriendDialog(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final l10n = S.of(context);
-
-    return showDialog<bool>(
+    return AppConfirmationDialog.show(
       context: context,
-      builder: (dialogCtx) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 360),
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.dialogRadius,
-            gradient: ThemeUtils.softGradient(
-              baseColor: theme.cardColor,
-              isDark: isDark,
-            ),
-            boxShadow: AppShadows.softCard(isDark: isDark),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFFEF4444).withValues(alpha: 0.16),
-                ),
-                child: const Icon(
-                  Icons.person_remove_rounded,
-                  color: Color(0xFFEF4444),
-                  size: 26,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.unfriendConfirmTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.unfriendConfirmMessage(widget.entry.displayName),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: NeumorphicButton(
-                      text: MaterialLocalizations.of(dialogCtx).cancelButtonLabel,
-                      height: 40,
-                      isPrimary: false,
-                      onPressed: () => Navigator.of(dialogCtx).pop(false),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: NeumorphicButton(
-                      text: l10n.unfriendButton,
-                      height: 40,
-                      accentColor: const Color(0xFFEF4444),
-                      onPressed: () => Navigator.of(dialogCtx).pop(true),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+      title: l10n.unfriendConfirmTitle,
+      message: l10n.unfriendConfirmMessage(widget.entry.displayName),
+      icon: Icons.person_remove_rounded,
+      confirmText: l10n.unfriendButton,
+      cancelText: MaterialLocalizations.of(context).cancelButtonLabel,
+      isDestructive: true,
     );
   }
 
@@ -372,7 +309,7 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
     };
 
     return Dialog(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 380),
@@ -451,7 +388,7 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                     NeuChip(
                       label: l10n.cheersCountLabel(_cheerCount),
                       icon: Icons.local_fire_department_rounded,
-                      color: const Color(0xFFFF6D00),
+                      color: AppColors.streakFlame,
                     ),
                 ],
               ),
@@ -533,12 +470,13 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                                   child: NeumorphicButton(
                                     text: l10n.friendRequestAccept,
                                     height: 36,
-                                    accentColor: const Color(0xFF10B981),
+                                    accentColor: context.appColors.success,
                                     isLoading: _isSendingSocial,
                                     onPressed: _isSendingSocial
                                         ? null
-                                        : () =>
-                                              _handleRespondFriendRequest(true),
+                                        : (() => _handleRespondFriendRequest(
+                                            true,
+                                          )).throttleAsync(),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -549,9 +487,9 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                                     isPrimary: false,
                                     onPressed: _isSendingSocial
                                         ? null
-                                        : () => _handleRespondFriendRequest(
+                                        : (() => _handleRespondFriendRequest(
                                             false,
-                                          ),
+                                          )).throttleAsync(),
                                   ),
                                 ),
                               ],
@@ -560,18 +498,18 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                             NeuChip(
                               label: l10n.friendRequestPendingBadge,
                               icon: Icons.schedule_rounded,
-                              color: const Color(0xFFF59E0B),
+                              color: context.appColors.warning,
                             )
                         else if (widget.onSendFriendRequest != null)
                           NeumorphicButton(
                             text: l10n.friendRequestSend,
                             icon: Icons.person_add_alt_1_rounded,
                             height: 38,
-                            accentColor: const Color(0xFF10B981),
+                            accentColor: context.appColors.success,
                             isLoading: _isSendingSocial,
                             onPressed: _isSendingSocial
                                 ? null
-                                : _handleSendFriendRequest,
+                                : _handleSendFriendRequest.throttleAsync(),
                           ),
                       ],
                     ],
@@ -681,7 +619,7 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                     borderRadius: AppRadius.wellRadius,
                     color: (_inlineFeedbackIsError
                             ? colorScheme.error
-                            : const Color(0xFF10B981))
+                            : context.appColors.success)
                         .withValues(alpha: 0.12),
                   ),
                   child: Text(
@@ -690,7 +628,7 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: _inlineFeedbackIsError
                           ? colorScheme.error
-                          : const Color(0xFF10B981),
+                          : context.appColors.success,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -710,12 +648,12 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                               : l10n.cheerButtonLabel,
                           icon: Icons.local_fire_department_rounded,
                           isPrimary: !_alreadyCheered,
-                          accentColor: const Color(0xFFFF6D00),
+                          accentColor: AppColors.streakFlame,
                           height: 38,
                           isLoading: _isSendingCheer,
                           onPressed: (_alreadyCheered || _isSendingCheer)
                               ? null
-                              : _handleCheer,
+                              : _handleCheer.throttleAsync(),
                         ),
                       ),
                     if (widget.onSendCheer != null &&
@@ -727,12 +665,12 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                           text: duelButtonLabel,
                           icon: Icons.flash_on_rounded,
                           isPrimary: _duelStatus == null,
-                          accentColor: const Color(0xFFEC4899),
+                          accentColor: AppColors.duelPink,
                           height: 38,
                           isLoading: _isSendingDuel,
                           onPressed: (_duelStatus != null || _isSendingDuel)
                               ? null
-                              : _handleChallengeDuel,
+                              : _handleChallengeDuel.throttleAsync(),
                         ),
                       ),
                   ],
@@ -748,14 +686,16 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                       ((!_isRival && widget.onAddRivalByUid != null) ||
                           (_isRival && widget.onRemoveRival != null)))
                     TextButton.icon(
-                      onPressed: _isSendingSocial ? null : _handleRivalToggle,
+                      onPressed: _isSendingSocial
+                          ? null
+                          : _handleRivalToggle.throttleAsync(),
                       icon: Icon(
                         _isRival
                             ? Icons.person_remove_outlined
                             : Icons.person_add_alt_1_rounded,
                         size: 16,
                         color: _isRival
-                            ? const Color(0xFFEF4444)
+                            ? context.appColors.danger
                             : colorScheme.primary,
                       ),
                       label: Text(
@@ -764,13 +704,17 @@ class _CompetitorPreviewDialogState extends State<CompetitorPreviewDialog> {
                             : l10n.rivalsAddButton,
                         style: TextStyle(
                           color: _isRival
-                              ? const Color(0xFFEF4444)
+                              ? context.appColors.danger
                               : colorScheme.primary,
                         ),
                       ),
                     ),
                   TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () {
+                      if (Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop();
+                      }
+                    }.throttle(),
                     child: Text(
                       MaterialLocalizations.of(context).closeButtonLabel,
                     ),

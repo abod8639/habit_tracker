@@ -5,7 +5,10 @@ import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import 'package:habit_tracker/core/components/soft_card.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/badge_entity.dart';
@@ -49,8 +52,9 @@ class ProfileHeaderCard extends StatelessWidget {
       context,
       profile.equippedTitleId,
     );
+    final appColors = context.appColors;
     final int levelPct = (profile.levelProgress * 100).round();
-    final VoidCallback? editAction = onCustomizeTap ?? onEditNameTap;
+    final VoidCallback? editAction = (onCustomizeTap ?? onEditNameTap)?.throttle();
 
     return SoftCard(
       padding: const EdgeInsets.all(18),
@@ -138,7 +142,7 @@ class ProfileHeaderCard extends StatelessWidget {
                           Tooltip(
                             message: l10n.profileShareCardTooltip,
                             child: IconButton(
-                              onPressed: onShareTap,
+                              onPressed: onShareTap!.throttle(),
                               icon: Icon(
                                 Icons.share_rounded,
                                 size: 20,
@@ -179,7 +183,7 @@ class ProfileHeaderCard extends StatelessWidget {
                           NeuChip(
                             label: l10n.cheersCountLabel(profile.cheerCount),
                             icon: Icons.local_fire_department_rounded,
-                            color: const Color(0xFFFF6D00),
+                            color: AppColors.streakFlame,
                           ),
                         if (profile.isGuest)
                           NeuChip(
@@ -201,7 +205,7 @@ class ProfileHeaderCard extends StatelessWidget {
             _HeaderActionChip(
               label: l10n.profileFriendCodeLabel(profile.friendCode!),
               icon: Icons.copy_rounded,
-              color: const Color(0xFF06B6D4),
+              color: appColors.info,
               depth: NeuDepth.inset,
               onTap: () {
                 Clipboard.setData(
@@ -214,7 +218,7 @@ class ProfileHeaderCard extends StatelessWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-              },
+              }.throttle(),
             ),
           ],
           const SizedBox(height: 14),
@@ -280,15 +284,17 @@ class ProfileHeaderCard extends StatelessWidget {
               Expanded(
                 child: _ProfileMetricWell(
                   svgPath: 'assets/svg/badges/badge_xp_master.svg',
-                  accentColor: const Color(0xFFF59E0B),
+                  accentColor: appColors.warning,
                   label: l10n.profileTotalXp,
                   value: '${profile.totalXp}',
-                  onTap: () => ProfileMetricDetailsDialog.showXpDetails(
-                    context,
-                    profile: profile,
-                    leagueMeta: leagueMeta,
-                    levelPct: levelPct,
-                  ),
+                  onTap: () {
+                    ProfileMetricDetailsDialog.showXpDetails(
+                      context,
+                      profile: profile,
+                      leagueMeta: leagueMeta,
+                      levelPct: levelPct,
+                    );
+                  }.throttle(),
                 ),
               ),
               const SizedBox(width: 10),
@@ -298,7 +304,9 @@ class ProfileHeaderCard extends StatelessWidget {
                   accentColor: colorScheme.primary,
                   label: l10n.profileWeeklyXp,
                   value: '${profile.weeklyXp}',
-                  onTap: () => context.push(AppRoutes.leaderboard),
+                  onTap: () {
+                    context.push(AppRoutes.leaderboard);
+                  }.throttle(),
                 ),
               ),
             ],
@@ -309,22 +317,26 @@ class ProfileHeaderCard extends StatelessWidget {
               Expanded(
                 child: _ProfileMetricWell(
                   svgPath: ProfileUiHelpers.trophySvg,
-                  accentColor: const Color(0xFF06B6D4),
+                  accentColor: appColors.info,
                   label: l10n.profileRank,
                   value: profile.weeklyRank != null
                       ? '#${profile.weeklyRank}'
                       : '-',
-                  onTap: () => context.push(AppRoutes.leaderboard),
+                  onTap: () {
+                    context.push(AppRoutes.leaderboard);
+                  }.throttle(),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _ProfileMetricWell(
                   svgPath: ProfileUiHelpers.flameSvg,
-                  accentColor: const Color(0xFFFF9800),
+                  accentColor: AppColors.streakFlame,
                   label: l10n.profileCurrentStreak,
                   value: l10n.streakDay(profile.currentStreak),
-                  onTap: () => context.push(AppRoutes.streak),
+                  onTap: () {
+                    context.push(AppRoutes.streak);
+                  }.throttle(),
                 ),
               ),
             ],

@@ -1,9 +1,12 @@
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:habit_tracker/core/components/app_confirmation_dialog.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
-import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/friend_request_entity.dart';
@@ -46,7 +49,7 @@ class FriendRequestsSheet extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       builder: (_) => FriendRequestsSheet(
         friends: friends,
         requests: requests,
@@ -91,83 +94,18 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
     BuildContext context,
     LeaderboardEntryEntity friend,
   ) async {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    if (_processingIds.contains(friend.uid)) return;
     final l10n = S.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await AppConfirmationDialog.show(
       context: context,
-      builder: (dialogCtx) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 360),
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.dialogRadius,
-            gradient: ThemeUtils.softGradient(
-              baseColor: theme.cardColor,
-              isDark: isDark,
-            ),
-            boxShadow: AppShadows.softCard(isDark: isDark),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFFEF4444).withValues(alpha: 0.16),
-                ),
-                child: const Icon(
-                  Icons.person_remove_rounded,
-                  color: Color(0xFFEF4444),
-                  size: 26,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.unfriendConfirmTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.unfriendConfirmMessage(friend.displayName),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: NeumorphicButton(
-                      text: MaterialLocalizations.of(dialogCtx).cancelButtonLabel,
-                      height: 40,
-                      isPrimary: false,
-                      onPressed: () => Navigator.of(dialogCtx).pop(false),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: NeumorphicButton(
-                      text: l10n.unfriendButton,
-                      height: 40,
-                      accentColor: const Color(0xFFEF4444),
-                      onPressed: () => Navigator.of(dialogCtx).pop(true),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+      title: l10n.unfriendConfirmTitle,
+      message: l10n.unfriendConfirmMessage(friend.displayName),
+      icon: Icons.person_remove_rounded,
+      confirmText: l10n.unfriendButton,
+      cancelText: MaterialLocalizations.of(context).cancelButtonLabel,
+      isDestructive: true,
     );
 
     if (confirmed == true && mounted) {
@@ -246,11 +184,11 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
                     height: 38,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                      color: context.appColors.success.withValues(alpha: 0.16),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.people_alt_rounded,
-                      color: Color(0xFF10B981),
+                      color: context.appColors.success,
                       size: 20,
                     ),
                   ),
@@ -264,7 +202,11 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () {
+                      if (Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop();
+                      }
+                    }.throttle(),
                     icon: const Icon(Icons.close_rounded, size: 20),
                   ),
                 ],
@@ -292,7 +234,7 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
                       index: 1,
                       label: l10n.friendRequestsIncomingTab,
                       badgeCount: incoming.length,
-                      badgeColor: const Color(0xFFEF4444),
+                      badgeColor: context.appColors.danger,
                       theme: theme,
                       colorScheme: colorScheme,
                     ),
@@ -333,9 +275,9 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
                   child: NeumorphicButton(
                     text: l10n.rivalsAddButton,
                     icon: Icons.person_add_alt_1_rounded,
-                    accentColor: const Color(0xFF10B981),
+                    accentColor: context.appColors.success,
                     height: 44,
-                    onPressed: widget.onAddFriendTap,
+                    onPressed: widget.onAddFriendTap?.throttle(),
                   ),
                 ),
               ),
@@ -373,7 +315,7 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
                   fontWeight: FontWeight.bold,
                   fontSize: 11.5,
                   color: isSelected
-                      ? const Color(0xFF10B981)
+                      ? context.appColors.success
                       : colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -386,7 +328,9 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
                   vertical: 1.5,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF10B981) : badgeColor.withValues(alpha: 0.25),
+                  color: isSelected
+                      ? context.appColors.success
+                      : badgeColor.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -394,7 +338,9 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
                   style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white : colorScheme.onSurface,
+                    color: isSelected
+                        ? AppColors.onAccentLight
+                        : colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -547,11 +493,12 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
                   icon: Icons.person_remove_rounded,
                   height: 34,
                   isPrimary: false,
-                  accentColor: const Color(0xFFEF4444),
+                  accentColor: context.appColors.danger,
                   isLoading: isProcessing,
                   onPressed: isProcessing
                       ? null
-                      : () => _confirmAndRemoveFriend(context, friend),
+                      : (() => _confirmAndRemoveFriend(context, friend))
+                          .throttleAsync(),
                 ),
               ],
             ],
@@ -610,13 +557,15 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
             children: [
               CircleAvatar(
                 radius: 20,
-                backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.16),
+                backgroundColor: context.appColors.success.withValues(
+                  alpha: 0.16,
+                ),
                 child: Text(
                   name.isNotEmpty ? name[0].toUpperCase() : '?',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF10B981),
+                    color: context.appColors.success,
                   ),
                 ),
               ),

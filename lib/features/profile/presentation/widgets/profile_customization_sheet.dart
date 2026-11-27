@@ -1,6 +1,8 @@
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/profile_customization.dart';
@@ -42,7 +44,7 @@ class ProfileCustomizationSheet extends StatefulWidget {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       builder: (_) =>
           ProfileCustomizationSheet(profile: profile, onSave: onSave),
     );
@@ -204,7 +206,11 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                 nameController: _nameController,
                 selectedFrameId: _selectedFrameId,
                 isSaving: _isSaving,
-                onClose: () => Navigator.of(context).pop(false),
+                onClose: () {
+                  if (!_isSaving && Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop(false);
+                  }
+                }.throttle(),
               ),
               Expanded(
                 child: ListView(
@@ -275,7 +281,12 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                         height: 46,
                         onPressed: _isSaving
                             ? null
-                            : () => Navigator.of(context).pop(false),
+                            : () {
+                                if (!_isSaving &&
+                                    Navigator.of(context).canPop()) {
+                                  Navigator.of(context).pop(false);
+                                }
+                              }.throttle(),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -284,7 +295,7 @@ class _ProfileCustomizationSheetState extends State<ProfileCustomizationSheet> {
                         text: l10n.save,
                         height: 46,
                         isLoading: _isSaving,
-                        onPressed: _isSaving ? null : _submit,
+                        onPressed: _isSaving ? null : _submit.throttleAsync(),
                       ),
                     ),
                   ],

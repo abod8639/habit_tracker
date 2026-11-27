@@ -2,12 +2,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_pill_toggle.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../domain/entities/profile_customization.dart';
 import '../../../domain/entities/user_profile_entity.dart';
+import '../../helpers/profile_customization_visuals.dart';
 import '../profile_ui_helpers.dart';
 
 /// Filterable compact horizontal carousel for avatar frames with a "View all"
@@ -53,7 +55,7 @@ class CustomizationFramesSection extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       builder: (_) => _FramesPickerSheet(
         profile: profile,
         initialSelectedId: selectedFrameId,
@@ -466,11 +468,12 @@ class _FrameOptionChip extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final rarityColor = ProfileUiHelpers.rarityColor(frame.rarity);
+    final glowColor = ProfileCustomizationVisuals.frameGlowColor(frame.id);
 
     return NeuSurface(
       depth: selected ? NeuDepth.raised : NeuDepth.inset,
       highlighted: selected,
-      accentColor: frame.glowColor,
+      accentColor: glowColor,
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       borderRadius: AppRadius.wellRadius,
@@ -481,7 +484,7 @@ class _FrameOptionChip extends StatelessWidget {
           children: [
             _FramePreviewThumb(
               svgPath: frame.svgPath,
-              glowColor: frame.glowColor,
+              glowColor: glowColor,
               isUnlocked: unlocked,
             ),
             const SizedBox(width: 8),
@@ -576,25 +579,23 @@ class _FramePreviewThumb extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isDark
-                  ? const Color(0xFF1F242D)
+                  ? AppColors.darkFrameBase
                   : ThemeUtils.debossedSurfaceColor(theme.cardColor, isDark),
             ),
           ),
-          SvgPicture.asset(svgPath, 
-          width:  40, 
-          height: 40),
+          SvgPicture.asset(svgPath, width: 40, height: 40),
           if (!isUnlocked)
             Container(
               width: 18,
               height: 18,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.black.withValues(alpha: 0.55),
+                color: AppColors.darkScrim(0.55),
               ),
               child: const Icon(
                 Icons.lock_rounded,
                 size: 11,
-                color: Colors.white,
+                color: AppColors.onAccentLight,
               ),
             )
           else if (showAutoBadge)
@@ -611,7 +612,7 @@ class _FramePreviewThumb extends StatelessWidget {
                 child: const Icon(
                   Icons.auto_awesome_rounded,
                   size: 8.5,
-                  color: Colors.white,
+                  color: AppColors.onAccentLight,
                 ),
               ),
             ),

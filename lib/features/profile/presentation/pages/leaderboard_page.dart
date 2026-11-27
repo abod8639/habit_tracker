@@ -1,15 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:habit_tracker/core/components/build_error_screen.dart';
+import 'package:habit_tracker/core/components/build_loading_screen.dart';
 import 'package:habit_tracker/core/components/my_app_bar.dart';
-import 'package:habit_tracker/core/components/neumorphic_button.dart';
+import 'package:habit_tracker/core/components/network_guard_wrapper.dart';
 import 'package:habit_tracker/core/components/page_entrance_transition.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
-import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/core/utils/keyboard_shortcuts.dart';
-import 'package:habit_tracker/features/habitstats/presentation/widget/stats_neumorphic_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/profile_bundle_entity.dart';
@@ -31,6 +32,7 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   final FocusNode _focusNode = FocusNode();
+  final ClickThrottler _actionThrottler = ClickThrottler();
   bool _hasPlayedEntrance = false;
 
   @override
@@ -44,6 +46,7 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
 
   @override
   void dispose() {
+    _actionThrottler.dispose();
     _animationController.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -61,11 +64,13 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
   }
 
   Future<void> _navigateToLogin() async {
-    final settingsStorage = ref.read(settingsStorageServiceProvider);
-    await settingsStorage.setSkippedLogin(false);
-    if (mounted) {
-      context.go(AppRoutes.login);
-    }
+    await _actionThrottler.runAsync(() async {
+      final settingsStorage = ref.read(settingsStorageServiceProvider);
+      await settingsStorage.setSkippedLogin(false);
+      if (mounted) {
+        context.go(AppRoutes.login);
+      }
+    });
   }
 
   @override
@@ -113,6 +118,11 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
     final bool hasBundle = ref.watch(
       profileNotifierProvider.select((s) => s.value?.bundle != null),
     );
+    final bool isGuest = ref.watch(
+      profileNotifierProvider.select(
+        (s) => s.value?.bundle?.profile.isGuest ?? true,
+      ),
+    );
 
     if (hasBundle) {
       _triggerEntranceOnce();
@@ -136,21 +146,7 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
               if (isInitialLoading)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Center(
-                    child: Container(
-                      width: 64,
-                      height: 64,
-                      decoration: StatsNeumorphicTheme.wellDecoration(
-                        context,
-                        borderRadius: AppRadius.dialog,
-                      ),
-                      padding: const EdgeInsets.all(16),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.8,
-                        color: colorScheme.primary,
-                      ),
-                    ),
-                  ),
+                  child: buildLoadingScreen(),
                 )
               else if (isFatalError)
                 SliverFillRemaining(
@@ -162,37 +158,16 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
                           (s) => s.value?.activeFailure,
                         ),
                       );
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24.0),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.error_outline_rounded,
-                                size: 56,
-                                color: colorScheme.error,
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                kReleaseMode
-                                    ? l10n.somethingWentWrong
-                                    : (activeFailure?.toMessage() ??
-                                          l10n.unexpectedError),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyLarge,
-                              ),
-                              const SizedBox(height: 20),
-                              NeumorphicButton(
-                                text: l10n.retry,
-                                width: 160,
-                                height: 48,
-                                onPressed: () => ref
-                                    .read(profileNotifierProvider.notifier)
-                                    .refreshProfile(),
-                              ),
-                            ],
-                          ),
+                      return ErrorView(
+                        asCard: false,
+                        errorMessage: kReleaseMode
+                            ? l10n.somethingWentWrong
+                            : (activeFailure?.toMessage() ??
+                                  l10n.unexpectedError),
+                        onRetry: () => _actionThrottler.runAsync(
+                          () => ref
+                              .read(profileNotifierProvider.notifier)
+                              .refreshProfile(),
                         ),
                       );
                     },
@@ -206,13 +181,24 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
                   ),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _LeaderboardHeaderSlots(
-                        animationController: _animationController,
-                      ),
-                      const SizedBox(height: 16),
-                      _LeaderboardCardSlot(
-                        animationController: _animationController,
-                        onSignInTap: _navigateToLogin,
+                      NetworkGuardWrapper(
+                        requiresInternet: !isGuest,
+                        hasCachedData: true,
+                        onRetry: () => ref
+                            .read(profileNotifierProvider.notifier)
+                            .refreshProfile(),
+                        child: Column(
+                          children: [
+                            _LeaderboardHeaderSlots(
+                              animationController: _animationController,
+                            ),
+                            const SizedBox(height: 16),
+                            _LeaderboardCardSlot(
+                              animationController: _animationController,
+                              onSignInTap: _navigateToLogin,
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 32),
                     ]),

@@ -3,8 +3,10 @@ import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_button.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +24,7 @@ abstract final class ProfileMetricDetailsDialog {
     required int levelPct,
   }) {
     final l10n = S.of(context);
-    const Color amberAccent = Color(0xFFF59E0B);
+    final Color amberAccent = context.appColors.warning;
     final breakdown = profile.totalXpBreakdown;
 
     _showMetricDialog(
@@ -95,7 +97,7 @@ abstract final class ProfileMetricDetailsDialog {
     required UserProfileEntity profile,
   }) {
     final l10n = S.of(context);
-    const Color emeraldAccent = Color(0xFF10B981);
+    final Color emeraldAccent = context.appColors.success;
     final double ratio = profile.bestStreak > 0
         ? (profile.currentStreak / profile.bestStreak).clamp(0.0, 1.0)
         : 0.0;
@@ -111,7 +113,7 @@ abstract final class ProfileMetricDetailsDialog {
           label:
               '${l10n.profileCurrentStreak}: ${l10n.streakDay(profile.currentStreak)}',
           svgPath: ProfileUiHelpers.flameSvg,
-          color: const Color(0xFFFF9800),
+          color: AppColors.streakFlame,
         ),
       ],
       progressLabel: '${(ratio * 100).round()}%',
@@ -140,7 +142,7 @@ abstract final class ProfileMetricDetailsDialog {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         child: Container(
           constraints: const BoxConstraints(maxWidth: 360),
           padding: const EdgeInsets.all(24),

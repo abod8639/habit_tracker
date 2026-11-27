@@ -1,7 +1,9 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
+import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../domain/entities/leaderboard_entry_entity.dart';
 import '../profile_ui_helpers.dart';
@@ -38,11 +40,11 @@ class LeaderboardPodium extends StatelessWidget {
               entry: second,
               showWeeklyScore: showWeeklyScore,
               leaderScore: leaderScore,
-              medalColor: const Color(0xFF94A3B8),
+              medalColor: AppColors.medalSilver,
               medalSvgPath: 'assets/svg/badges/league_silver.svg',
               isWinner: false,
               isRival: rivalUids.contains(second.uid),
-              onTap: () => onEntryTap(second),
+              onTap: (() => onEntryTap(second)).throttle(),
             ),
           ),
         if (second != null) const SizedBox(width: 8),
@@ -51,11 +53,11 @@ class LeaderboardPodium extends StatelessWidget {
             entry: first,
             showWeeklyScore: showWeeklyScore,
             leaderScore: leaderScore,
-            medalColor: const Color(0xFFF59E0B),
+            medalColor: AppColors.medalGold,
             medalSvgPath: 'assets/svg/badges/badge_weekly_champ.svg',
             isWinner: true,
             isRival: rivalUids.contains(first.uid),
-            onTap: () => onEntryTap(first),
+            onTap: (() => onEntryTap(first)).throttle(),
           ),
         ),
         if (third != null) const SizedBox(width: 8),
@@ -65,11 +67,11 @@ class LeaderboardPodium extends StatelessWidget {
               entry: third,
               showWeeklyScore: showWeeklyScore,
               leaderScore: leaderScore,
-              medalColor: const Color(0xFFCD7F32),
+              medalColor: AppColors.medalBronze,
               medalSvgPath: 'assets/svg/badges/league_bronze.svg',
               isWinner: false,
               isRival: rivalUids.contains(third.uid),
-              onTap: () => onEntryTap(third),
+              onTap: (() => onEntryTap(third)).throttle(),
             ),
           ),
       ],
