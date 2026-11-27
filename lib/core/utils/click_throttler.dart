@@ -3,10 +3,13 @@ import 'package:flutter/foundation.dart';
 import 'package:habit_tracker/core/utils/app_logger.dart';
 
 /// Throttles rapid invocation of user actions to prevent duplicate execution.
+///
+/// Uses timestamp comparison rather than long-lived [Timer]s so widgets
+/// disposed immediately after a tap never leave pending timers behind.
 class ClickThrottler {
   final Duration duration;
   bool _isProcessing = false;
-  Timer? _timer;
+  DateTime? _lastExecutedAt;
 
   ClickThrottler({this.duration = const Duration(milliseconds: 600)}) {
     if (duration <= Duration.zero) {
@@ -18,12 +21,16 @@ class ClickThrottler {
     }
   }
 
-  bool get isProcessing => _isProcessing;
+  bool get isProcessing {
+    if (_isProcessing) return true;
+    final last = _lastExecutedAt;
+    if (last == null) return false;
+    return DateTime.now().difference(last) < duration;
+  }
 
   /// Runs [action] synchronously if not currently throttled.
-  /// Starts cooldown timer in a `finally` block to guarantee unlock even on error.
   void run(VoidCallback action) {
-    if (_isProcessing) return;
+    if (isProcessing) return;
 
     _isProcessing = true;
     try {
@@ -37,14 +44,14 @@ class ClickThrottler {
       );
       rethrow;
     } finally {
-      _startCooldown();
+      _lastExecutedAt = DateTime.now();
+      _isProcessing = false;
     }
   }
 
-  /// Runs [asyncAction] if not currently throttled.
-  /// Starts cooldown timer in a `finally` block to guarantee unlock even on error.
+  /// Runs [asyncAction] if not currently in-flight or within cooldown.
   Future<void> runAsync(Future<void> Function() asyncAction) async {
-    if (_isProcessing) return;
+    if (isProcessing) return;
 
     _isProcessing = true;
     try {
@@ -58,27 +65,18 @@ class ClickThrottler {
       );
       rethrow;
     } finally {
-      _startCooldown();
+      _lastExecutedAt = DateTime.now();
+      _isProcessing = false;
     }
   }
 
-  void _startCooldown() {
-    _timer?.cancel();
-    _timer = Timer(duration, () {
-      _isProcessing = false;
-    });
-  }
-
   void reset() {
-    _timer?.cancel();
-    _timer = null;
+    _lastExecutedAt = null;
     _isProcessing = false;
   }
 
   void dispose() {
-    _timer?.cancel();
-    _timer = null;
-    _isProcessing = false;
+    reset();
   }
 }
 
