@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="dt_bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="55%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+    <linearGradient id="dt_rim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE4E6"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+    <linearGradient id="dt_pal" x1="18" y1="18" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF1F2"/>
+      <stop offset="100%" stop-color="#FECDD3"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="27" fill="url(#dt_bg)" stroke="url(#dt_rim)" stroke-width="2.8"/>
+  <circle cx="32" cy="32" r="20" fill="#4C0519" opacity="0.26"/>
+  <!-- Painter palette silhouette -->
+  <path d="M32 16 C22.5 16 15.5 23 15.5 32 C15.5 40.5 22 46.5 30 46.5 C32.6 46.5 34.4 44.7 34.1 42.3 C33.9 40.6 35.1 39 36.9 39 H40.5 C44.9 39 48.5 35.4 48.5 31 C48.5 22.3 41 16 32 16 Z" fill="url(#dt_pal)"/>
+  <!-- Paint wells -->
+  <circle cx="24" cy="27" r="2.7" fill="#38BDF8"/>
+  <circle cx="31.5" cy="22.5" r="2.7" fill="#FACC15"/>
+  <circle cx="39.5" cy="26.5" r="2.7" fill="#A855F7"/>
+  <circle cx="24" cy="36" r="2.7" fill="#34D399"/>
+  <!-- Thumb hole -->
+  <circle cx="39" cy="33.5" r="2.8" fill="#881337" opacity="0.75"/>
+</svg>

@@ -1,24 +1,38 @@
+import 'dart:math' as math;
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:habit_tracker/core/routes/app_routes.dart';
-import 'package:habit_tracker/generated/l10n.dart';
 import 'package:habit_tracker/core/guards/ai_guard.dart';
+import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
+import 'package:habit_tracker/core/utils/responsive_utils.dart';
 import 'package:habit_tracker/features/home/presentation/utils/habit_image_scan_helper.dart';
+import 'package:habit_tracker/generated/l10n.dart';
 import 'my_drawer_list_tile.dart';
 
-import 'package:habit_tracker/core/utils/responsive_utils.dart';
-
+/// Main application navigation drawer styled with Neumorphic surfaces,
+/// unified badge icons, grouped sections, and active-route highlighting.
 class MyDrawer extends StatelessWidget {
   const MyDrawer({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final drawerWidth = ResponsiveUtils.isPhone(context)
+        ? math.min(screenWidth * 0.80, 292.0)
+        : 320.0;
+
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final outerBorderRadius = isRtl
+        ? AppRadius.left(AppRadius.card)
+        : AppRadius.right(AppRadius.card);
+
     return Drawer(
-      width: ResponsiveUtils.isPhone(context) ? 200 : 300,
+      width: drawerWidth,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      child: const DrawerList(),
+      shape: RoundedRectangleBorder(borderRadius: outerBorderRadius),
+      child: const SafeArea(child: DrawerList()),
     );
   }
 }
@@ -33,8 +47,36 @@ class DrawerList extends StatefulWidget {
 class _DrawerListState extends State<DrawerList> {
   bool _isScanning = false;
 
+  String? _currentLocation(BuildContext context) {
+    try {
+      return GoRouterState.of(context).matchedLocation;
+    } catch (_) {
+      return ModalRoute.of(context)?.settings.name;
+    }
+  }
+
+  void _navigateTo(String route, {bool guardWithAi = false}) {
+    final navigator = Navigator.of(context);
+    void performPush() {
+      if (navigator.canPop()) {
+        navigator.pop();
+      }
+      try {
+        context.push(route);
+      } catch (_) {
+        // Allows graceful behavior in isolated widget tests without GoRouter.
+      }
+    }
+
+    if (guardWithAi) {
+      AiGuard.protect(context, onValid: performPush);
+    } else {
+      performPush();
+    }
+  }
+
   void _handleScanImage() {
-    if (!mounted) return;
+    if (!mounted || _isScanning) return;
     final navigator = Navigator.of(context);
     HabitImageScanHelper.show(
       context,
@@ -54,130 +96,332 @@ class _DrawerListState extends State<DrawerList> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = S.of(context);
     final colors = context.appColors;
     final colorScheme = context.colorScheme;
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final currentRoute = _currentLocation(context);
+
+    final progressItems = [
+      _DrawerItemConfig(
+        route: AppRoutes.stats,
+        svgPath: 'assets/svg/home/nav_stats_badge.svg',
+        title: strings.drawerReat,
+        accentColor: colors.drawerStatsIcon,
+      ),
+      _DrawerItemConfig(
+        route: AppRoutes.leaderboard,
+        svgPath: 'assets/svg/home/nav_leaderboard_badge.svg',
+        title: strings.drawerTopTenRank,
+        accentColor: const Color(0xFFF59E0B),
+      ),
+    ];
+
+    final aiItems = [
+      _DrawerItemConfig(
+        route: AppRoutes.aiCoach,
+        svgPath: 'assets/svg/home/nav_ai_coach_badge.svg',
+        title: strings.aiCoach,
+        accentColor: colors.drawerAiIcon,
+        guardWithAi: true,
+        isAiFeature: true,
+      ),
+      _DrawerItemConfig(
+        route: AppRoutes.categorySelection,
+        svgPath: 'assets/svg/home/fab_plan_badge.svg',
+        title: strings.generatePlan,
+        accentColor: colors.drawerAiIcon,
+        guardWithAi: true,
+        isAiFeature: true,
+      ),
+    ];
+
+    final appItems = [
+      _DrawerItemConfig(
+        route: AppRoutes.theme,
+        svgPath: 'assets/svg/home/drawer_theme_badge.svg',
+        title: strings.drawerTheme,
+        accentColor: colorScheme.primary,
+      ),
+      _DrawerItemConfig(
+        route: AppRoutes.settings,
+        svgPath: 'assets/svg/home/nav_settings_badge.svg',
+        title: strings.drawerSetting,
+        accentColor: colors.drawerSettingsIcon,
+      ),
+    ];
 
     return ListView(
+      padding: const EdgeInsets.only(top: 10, bottom: 20),
       children: [
-        const SizedBox(height: 20),
-        MyDrawerListTile(
-          icon: SvgPicture.asset(
-            'assets/svg/badges/badge_weekly_champ.svg',
-            width: 24,
-            height: 24,
-          ),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push(AppRoutes.profile);
-          },
-          title: S.current.drawerProfile,
+        _DrawerProfileHeader(
+          title: strings.drawerProfile,
+          subtitle: isAr
+              ? 'ملفك الشخصي والأوسمة والسلسلة'
+              : 'Profile, badges & streak',
+          isSelected: currentRoute == AppRoutes.profile,
+          onTap: () => _navigateTo(AppRoutes.profile),
         ),
+        const SizedBox(height: 10),
+
+        _DrawerSectionLabel(title: isAr ? 'التقدم والمنافسة' : 'PROGRESS'),
+        for (final item in progressItems)
+          _buildConfigTile(item, currentRoute: currentRoute),
+
+        const SizedBox(height: 10),
+        _DrawerSectionLabel(title: isAr ? 'أدوات الذكاء' : 'SMART TOOLS'),
+        for (final item in aiItems)
+          _buildConfigTile(item, currentRoute: currentRoute),
         MyDrawerListTile(
-          icon: const Icon(
-            color: Color(0xFF06B6D4),
-            Icons.leaderboard_rounded,
-          ),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push(AppRoutes.leaderboard);
-          },
-          title: S.current.drawerTopTenRank,
-        ),
-        MyDrawerListTile(
+          key: const ValueKey('drawer_tile_scan'),
           icon: _isScanning
               ? SizedBox(
-                  width: 24,
-                  height: 24,
+                  width: 20,
+                  height: 20,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2,
+                    strokeWidth: 2.2,
                     color: colorScheme.primary,
                   ),
                 )
-              : Icon(
-                  color: colors.drawerScanIcon,
-                  Icons.document_scanner_rounded,
+              : SvgPicture.asset(
+                  'assets/svg/home/fab_scan_badge.svg',
+                  width: 28,
+                  height: 28,
                 ),
+          title: strings.scanImage,
+          accentColor: colors.drawerScanIcon,
+          trailing: _AiPillBadge(color: colors.drawerAiIcon),
           onTap: _isScanning ? null : _handleScanImage,
-          title: S.current.scanImage,
         ),
 
-        MyDrawerListTile(
-          icon: Icon(color: colors.drawerStatsIcon, Icons.auto_graph_sharp),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push(AppRoutes.stats);
-          },
-          title: S.current.drawerReat,
-        ),
-
-        MyDrawerListTile(
-          icon: Icon(
-            color: colorScheme.primary,
-            Icons.color_lens_outlined,
-          ),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push(AppRoutes.theme);
-          },
-          title: S.current.drawerTheme,
-        ),
-
-        // MyDrawerListTile(
-        //   icon: Icon(color: colors.drawerAiIcon, Icons.auto_awesome_rounded),
-        //   onTap: () {
-        //     final navigator = Navigator.of(context);
-        //     final router = GoRouter.of(context);
-        //     AiGuard.protect(
-        //       context,
-        //       onValid: () {
-        //         navigator.pop();
-        //         router.push(AppRoutes.categorySelection);
-        //       },
-        //     );
-        //   },
-        //   title: S.current.generatePlan,
-        // ),
-        MyDrawerListTile(
-          icon: Icon(color: colors.drawerAiIcon, Icons.psychology),
-          onTap: () {
-            final navigator = Navigator.of(context);
-            final router = GoRouter.of(context);
-            AiGuard.protect(
-              context,
-              onValid: () {
-                navigator.pop();
-                router.push(AppRoutes.aiCoach);
-              },
-            );
-          },
-          title: S.current.aiCoach,
-        ),
-        MyDrawerListTile(
-          icon: Icon(color: colors.drawerAiIcon, Icons.auto_awesome_outlined),
-          onTap: () {
-            final navigator = Navigator.of(context);
-            final router = GoRouter.of(context);
-            AiGuard.protect(
-              context,
-              onValid: () {
-                navigator.pop();
-                router.push(AppRoutes.categorySelection);
-              },
-            );
-          },
-          title: Localizations.localeOf(context).languageCode == "ar"
-              ? "الخطة"
-              : "Plan",
-        ),
-        MyDrawerListTile(
-          icon: Icon(color: colors.drawerSettingsIcon, Icons.settings),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push(AppRoutes.settings);
-          },
-          title: S.current.drawerSetting,
-        ),
+        const SizedBox(height: 10),
+        _DrawerSectionLabel(title: isAr ? 'التخصيص' : 'PREFERENCES'),
+        for (final item in appItems)
+          _buildConfigTile(item, currentRoute: currentRoute),
       ],
+    );
+  }
+
+  Widget _buildConfigTile(
+    _DrawerItemConfig item, {
+    required String? currentRoute,
+  }) {
+    return MyDrawerListTile(
+      key: ValueKey('drawer_tile_${item.route}'),
+      icon: SvgPicture.asset(
+        item.svgPath,
+        width: 28,
+        height: 28,
+      ),
+      title: item.title,
+      isSelected: currentRoute == item.route,
+      accentColor: item.accentColor,
+      trailing: item.isAiFeature
+          ? _AiPillBadge(color: item.accentColor)
+          : null,
+      onTap: () => _navigateTo(
+        item.route,
+        guardWithAi: item.guardWithAi,
+      ),
+    );
+  }
+}
+
+class _DrawerItemConfig {
+  final String route;
+  final String svgPath;
+  final String title;
+  final Color accentColor;
+  final bool guardWithAi;
+  final bool isAiFeature;
+
+  const _DrawerItemConfig({
+    required this.route,
+    required this.svgPath,
+    required this.title,
+    required this.accentColor,
+    this.guardWithAi = false,
+    this.isAiFeature = false,
+  });
+}
+
+class _DrawerProfileHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _DrawerProfileHeader({
+    required this.title,
+    required this.subtitle,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    final start = Color.lerp(
+      theme.cardColor,
+      primaryColor,
+      isDark ? 0.16 : 0.08,
+    )!;
+    final end = theme.cardColor;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: AppRadius.lgRadius,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [start, end],
+              ),
+              borderRadius: AppRadius.lgRadius,
+              border: Border.all(
+                color: isSelected
+                    ? primaryColor.withValues(alpha: 0.45)
+                    : ThemeUtils.subtleBorderColor(isDark),
+                width: isSelected ? 1.4 : 1.0,
+              ),
+              boxShadow: AppShadows.subtleCard(isDark: isDark),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.scaffoldBackgroundColor,
+                    border: Border.all(
+                      color: primaryColor.withValues(alpha: 0.30),
+                      width: 1.2,
+                    ),
+                    boxShadow: AppShadows.dotIndicator(isDark: isDark),
+                  ),
+                  child: SvgPicture.asset(
+                    'assets/svg/badges/badge_weekly_champ.svg',
+                    width: 38,
+                    height: 38,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: isSelected
+                              ? primaryColor
+                              : theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontSize: 11.2,
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.62,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  isRtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  size: 20,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DrawerSectionLabel extends StatelessWidget {
+  final String title;
+
+  const _DrawerSectionLabel({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurface.withValues(
+      alpha: 0.48,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 4),
+      child: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
+class _AiPillBadge extends StatelessWidget {
+  final Color color;
+
+  const _AiPillBadge({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.22 : 0.12),
+        borderRadius: AppRadius.circular(10),
+        border: Border.all(
+          color: color.withValues(alpha: 0.35),
+          width: 0.8,
+        ),
+      ),
+      child: Text(
+        'AI',
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.4,
+          color: color,
+        ),
+      ),
     );
   }
 }
