@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="nst_bg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="55%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="nst_rim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="nst_gear" x1="18" y1="18" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+    <linearGradient id="nst_core" x1="25" y1="25" x2="39" y2="39" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="52" height="52" rx="18" fill="url(#nst_bg)" stroke="url(#nst_rim)" stroke-width="2.8"/>
+  <circle cx="32" cy="32" r="20" fill="#0F172A" opacity="0.34"/>
+  <path d="M29.4 15.5 H34.6 L35.8 19.6 C37 20 38.1 20.5 39.1 21.1 L42.9 19 L46.6 22.7 L44.5 26.5 C45.1 27.5 45.6 28.6 46 29.8 L50.1 31 V36.2 L46 37.4 C45.6 38.6 45.1 39.7 44.5 40.7 L46.6 44.5 L42.9 48.2 L39.1 46.1 C38.1 46.7 37 47.2 35.8 47.6 L34.6 51.7 H29.4 L28.2 47.6 C27 47.2 25.9 46.7 24.9 46.1 L21.1 48.2 L17.4 44.5 L19.5 40.7 C18.9 39.7 18.4 38.6 18 37.4 L13.9 36.2 V31 L18 29.8 C18.4 28.6 18.9 27.5 19.5 26.5 L17.4 22.7 L21.1 19 L24.9 21.1 C25.9 20.5 27 20 28.2 19.6 Z" fill="url(#nst_gear)"/>
+  <circle cx="32" cy="33.6" r="7.4" fill="url(#nst_core)" stroke="#0F172A" stroke-width="2"/>
+  <circle cx="32" cy="33.6" r="2.8" fill="#E0F2FE"/>
+</svg>

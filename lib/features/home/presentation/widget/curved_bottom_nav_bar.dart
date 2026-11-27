@@ -9,6 +9,7 @@ import 'package:habit_tracker/core/theme/app_theme.dart';
 import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/ai_chat/presentation/pages/ai_chat_page.dart';
 import 'package:habit_tracker/features/habitstats/presentation/pages/habit_stats_page.dart';
+import 'package:habit_tracker/features/profile/presentation/pages/leaderboard_page.dart';
 import 'package:habit_tracker/features/setting/presentation/pages/settings_page.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 
@@ -17,9 +18,9 @@ import 'package:habit_tracker/generated/l10n.dart';
 ///
 /// Features:
 /// - Smooth organic curved scoop cutout for the central Floating Action Button.
-/// - Left button: Navigates to [SettingsPage] using [AppThemeColors.drawerSettingsIcon].
+/// - Left buttons: Navigate to [HabitStatsPage] and [LeaderboardPage].
 /// - Center FloatingActionButton: Triggers new habit creation dialog using [ThemeUtils.accentGradient].
-/// - Right button: Navigates to [AiChatPage] using [AppThemeColors.drawerAiIcon] and protected by [AiGuard].
+/// - Right buttons: Navigate to [AiChatPage] (protected by [AiGuard]) and [SettingsPage].
 /// - Dynamic Neumorphic surface, lighting, and shadows derived directly from [ThemeData], [ThemeUtils], and [AppShadows].
 class CurvedBottomNavBar extends StatelessWidget {
   /// Callback when the central Floating Action Button is tapped.
@@ -35,14 +36,17 @@ class CurvedBottomNavBar extends StatelessWidget {
   static const double _totalHeight = _barHeight + _fabOverflow;
   static const double _fabSize = 54.0;
 
-  void _navigateToStats(BuildContext context) {
+  void _pushRoute(BuildContext context, String route, Widget fallbackPage) {
     HapticFeedback.lightImpact();
     try {
-      context.push(AppRoutes.stats);
+      context.push(route);
     } catch (e) {
-      AppLogger.warning('GoRouter push stats failed, falling back to MaterialPageRoute: $e', tag: 'CurvedBottomNavBar');
+      AppLogger.warning(
+        'GoRouter push $route failed, falling back to MaterialPageRoute: $e',
+        tag: 'CurvedBottomNavBar',
+      );
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const HabitStatsPage()),
+        MaterialPageRoute(builder: (_) => fallbackPage),
       );
     }
   }
@@ -51,16 +55,11 @@ class CurvedBottomNavBar extends StatelessWidget {
     HapticFeedback.lightImpact();
     AiGuard.protect(
       context,
-      onValid: () {
-        try {
-          context.push(AppRoutes.aiCoach);
-        } catch (e) {
-          AppLogger.warning('GoRouter push aiCoach failed, falling back to MaterialPageRoute: $e', tag: 'CurvedBottomNavBar');
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AiChatPage()),
-          );
-        }
-      },
+      onValid: () => _pushRoute(
+        context,
+        AppRoutes.aiCoach,
+        const AiChatPage(),
+      ),
     );
   }
 
@@ -100,7 +99,7 @@ class CurvedBottomNavBar extends StatelessWidget {
               ),
             ),
 
-            // ── Navigation Buttons (Left: Settings, Right: AI Chat) ────────
+            // ── Navigation Buttons (Stats, Leaderboard | AI Coach, Settings) ──
             Positioned(
               left: 0,
               right: 0,
@@ -110,17 +109,43 @@ class CurvedBottomNavBar extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 child: Row(
                   children: [
-                    // Left button: Stats
+                    // Left 1: Stats
                     Expanded(
                       child: Center(
                         child: _NavBarItem(
-                          svgPath: 'assets/svg/home/home_stats.svg',
-                          activeSvgPath: 'assets/svg/home/home_stats_active.svg',
-                          tooltip: S.of(context).drawerSetting,
+                          svgPath: 'assets/svg/home/nav_stats_badge.svg',
+                          activeSvgPath: 'assets/svg/home/nav_stats_badge.svg',
+                          tooltip: S.of(context).drawerReat,
                           isDark: isDark,
                           accentColor: appColors.drawerStatsIcon,
                           surfaceColor: theme.cardColor,
-                          onTap: () => _navigateToStats(context),
+                          onTap: () => _pushRoute(
+                            context,
+                            AppRoutes.stats,
+                            const HabitStatsPage(),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 10),
+
+                    // Left 2: Leaderboard
+                    Expanded(
+                      child: Center(
+                        child: _NavBarItem(
+                          svgPath: 'assets/svg/home/nav_leaderboard_badge.svg',
+                          activeSvgPath:
+                              'assets/svg/home/nav_leaderboard_badge.svg',
+                          tooltip: S.of(context).drawerTopTenRank,
+                          isDark: isDark,
+                          accentColor: const Color(0xFFF59E0B),
+                          surfaceColor: theme.cardColor,
+                          onTap: () => _pushRoute(
+                            context,
+                            AppRoutes.leaderboard,
+                            const LeaderboardPage(),
+                          ),
                         ),
                       ),
                     ),
@@ -128,18 +153,41 @@ class CurvedBottomNavBar extends StatelessWidget {
                     // Middle spacing reserved for the central scoop & FAB
                     const SizedBox(width: 86),
 
-                    // Right button: AI Chat
+                    // Right 1: AI Coach
                     Expanded(
                       child: Center(
                         child: _NavBarItem(
-                          svgPath: 'assets/svg/setting/setting_brain.svg',
-                          activeSvgPath: 'assets/svg/setting/setting_brain.svg',
+                          svgPath: 'assets/svg/home/nav_ai_coach_badge.svg',
+                          activeSvgPath:
+                              'assets/svg/home/nav_ai_coach_badge.svg',
                           tooltip: S.of(context).aiCoach,
                           isDark: isDark,
                           accentColor: appColors.drawerAiIcon,
                           surfaceColor: theme.cardColor,
                           hasSparkleBadge: true,
                           onTap: () => _navigateToAiChat(context),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 10),
+
+                    // Right 2: Settings
+                    Expanded(
+                      child: Center(
+                        child: _NavBarItem(
+                          svgPath: 'assets/svg/home/nav_settings_badge.svg',
+                          activeSvgPath:
+                              'assets/svg/home/nav_settings_badge.svg',
+                          tooltip: S.of(context).drawerSetting,
+                          isDark: isDark,
+                          accentColor: appColors.drawerSettingsIcon,
+                          surfaceColor: theme.cardColor,
+                          onTap: () => _pushRoute(
+                            context,
+                            AppRoutes.settings,
+                            const SettingsPage(),
+                          ),
                         ),
                       ),
                     ),
@@ -474,10 +522,6 @@ class _NavBarItemState extends State<_NavBarItem>
     final isDark = widget.isDark;
     final accentColor = widget.accentColor;
 
-    // Inactive tone computed using ThemeUtils contrast against surface color
-    // final textColor = ThemeUtils.getContrastColor(widget.surfaceColor);
-    final normalIconColor = accentColor.withValues(alpha: isDark ? 0.65 : 0.55);
-
     return Tooltip(
       message: widget.tooltip,
       child: GestureDetector(
@@ -489,26 +533,36 @@ class _NavBarItemState extends State<_NavBarItem>
           scale: _scaleAnimation,
           child: Container(
             width: 60,
-            height: 52,
+            height: 54,
             alignment: Alignment.center,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    SvgPicture.asset(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  curve: Curves.easeOutCubic,
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: _isPressed
+                        ? AppShadows.bloom(
+                            color: accentColor,
+                            isDark: isDark,
+                            blur: 10,
+                            spread: 0.4,
+                          )
+                        : AppShadows.dotIndicator(isDark: isDark),
+                  ),
+                  child: Opacity(
+                    opacity: _isPressed ? 1.0 : 0.94,
+                    child: SvgPicture.asset(
                       _isPressed ? widget.activeSvgPath : widget.svgPath,
-                      width:  35,
-                      height: 35,
-                      colorFilter: ColorFilter.mode(
-                        _isPressed ? accentColor : normalIconColor,
-                        BlendMode.srcIn,
-                      ),
+                      width: 38,
+                      height: 38,
                     ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 4),
 

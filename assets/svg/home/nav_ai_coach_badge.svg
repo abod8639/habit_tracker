@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="na_bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="55%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#4C1D95"/>
+    </linearGradient>
+    <linearGradient id="na_rim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3E8FF"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="na_spark" x1="40" y1="11" x2="54" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="27" fill="url(#na_bg)" stroke="url(#na_rim)" stroke-width="2.8"/>
+  <circle cx="32" cy="32" r="20" fill="#2E1065" opacity="0.30"/>
+  <path d="M26.5 18 C22.5 18 19.5 21 19.5 24.8 C17.3 26.1 16.5 28.8 17.4 31.3 C16.5 34.1 18.2 37.3 21.3 38.2 C22.4 40.8 25.1 42.3 27.9 41.8 C29.3 41.5 30.3 40.5 30.8 39.2 V20 C30 18.8 28.4 18 26.5 18 Z" fill="#F5D0FE" opacity="0.92"/>
+  <path d="M35.5 18 C39.5 18 42.5 21 42.5 24.8 C44.7 26.1 45.5 28.8 44.6 31.3 C45.5 34.1 43.8 37.3 40.7 38.2 C39.6 40.8 36.9 42.3 34.1 41.8 C32.7 41.5 31.7 40.5 31.2 39.2 V20 C32 18.8 33.6 18 35.5 18 Z" fill="#E9D5FF"/>
+  <circle cx="25.5" cy="29.5" r="2.1" fill="#6D28D9"/>
+  <circle cx="36.5" cy="29.5" r="2.1" fill="#6D28D9"/>
+  <polygon points="48,11 49.8,16.2 55,18 49.8,19.8 48,25 46.2,19.8 41,18 46.2,16.2" fill="url(#na_spark)"/>
+  <circle cx="17" cy="17" r="2" fill="#E9D5FF"/>
+</svg>

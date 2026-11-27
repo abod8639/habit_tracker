@@ -24,7 +24,7 @@ void main() {
   }
 
   testWidgets(
-    'CurvedBottomNavBar renders 3 items: Stats, Add Habit FAB, AI Coach',
+    'CurvedBottomNavBar renders 5 items: Stats, Leaderboard, Add Habit FAB, AI Coach, Settings',
     (WidgetTester tester) async {
       bool addHabitCalled = false;
 
@@ -37,8 +37,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify Stats, Add FAB, and AI Coach all render SVG icons cleanly
-      expect(find.byType(SvgPicture), findsNWidgets(3));
+      // Verify Stats, Leaderboard, Add FAB, AI Coach, and Settings render SVG icons cleanly
+      expect(find.byType(SvgPicture), findsNWidgets(5));
+      expect(find.byTooltip(S.current.drawerReat), findsOneWidget);
+      expect(find.byTooltip(S.current.drawerTopTenRank), findsOneWidget);
+      expect(find.byTooltip(S.current.aiCoach), findsOneWidget);
+      expect(find.byTooltip(S.current.drawerSetting), findsOneWidget);
       expect(find.byIcon(Icons.auto_graph_sharp), findsNothing);
       expect(find.byIcon(Icons.add_rounded), findsNothing);
       expect(find.byIcon(Icons.psychology), findsNothing);
