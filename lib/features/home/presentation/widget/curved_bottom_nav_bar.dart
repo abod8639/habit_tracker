@@ -137,7 +137,7 @@ class CurvedBottomNavBar extends StatelessWidget {
                   children: [
                     // Left 1: Stats
 
-                                        Expanded(
+                    Expanded(
                       child: Center(
                         child: _NavBarItem(
                           svgPath: 'assets/svg/home/nav_leaderboard_badge.svg',
@@ -156,9 +156,7 @@ class CurvedBottomNavBar extends StatelessWidget {
                       ),
                     ),
 
-
-            // ── Navigation Buttons (Stats, Leaderboard | AI Coach, Settings) ──
-
+                    // ── Navigation Buttons (Stats, Leaderboard | AI Coach, Settings) ──
                     const SizedBox(width: 10),
 
                     // Left 2: Leaderboard
@@ -397,7 +395,7 @@ class _NavBarItemState extends State<_NavBarItem>
   late final AnimationController _animController;
   late final Animation<double> _scaleAnimation;
   bool _isPressed = false;
-
+  double size = 40;
   @override
   void initState() {
     super.initState();
@@ -457,8 +455,8 @@ class _NavBarItemState extends State<_NavBarItem>
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
                   curve: Curves.easeOutCubic,
-                  width: 38,
-                  height: 38,
+                  width: size,
+                  height: size,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     boxShadow: _isPressed
@@ -474,8 +472,8 @@ class _NavBarItemState extends State<_NavBarItem>
                     opacity: _isPressed ? 1.0 : 0.94,
                     child: SvgPicture.asset(
                       _isPressed ? widget.activeSvgPath : widget.svgPath,
-                      width: 38,
-                      height: 38,
+                      width: size,
+                      height: size,
                     ),
                   ),
                 ),

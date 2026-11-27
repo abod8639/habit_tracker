@@ -61,8 +61,8 @@ class WeeklyQuestsCard extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            width: 32,
-                            height: 32,
+                            width:  40,
+                            height: 40,
                             padding: const EdgeInsets.all(5),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,

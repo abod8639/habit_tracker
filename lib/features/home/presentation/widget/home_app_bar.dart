@@ -1,11 +1,11 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+// import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/components/app_confirmation_dialog.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_icon_button.dart';
-import 'package:habit_tracker/core/routes/app_routes.dart';
+// import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
 import 'package:habit_tracker/features/home/presentation/providers/habit_providers.dart';
 import 'package:habit_tracker/features/home/presentation/widget/neumorphic_color_picker_dialog.dart';
@@ -180,16 +180,16 @@ class HomeAppBar extends ConsumerWidget {
               color: Theme.of(context).colorScheme.primary,
             ),
           ),
-          const SizedBox(height: 3),
-          Text(
-            'Daily Persistence',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onSurface,
-              letterSpacing: 0.1,
-            ),
-          ),
+          // const SizedBox(height: 3),
+          // Text(
+          //   'Daily Persistence',
+          //   style: TextStyle(
+          //     fontSize: 18,
+          //     fontWeight: FontWeight.bold,
+          //     color: Theme.of(context).colorScheme.onSurface,
+          //     letterSpacing: 0.1,
+          //   ),
+          // ),
         ],
       ),
 
@@ -209,35 +209,35 @@ class HomeAppBar extends ConsumerWidget {
           ),
         ),
       ),
-      actions: [
-        GestureDetector(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(end: 16),
-            child: SvgPicture.asset(
-              'assets/svg/badges/badge_weekly_champ.svg',
-              width: 35,
-              height: 35,
-            ),
-          ),
+      // actions: [
+      //   GestureDetector(
+      //     child: Padding(
+      //       padding: const EdgeInsetsDirectional.only(end: 16),
+      //       child: SvgPicture.asset(
+      //         'assets/svg/badges/badge_weekly_champ.svg',
+      //         width: 35,
+      //         height: 35,
+      //       ),
+      //     ),
 
-          onTap: () => context.push(AppRoutes.profile),
-        ),
-        // Center(
-        //   child: Padding(
-        //     padding: const EdgeInsetsDirectional.only(end: 16),
-        //     child: NeumorphicIconButton.square(
-        //       customShadows: AppShadows.softCard(isDark: isDark),
-        //       size: 46,
-        //       svgPath:  'assets/svg/badges/badge_weekly_champ.svg',
-        //       // svgPath: 'assets/svg/home/home_trophy.svg',
-        //       // iconColor: const Color(0xFFF59E0B),
-        //       iconSize: 24,
-        //       tooltip: S.of(context).drawerProfile,
-        //       onPressed: () => context.push(AppRoutes.profile),
-        //     ),
-        //   ),
-        // ),
-      ],
+      //     onTap: () => context.push(AppRoutes.profile),
+      //   ),
+      //   // Center(
+      //   //   child: Padding(
+      //   //     padding: const EdgeInsetsDirectional.only(end: 16),
+      //   //     child: NeumorphicIconButton.square(
+      //   //       customShadows: AppShadows.softCard(isDark: isDark),
+      //   //       size: 46,
+      //   //       svgPath:  'assets/svg/badges/badge_weekly_champ.svg',
+      //   //       // svgPath: 'assets/svg/home/home_trophy.svg',
+      //   //       // iconColor: const Color(0xFFF59E0B),
+      //   //       iconSize: 24,
+      //   //       tooltip: S.of(context).drawerProfile,
+      //   //       onPressed: () => context.push(AppRoutes.profile),
+      //   //     ),
+      //   //   ),
+      //   // ),
+      // ],
     );
   }
 

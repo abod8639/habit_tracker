@@ -176,8 +176,8 @@ class LeagueProgressCard extends StatelessWidget {
                 children: [
                   SvgPicture.asset(
                     ProfileUiHelpers.trophySvg,
-                    width: 20,
-                    height: 20,
+                    width:  30,
+                    height: 30,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
