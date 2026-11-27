@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -6,11 +5,8 @@ import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:habit_tracker/core/guards/ai_guard.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
-import '../utils/app_logger.dart';
+import 'package:habit_tracker/features/home/presentation/utils/habit_image_scan_helper.dart';
 import 'my_drawer_list_tile.dart';
-import 'package:habit_tracker/core/services/gemini_service.dart';
-import 'package:habit_tracker/features/home/presentation/widget/image_scanner_bottom_sheet.dart';
-import 'package:habit_tracker/features/home/presentation/widget/habit_confirmation_dialog.dart';
 
 import 'package:habit_tracker/core/utils/responsive_utils.dart';
 
@@ -39,57 +35,20 @@ class _DrawerListState extends State<DrawerList> {
 
   void _handleScanImage() {
     if (!mounted) return;
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (bottomSheetContext) => ImageScannerBottomSheet(
-        onImageSelected: (image) async {
-          setState(() {
-            _isScanning = true;
-          });
-          try {
-            final service = GeminiService();
-            final habits = await service.extractHabitsFromImage(image);
-
-            if (mounted) {
-              setState(() {
-                _isScanning = false;
-              });
-              // Close the drawer if it's still open
-              Navigator.of(context).pop();
-              // Show the confirmation dialog
-              showDialog(
-                context: context,
-                builder: (context) =>
-                    HabitConfirmationDialog(extractedHabits: habits),
-              );
-            }
-          } catch (e, stackTrace) {
-            AppLogger.error(
-              'Failed to extract habits from image in MyDrawer: $e',
-              tag: 'MyDrawer',
-              error: e,
-              stackTrace: stackTrace,
-            );
-            if (mounted) {
-              setState(() {
-                _isScanning = false;
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    kReleaseMode
-                        ? S.of(context).somethingWentWrong
-                        : 'Error: $e',
-                  ),
-                  backgroundColor: Theme.of(context).colorScheme.error,
-                ),
-              );
-            }
-          }
-        },
-      ),
+    final navigator = Navigator.of(context);
+    HabitImageScanHelper.show(
+      context,
+      showLoadingDialog: false,
+      onScanningChanged: (isScanning) {
+        if (mounted) {
+          setState(() => _isScanning = isScanning);
+        }
+      },
+      onSuccessBeforeDialog: () {
+        if (navigator.mounted && navigator.canPop()) {
+          navigator.pop();
+        }
+      },
     );
   }
 
@@ -138,12 +97,7 @@ class _DrawerListState extends State<DrawerList> {
                   color: colors.drawerScanIcon,
                   Icons.document_scanner_rounded,
                 ),
-          onTap: () => _isScanning
-              ? null
-              : AiGuard.protect(
-                  context,
-                  onValid: _handleScanImage,
-                ),
+          onTap: _isScanning ? null : _handleScanImage,
           title: S.current.scanImage,
         ),
 

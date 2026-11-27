@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="fp_bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="55%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#4C1D95"/>
+    </linearGradient>
+    <linearGradient id="fp_rim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3E8FF"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="fp_gold" x1="20" y1="16" x2="48" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="27" fill="url(#fp_bg)" stroke="url(#fp_rim)" stroke-width="2.8"/>
+  <circle cx="32" cy="32" r="20" fill="#2E1065" opacity="0.30"/>
+  <!-- 2x2 Category / Plan tiles -->
+  <rect x="19.5" y="20.5" width="10.5" height="10.5" rx="3" fill="#F5D0FE"/>
+  <rect x="34" y="20.5" width="10.5" height="10.5" rx="3" fill="url(#fp_gold)"/>
+  <rect x="19.5" y="34.5" width="10.5" height="10.5" rx="3" fill="#DDD6FE"/>
+  <rect x="34" y="34.5" width="10.5" height="10.5" rx="3" fill="#F5D0FE" opacity="0.9"/>
+  <!-- Sparkle accent on top-right tile -->
+  <polygon points="45,14 46.4,17.6 50,19 46.4,20.4 45,24 43.6,20.4 40,19 43.6,17.6" fill="#FEF08A"/>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="fs_bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0C4A6E"/>
+    </linearGradient>
+    <linearGradient id="fs_rim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="fs_lens" x1="25" y1="26" x2="39" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="27" fill="url(#fs_bg)" stroke="url(#fs_rim)" stroke-width="2.8"/>
+  <circle cx="32" cy="32" r="20" fill="#082F49" opacity="0.28"/>
+  <!-- Camera / document scanner body -->
+  <path d="M22 21 H27 L29 18 H35 L37 21 H42 C44.2 21 46 22.8 46 25 V40 C46 42.2 44.2 44 42 44 H22 C19.8 44 18 42.2 18 40 V25 C18 22.8 19.8 21 22 21 Z" fill="#F0F9FF" opacity="0.95"/>
+  <!-- Scanner lens ring -->
+  <circle cx="32" cy="32.5" r="7.5" fill="#0369A1"/>
+  <circle cx="32" cy="32.5" r="5" fill="url(#fs_lens)"/>
+  <circle cx="30" cy="30.5" r="1.5" fill="#FFFFFF" opacity="0.9"/>
+  <!-- Scan laser highlight -->
+  <rect x="20" y="31.7" width="24" height="1.8" rx="0.9" fill="#67E8F9" opacity="0.85"/>
+  <!-- Flash indicator -->
+  <circle cx="41" cy="25.5" r="1.6" fill="#0284C7"/>
+</svg>

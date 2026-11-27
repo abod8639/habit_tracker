@@ -8,7 +8,10 @@ import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
 import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/ai_chat/presentation/pages/ai_chat_page.dart';
+import 'package:habit_tracker/features/generate_plan/presentation/pages/category_selection_screen.dart';
 import 'package:habit_tracker/features/habitstats/presentation/pages/habit_stats_page.dart';
+import 'package:habit_tracker/features/home/presentation/utils/habit_image_scan_helper.dart';
+import 'package:habit_tracker/features/home/presentation/widget/add_habit_fab_menu.dart';
 import 'package:habit_tracker/features/profile/presentation/pages/leaderboard_page.dart';
 import 'package:habit_tracker/features/setting/presentation/pages/settings_page.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -19,16 +22,24 @@ import 'package:habit_tracker/generated/l10n.dart';
 /// Features:
 /// - Smooth organic curved scoop cutout for the central Floating Action Button.
 /// - Left buttons: Navigate to [HabitStatsPage] and [LeaderboardPage].
-/// - Center FloatingActionButton: Triggers new habit creation dialog using [ThemeUtils.accentGradient].
+/// - Center FloatingActionButton: Fans out 3 creation modes (Scan Image, Manual Add, Generate Plan).
 /// - Right buttons: Navigate to [AiChatPage] (protected by [AiGuard]) and [SettingsPage].
 /// - Dynamic Neumorphic surface, lighting, and shadows derived directly from [ThemeData], [ThemeUtils], and [AppShadows].
 class CurvedBottomNavBar extends StatelessWidget {
-  /// Callback when the central Floating Action Button is tapped.
+  /// Callback when the manual habit creation option is chosen.
   final VoidCallback onAddHabit;
+
+  /// Optional override for the image-scan habit extraction option.
+  final VoidCallback? onScanImage;
+
+  /// Optional override for navigating to the plan category selection screen.
+  final VoidCallback? onGeneratePlan;
 
   const CurvedBottomNavBar({
     super.key,
     required this.onAddHabit,
+    this.onScanImage,
+    this.onGeneratePlan,
   });
 
   static const double _barHeight = 66.0;
@@ -61,6 +72,23 @@ class CurvedBottomNavBar extends StatelessWidget {
         const AiChatPage(),
       ),
     );
+  }
+
+  void _navigateToPlanCategories(BuildContext context) {
+    HapticFeedback.lightImpact();
+    AiGuard.protect(
+      context,
+      onValid: () => _pushRoute(
+        context,
+        AppRoutes.categorySelection,
+        const CategorySelectionScreen(),
+      ),
+    );
+  }
+
+  void _handleScanImage(BuildContext context) {
+    HapticFeedback.lightImpact();
+    HabitImageScanHelper.show(context);
   }
 
   @override
@@ -98,8 +126,6 @@ class CurvedBottomNavBar extends StatelessWidget {
                 ),
               ),
             ),
-
-            // ── Navigation Buttons (Stats, Leaderboard | AI Coach, Settings) ──
             Positioned(
               left: 0,
               right: 0,
@@ -110,28 +136,8 @@ class CurvedBottomNavBar extends StatelessWidget {
                 child: Row(
                   children: [
                     // Left 1: Stats
-                    Expanded(
-                      child: Center(
-                        child: _NavBarItem(
-                          svgPath: 'assets/svg/home/nav_stats_badge.svg',
-                          activeSvgPath: 'assets/svg/home/nav_stats_badge.svg',
-                          tooltip: S.of(context).drawerReat,
-                          isDark: isDark,
-                          accentColor: appColors.drawerStatsIcon,
-                          surfaceColor: theme.cardColor,
-                          onTap: () => _pushRoute(
-                            context,
-                            AppRoutes.stats,
-                            const HabitStatsPage(),
-                          ),
-                        ),
-                      ),
-                    ),
 
-                    const SizedBox(width: 10),
-
-                    // Left 2: Leaderboard
-                    Expanded(
+                                        Expanded(
                       child: Center(
                         child: _NavBarItem(
                           svgPath: 'assets/svg/home/nav_leaderboard_badge.svg',
@@ -145,6 +151,30 @@ class CurvedBottomNavBar extends StatelessWidget {
                             context,
                             AppRoutes.leaderboard,
                             const LeaderboardPage(),
+                          ),
+                        ),
+                      ),
+                    ),
+
+
+            // ── Navigation Buttons (Stats, Leaderboard | AI Coach, Settings) ──
+
+                    const SizedBox(width: 10),
+
+                    // Left 2: Leaderboard
+                    Expanded(
+                      child: Center(
+                        child: _NavBarItem(
+                          svgPath: 'assets/svg/home/nav_stats_badge.svg',
+                          activeSvgPath: 'assets/svg/home/nav_stats_badge.svg',
+                          tooltip: S.of(context).drawerReat,
+                          isDark: isDark,
+                          accentColor: appColors.drawerStatsIcon,
+                          surfaceColor: theme.cardColor,
+                          onTap: () => _pushRoute(
+                            context,
+                            AppRoutes.stats,
+                            const HabitStatsPage(),
                           ),
                         ),
                       ),
@@ -196,14 +226,17 @@ class CurvedBottomNavBar extends StatelessWidget {
               ),
             ),
 
-            // ── Central Floating Action Button (Add Habit) ────────────────
+            // ── Central Floating Action Button (3-Option Speed Dial) ────────
             Positioned(
               top: 3,
-              child: _CenterAddButton(
+              child: AddHabitFabMenu(
                 size: _fabSize,
                 primaryColor: primaryColor,
                 isDark: isDark,
-                onPressed: onAddHabit,
+                onManualAdd: onAddHabit,
+                onScanImage: onScanImage ?? () => _handleScanImage(context),
+                onGeneratePlan:
+                    onGeneratePlan ?? () => _navigateToPlanCategories(context),
               ),
             ),
           ],
@@ -329,124 +362,6 @@ class _CurvedBarPainter extends CustomPainter {
         oldDelegate.baseColor != baseColor ||
         oldDelegate.yTop != yTop ||
         oldDelegate.barHeight != barHeight;
-  }
-}
-
-/// The central Floating Action Button nested into the scoop cutout,
-/// styled with [ThemeUtils.accentGradient] and [AppShadows].
-class _CenterAddButton extends StatefulWidget {
-  final double size;
-  final Color primaryColor;
-  final bool isDark;
-  final VoidCallback onPressed;
-
-  const _CenterAddButton({
-    required this.size,
-    required this.primaryColor,
-    required this.isDark,
-    required this.onPressed,
-  });
-
-  @override
-  State<_CenterAddButton> createState() => _CenterAddButtonState();
-}
-
-class _CenterAddButtonState extends State<_CenterAddButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animController;
-  late final Animation<double> _scaleAnimation;
-  bool _isPressed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 140),
-    );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.92).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
-    );
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
-
-  void _onTapDown(TapDownDetails _) {
-    setState(() => _isPressed = true);
-    _animController.forward();
-    HapticFeedback.lightImpact();
-  }
-
-  void _onTapUp(TapUpDetails _) {
-    setState(() => _isPressed = false);
-    _animController.reverse();
-    widget.onPressed();
-  }
-
-  void _onTapCancel() {
-    setState(() => _isPressed = false);
-    _animController.reverse();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = widget.isDark;
-    final primaryColor = widget.primaryColor;
-
-    // Derived gradients directly from ThemeUtils design tokens
-    final gradientStart = ThemeUtils.accentGradientStart(primaryColor, isDark);
-    final gradientEnd = ThemeUtils.accentGradientEnd(primaryColor, isDark);
-
-    // Icon contrast color matching ThemeUtils engine
-    final iconColor = ThemeUtils.getContrastColor(primaryColor);
-
-    return ScaleTransition(
-      scale: _scaleAnimation,
-      child: Tooltip(
-        message: S.of(context).addNewHabit,
-        child: GestureDetector(
-          onTapDown: _onTapDown,
-          onTapUp: _onTapUp,
-          onTapCancel: _onTapCancel,
-          child: Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: _isPressed
-                    ? [gradientEnd, gradientStart]
-                    : [gradientStart, gradientEnd],
-              ),
-              border: Border.all(
-                color: ThemeUtils.subtleBorderColor(
-                  isDark,
-                  isPressed: _isPressed,
-                ),
-                width: 1.5,
-              ),
-              boxShadow: _isPressed
-                  ? AppShadows.buttonPressed(isDark: isDark)
-                  : AppShadows.buttonResting(isDark: isDark),
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                'assets/svg/home/home_add.svg',
-                width:  40,
-                height: 40,
-                colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

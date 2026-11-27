@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="fm_bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="55%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="fm_rim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D1FAE5"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="fm_card" x1="16" y1="18" x2="40" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D1FAE5"/>
+    </linearGradient>
+    <linearGradient id="fm_gold" x1="-4" y1="-8" x2="4" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Emerald badge base -->
+  <circle cx="32" cy="32" r="27" fill="url(#fm_bg)" stroke="url(#fm_rim)" stroke-width="2.8"/>
+  <circle cx="32" cy="32" r="20" fill="#022C22" opacity="0.28"/>
+
+  <!-- Frosted habit card -->
+  <rect x="17" y="18" width="23" height="28" rx="5.5" fill="url(#fm_card)"/>
+  <circle cx="22.5" cy="26.5" r="2" fill="#10B981"/>
+  <rect x="26.5" y="25" width="9.5" height="3" rx="1.5" fill="#059669" opacity="0.85"/>
+  <circle cx="22.5" cy="34.5" r="2" fill="#10B981"/>
+  <rect x="26.5" y="33" width="7.5" height="3" rx="1.5" fill="#059669" opacity="0.55"/>
+
+  <!-- Symmetrical angled pencil -->
+  <g transform="translate(40 32) rotate(45)">
+    <rect x="-3.4" y="-12.5" width="6.8" height="3.6" rx="1.6" fill="#FB7185"/>
+    <rect x="-3.4" y="-9.2" width="6.8" height="2.2" fill="#F1F5F9"/>
+    <rect x="-3.4" y="-7" width="6.8" height="14.2" fill="url(#fm_gold)"/>
+    <polygon points="-3.4,7.2 3.4,7.2 0,13.2" fill="#FEF3C7"/>
+    <polygon points="-1.4,10.7 1.4,10.7 0,13.2" fill="#064E3B"/>
+    <path d="M-3.4 -10.9 V7.2 L0 13.2 L3.4 7.2 V-10.9 A1.6 1.6 0 0 0 1.8 -12.5 H-1.8 A1.6 1.6 0 0 0 -3.4 -10.9 Z" fill="none" stroke="#064E3B" stroke-width="1.2" stroke-linejoin="round"/>
+  </g>
+</svg>
