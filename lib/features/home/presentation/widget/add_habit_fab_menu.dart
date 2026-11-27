@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/theme/app_theme.dart';
@@ -6,10 +8,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Floating speed-dial FAB anchored in the center scoop of the bottom nav bar.
 ///
-/// Tapping the main `+` button fans out 3 selectable badge-styled actions:
-/// - Left: Scan Image (`fab_scan_badge.svg`)
-/// - Center (elevated): Add Habit Manually (`fab_manual_badge.svg`)
-/// - Right: Generate Plan / Categories (`fab_plan_badge.svg`)
+/// Tapping the main `+` button dims/blurs the backdrop, elevates a foreground
+/// Dark Neumorphic close (`×`) button above the scrim, and fans out 3
+/// consistently styled circular Neumorphic actions:
+/// - Left: Scan Image (`home_scanner.svg`)
+/// - Center (elevated): Add Habit Manually (`setting_edit.svg`)
+/// - Right: Generate Plan / Categories (`setting_widgets.svg`)
 class AddHabitFabMenu extends StatefulWidget {
   final double size;
   final Color primaryColor;
@@ -42,7 +46,7 @@ class _AddHabitFabMenuState extends State<AddHabitFabMenu>
 
   late final AnimationController _menuController;
   late final Animation<double> _backdropAnimation;
-  late final Animation<double> _rotationAnimation;
+  late final Animation<double> _closeScaleAnimation;
 
   bool _isPressed = false;
   bool _isOpen = false;
@@ -67,7 +71,7 @@ class _AddHabitFabMenuState extends State<AddHabitFabMenu>
       parent: _menuController,
       curve: Curves.easeOut,
     );
-    _rotationAnimation = Tween<double>(begin: 0.0, end: 0.125).animate(
+    _closeScaleAnimation = Tween<double>(begin: 0.85, end: 1.0).animate(
       CurvedAnimation(parent: _menuController, curve: Curves.easeOutBack),
     );
   }
@@ -140,6 +144,10 @@ class _AddHabitFabMenuState extends State<AddHabitFabMenu>
     }
   }
 
+  static String _cleanLabel(String raw) {
+    return raw.replaceAll(RegExp(r'(\.\.\.|…)+$'), '').trim();
+  }
+
   OverlayEntry _buildOverlayEntry() {
     return OverlayEntry(
       builder: (overlayContext) {
@@ -147,54 +155,80 @@ class _AddHabitFabMenuState extends State<AddHabitFabMenu>
         final isDark = theme.brightness == Brightness.dark;
         final strings = S.of(overlayContext);
 
+        final scanAccent = isDark
+            ? const Color(0xFF38BDF8)
+            : const Color(0xFF0284C7);
+        final manualAccent = isDark
+            ? const Color(0xFF34D399)
+            : const Color(0xFF059669);
+        final planAccent = isDark
+            ? const Color(0xFFA78BFA)
+            : const Color(0xFF7C3AED);
+
         return Stack(
           children: [
-            // Full-screen barrier to dismiss when tapping outside
+            // Full-screen blurred + deeply dimmed barrier so background text never bleeds through
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _closeMenu,
-                child: FadeTransition(
-                  opacity: _backdropAnimation,
-                  child: ColoredBox(
-                    color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.18),
-                  ),
+                child: AnimatedBuilder(
+                  animation: _backdropAnimation,
+                  builder: (context, _) {
+                    final progress = _backdropAnimation.value.clamp(0.0, 1.0);
+                    final scrim = ColoredBox(
+                      color: Colors.black.withValues(
+                        alpha: (isDark ? 0.68 : 0.38) * progress,
+                      ),
+                    );
+                    if (progress <= 0.02) {
+                      return scrim;
+                    }
+                    final sigma = 6.0 * progress;
+                    return BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                      child: scrim,
+                    );
+                  },
                 ),
               ),
             ),
 
-            // Anchored 3-choice curved fan above the center FAB
+            // Anchored 3-choice arched fan above the center FAB
             CompositedTransformFollower(
               link: _layerLink,
               showWhenUnlinked: false,
               targetAnchor: Alignment.topCenter,
               followerAnchor: Alignment.bottomCenter,
-              offset: const Offset(0, -14),
+              offset: const Offset(0, -16),
               child: Directionality(
                 textDirection: TextDirection.ltr,
                 child: Material(
                   type: MaterialType.transparency,
                   child: SizedBox(
-                    width: 248,
-                    height: 112,
+                    width: 304,
+                    height: 122,
                     child: Stack(
                       alignment: Alignment.bottomCenter,
                       clipBehavior: Clip.none,
                       children: [
                         // Left: Scan Image
                         Positioned(
-                          left: 4,
+                          left: 0,
                           bottom: 2,
                           child: _SpeedDialOption(
                             key: const ValueKey('fab_option_scan'),
                             animation: _menuController,
                             intervalStart: 0.0,
                             slideBegin: const Offset(0.55, 0.45),
-                            svgPath: 'assets/svg/home/fab_scan_badge.svg',
-                            label: strings.scanImage,
+                            svgPath: 'assets/svg/home/home_scanner.svg',
+                            label: _cleanLabel(strings.scanImage),
+                            tooltip: strings.scanImage,
+                            accentColor: scanAccent,
                             isDark: isDark,
                             surfaceColor: theme.cardColor,
-                            onTap: () => _closeMenu(afterClose: widget.onScanImage),
+                            onTap: () =>
+                                _closeMenu(afterClose: widget.onScanImage),
                           ),
                         ),
 
@@ -206,33 +240,61 @@ class _AddHabitFabMenuState extends State<AddHabitFabMenu>
                             animation: _menuController,
                             intervalStart: 0.12,
                             slideBegin: const Offset(0.0, 0.55),
-                            svgPath: 'assets/svg/home/fab_manual_badge.svg',
-                            label: strings.addNewHabit,
+                            svgPath: 'assets/svg/setting/setting_edit.svg',
+                            label: _cleanLabel(strings.addNewHabit),
+                            tooltip: strings.addNewHabit,
+                            accentColor: manualAccent,
                             isDark: isDark,
                             surfaceColor: theme.cardColor,
-                            onTap: () => _closeMenu(afterClose: widget.onManualAdd),
+                            onTap: () =>
+                                _closeMenu(afterClose: widget.onManualAdd),
                           ),
                         ),
 
                         // Right: Category / Plan Generator
                         Positioned(
-                          right: 4,
+                          right: 0,
                           bottom: 2,
                           child: _SpeedDialOption(
                             key: const ValueKey('fab_option_plan'),
                             animation: _menuController,
                             intervalStart: 0.24,
                             slideBegin: const Offset(-0.55, 0.45),
-                            svgPath: 'assets/svg/home/fab_plan_badge.svg',
-                            label: strings.generatePlan,
+                            svgPath: 'assets/svg/setting/setting_widgets.svg',
+                            label: _cleanLabel(strings.generatePlan),
+                            tooltip: strings.generatePlan,
+                            accentColor: planAccent,
                             isDark: isDark,
                             surfaceColor: theme.cardColor,
-                            onTap: () => _closeMenu(afterClose: widget.onGeneratePlan),
+                            onTap: () =>
+                                _closeMenu(afterClose: widget.onGeneratePlan),
                           ),
                         ),
                       ],
                     ),
                   ),
+                ),
+              ),
+            ),
+
+            // Elevated foreground Close (×) button rendered ABOVE the scrim so it keeps crisp Neumorphic depth
+            CompositedTransformFollower(
+              link: _layerLink,
+              showWhenUnlinked: false,
+              targetAnchor: Alignment.center,
+              followerAnchor: Alignment.center,
+              child: ScaleTransition(
+                scale: _closeScaleAnimation,
+                child: _ForegroundCloseFab(
+                  key: const ValueKey('fab_foreground_close'),
+                  size: widget.size,
+                  surfaceColor: theme.cardColor,
+                  accentColor: widget.primaryColor,
+                  isDark: isDark,
+                  tooltip: MaterialLocalizations.of(
+                    overlayContext,
+                  ).closeButtonTooltip,
+                  onTap: _closeMenu,
                 ),
               ),
             ),
@@ -279,7 +341,7 @@ class _AddHabitFabMenuState extends State<AddHabitFabMenu>
                 border: Border.all(
                   color: ThemeUtils.subtleBorderColor(
                     isDark,
-                    isPressed: _isPressed || _isOpen,
+                    isPressed: _isPressed,
                   ),
                   width: 1.5,
                 ),
@@ -287,16 +349,98 @@ class _AddHabitFabMenuState extends State<AddHabitFabMenu>
                     ? AppShadows.buttonPressed(isDark: isDark)
                     : AppShadows.buttonResting(isDark: isDark),
               ),
-              child: Center(
-                child: RotationTransition(
-                  turns: _rotationAnimation,
-                  child: SvgPicture.asset(
-                    'assets/svg/home/home_add.svg',
-                    width: 40,
-                    height: 40,
-                    colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-                  ),
+              child: _isOpen
+                  ? const SizedBox.shrink()
+                  : Center(
+                      child: SvgPicture.asset(
+                        'assets/svg/home/home_add.svg',
+                        width: 30,
+                        height: 30,
+                        colorFilter: ColorFilter.mode(
+                          iconColor,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ForegroundCloseFab extends StatelessWidget {
+  final double size;
+  final Color surfaceColor;
+  final Color accentColor;
+  final bool isDark;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _ForegroundCloseFab({
+    super.key,
+    required this.size,
+    required this.surfaceColor,
+    required this.accentColor,
+    required this.isDark,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final topColor = isDark
+        ? (Color.lerp(surfaceColor, Colors.white, 0.11) ?? surfaceColor)
+        : (Color.lerp(surfaceColor, Colors.white, 0.70) ?? surfaceColor);
+    final bottomColor = isDark
+        ? (Color.lerp(surfaceColor, Colors.black, 0.28) ?? surfaceColor)
+        : (Color.lerp(surfaceColor, const Color(0xFFA3B1C6), 0.18) ??
+            surfaceColor);
+    final iconColor = isDark ? Colors.white : const Color(0xFF1F2937);
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap();
+          },
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [topColor, bottomColor],
+              ),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.22)
+                    : Colors.white.withValues(alpha: 0.90),
+                width: 1.5,
+              ),
+              boxShadow: [
+                ...AppShadows.buttonResting(isDark: isDark),
+                ...AppShadows.bloom(
+                  color: accentColor,
+                  isDark: isDark,
+                  blur: 14,
+                  spread: -2,
                 ),
+              ],
+            ),
+            child: Center(
+              child: SvgPicture.asset(
+                'assets/svg/setting/setting_close.svg',
+                width: 24,
+                height: 24,
+                colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
               ),
             ),
           ),
@@ -312,6 +456,8 @@ class _SpeedDialOption extends StatelessWidget {
   final Offset slideBegin;
   final String svgPath;
   final String label;
+  final String tooltip;
+  final Color accentColor;
   final bool isDark;
   final Color surfaceColor;
   final VoidCallback onTap;
@@ -323,6 +469,8 @@ class _SpeedDialOption extends StatelessWidget {
     required this.slideBegin,
     required this.svgPath,
     required this.label,
+    required this.tooltip,
+    required this.accentColor,
     required this.isDark,
     required this.surfaceColor,
     required this.onTap,
@@ -336,7 +484,32 @@ class _SpeedDialOption extends StatelessWidget {
       reverseCurve: Curves.easeIn,
     );
 
-    final textColor = isDark ? Colors.white : const Color(0xFF1F2937);
+    final circleTop = Color.lerp(
+      surfaceColor,
+      accentColor,
+      // isDark ? 0.22 : 0.15,
+      isDark ? 0.30 : 0.20,
+    )!;
+    final circleBottom = Color.lerp(
+      isDark
+          ? (Color.lerp(surfaceColor, Colors.black, 0.22) ?? surfaceColor)
+          : surfaceColor,
+      accentColor,
+      // isDark ? 0.08 : 0.06,
+      isDark ? 0.13 : 0.08,
+    )!;
+    final labelBg = Color.lerp(
+      isDark
+          // ? (Color.lerp(surfaceColor, Colors.black, 0.14) ?? surfaceColor)
+          ? (Color.lerp(surfaceColor, Colors.black, 0.12) ?? surfaceColor)
+          : surfaceColor,
+      accentColor,
+      // isDark ? 0.14 : 0.08,
+      isDark ? 0.18 : 0.11,
+    )!;
+    final textColor = isDark
+        ? Colors.white.withValues(alpha: 0.92)
+        : const Color(0xFF1F2937);
 
     return FadeTransition(
       opacity: curved,
@@ -348,63 +521,91 @@ class _SpeedDialOption extends StatelessWidget {
             end: Offset.zero,
           ).animate(curved),
           child: Tooltip(
-            message: label,
+            message: tooltip,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
                 HapticFeedback.selectionClick();
                 onTap();
               },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: surfaceColor,
-                      border: Border.all(
-                        color: ThemeUtils.subtleBorderColor(isDark),
-                        width: 1.2,
-                      ),
-                      boxShadow: AppShadows.buttonResting(isDark: isDark),
-                    ),
-                    padding: const EdgeInsets.all(1),
-                    child: SvgPicture.asset(
-                      svgPath,
-                      width:  50,
-                      height: 50,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    constraints: const BoxConstraints(maxWidth: 78),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: surfaceColor.withValues(alpha: 0.94),
-                      borderRadius: AppRadius.circular(10),
-                      border: Border.all(
-                        color: ThemeUtils.subtleBorderColor(isDark),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: textColor,
+              child: SizedBox(
+                width: 96,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [circleTop, circleBottom],
+                        ),
+                        border: Border.all(
+                          color: accentColor.withValues(
+                            alpha: isDark ? 0.42 : 0.34,
                           ),
+                          width: 1.4,
+                        ),
+                        boxShadow: [
+                          ...AppShadows.buttonResting(isDark: isDark),
+                          ...AppShadows.bloom(
+                            color: accentColor,
+                            isDark: isDark,
+                            blur: 10,
+                            spread: -3,
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: SvgPicture.asset(
+                          svgPath,
+                          width: 24,
+                          height: 24,
+                          colorFilter: ColorFilter.mode(
+                            accentColor,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    Container(
+                      width: 94,
+                      height: 26,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: labelBg.withValues(alpha: 0.96),
+                        borderRadius: AppRadius.circular(13),
+                        border: Border.all(
+                          color: accentColor.withValues(
+                            alpha: isDark ? 0.28 : 0.22,
+                          ),
+                          width: 1.0,
+                        ),
+                        boxShadow: AppShadows.subtleCard(isDark: isDark),
+                      ),
+                      alignment: Alignment.center,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: textColor,
+                                letterSpacing: 0.1,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
