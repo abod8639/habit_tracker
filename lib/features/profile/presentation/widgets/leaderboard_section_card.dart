@@ -224,11 +224,14 @@ class LeaderboardSectionCard extends StatelessWidget {
                         onRespond: onRespondToFriendRequest!,
                         onCancel: onCancelFriendRequest!,
                         onRemoveFriend: onRemoveRival,
+                        onAddFriendTap: (onSendFriendRequest != null ||
+                                onAddRivalByCode != null)
+                            ? () {
+                                Navigator.of(context).pop();
+                                _showAddRivalDialog(context);
+                              }
+                            : null,
                       )
-                  : null,
-              onAddRivalTap:
-                  (onSendFriendRequest != null || onAddRivalByCode != null)
-                  ? () => _showAddRivalDialog(context)
                   : null,
             ),
             const SizedBox(height: 12),

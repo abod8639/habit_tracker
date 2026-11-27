@@ -12,7 +12,6 @@ class RivalsToolbar extends StatelessWidget {
   final int pendingRequestsCount;
   final int friendsCount;
   final VoidCallback? onRequestsTap;
-  final VoidCallback? onAddRivalTap;
 
   const RivalsToolbar({
     super.key,
@@ -21,7 +20,6 @@ class RivalsToolbar extends StatelessWidget {
     this.pendingRequestsCount = 0,
     this.friendsCount = 0,
     this.onRequestsTap,
-    this.onAddRivalTap,
   });
 
   @override
@@ -66,14 +64,6 @@ class RivalsToolbar extends StatelessWidget {
                 : colorScheme.onSurfaceVariant,
             depth: NeuDepth.raised,
             onTap: onRequestsTap!,
-          ),
-        if (onAddRivalTap != null)
-          _ToolbarActionPill(
-            label: l10n.rivalsAddButton,
-            icon: Icons.person_add_alt_1_rounded,
-            color: const Color(0xFF10B981),
-            depth: NeuDepth.raised,
-            onTap: onAddRivalTap!,
           ),
       ],
     );

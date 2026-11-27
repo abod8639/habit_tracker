@@ -1971,10 +1971,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Sara'), findsNothing);
 
-        // Switch to Rivals tab
+        // Switch to Rivals tab and open Friends & Requests sheet to find Add Rival
         await tester.ensureVisible(find.text('Rivals'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Rivals'));
+        await tester.pumpAndSettle();
+        expect(find.text('Add Rival'), findsNothing);
+        await tester.tap(find.text('Friends & Requests'));
         await tester.pumpAndSettle();
         expect(find.text('Add Rival'), findsOneWidget);
       },
@@ -2331,10 +2334,14 @@ void main() {
         ).closeButtonLabel));
         await tester.pumpAndSettle();
 
-        // Switch to Rivals tab and test AddRivalDialog inline error & valid code
+        // Switch to Rivals tab, open Friends & Requests sheet, and test AddRivalDialog
         await tester.ensureVisible(find.text('المنافسون'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('المنافسون'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('الأصدقاء والطلبات'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('الأصدقاء والطلبات'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('إضافة منافس'));
         await tester.pumpAndSettle();

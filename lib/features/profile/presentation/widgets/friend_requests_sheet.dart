@@ -17,6 +17,7 @@ class FriendRequestsSheet extends StatefulWidget {
   final Future<bool> Function(String requestId, bool accept) onRespond;
   final Future<bool> Function(String requestId) onCancel;
   final Future<bool> Function(String rivalUid)? onRemoveFriend;
+  final VoidCallback? onAddFriendTap;
   final int? initialTab;
 
   const FriendRequestsSheet({
@@ -27,6 +28,7 @@ class FriendRequestsSheet extends StatefulWidget {
     required this.onRespond,
     required this.onCancel,
     this.onRemoveFriend,
+    this.onAddFriendTap,
     this.initialTab,
   });
 
@@ -38,6 +40,7 @@ class FriendRequestsSheet extends StatefulWidget {
     required Future<bool> Function(String requestId, bool accept) onRespond,
     required Future<bool> Function(String requestId) onCancel,
     Future<bool> Function(String rivalUid)? onRemoveFriend,
+    VoidCallback? onAddFriendTap,
     int? initialTab,
   }) {
     return showModalBottomSheet<void>(
@@ -51,6 +54,7 @@ class FriendRequestsSheet extends StatefulWidget {
         onRespond: onRespond,
         onCancel: onCancel,
         onRemoveFriend: onRemoveFriend,
+        onAddFriendTap: onAddFriendTap,
         initialTab: initialTab,
       ),
     );
@@ -321,6 +325,20 @@ class _FriendRequestsSheetState extends State<FriendRequestsSheet> {
                       colorScheme,
                     ),
             ),
+            if (widget.onAddFriendTap != null)
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: NeumorphicButton(
+                    text: l10n.rivalsAddButton,
+                    icon: Icons.person_add_alt_1_rounded,
+                    accentColor: const Color(0xFF10B981),
+                    height: 44,
+                    onPressed: widget.onAddFriendTap,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
