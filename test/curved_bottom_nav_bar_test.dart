@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/routes/app_routes.dart';
 import 'package:habit_tracker/features/home/presentation/widget/curved_bottom_nav_bar.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 
@@ -12,6 +13,7 @@ void main() {
     required VoidCallback onAddHabit,
     VoidCallback? onScanImage,
     VoidCallback? onGeneratePlan,
+    String? currentRoute,
   }) {
     return MaterialApp(
       localizationsDelegates: const [
@@ -24,13 +26,14 @@ void main() {
           onAddHabit: onAddHabit,
           onScanImage: onScanImage,
           onGeneratePlan: onGeneratePlan,
+          currentRoute: currentRoute,
         ),
       ),
     );
   }
 
   testWidgets(
-    'CurvedBottomNavBar renders 5 items and opens 3-option FAB menu (Scan left, Manual center, Plan right)',
+    'CurvedBottomNavBar renders unified items, highlights active route, and opens refined Dark Neumorphic 3-option FAB menu',
     (WidgetTester tester) async {
       bool addHabitCalled = false;
       bool scanImageCalled = false;
@@ -41,6 +44,7 @@ void main() {
           onAddHabit: () => addHabitCalled = true,
           onScanImage: () => scanImageCalled = true,
           onGeneratePlan: () => generatePlanCalled = true,
+          currentRoute: AppRoutes.stats,
         ),
       );
       await tester.pumpAndSettle();
@@ -65,21 +69,32 @@ void main() {
       final scanOption = find.byKey(const ValueKey('fab_option_scan'));
       final manualOption = find.byKey(const ValueKey('fab_option_manual'));
       final planOption = find.byKey(const ValueKey('fab_option_plan'));
+      final foregroundClose = find.byKey(const ValueKey('fab_foreground_close'));
 
       expect(scanOption, findsOneWidget);
       expect(manualOption, findsOneWidget);
       expect(planOption, findsOneWidget);
+      expect(foregroundClose, findsOneWidget);
       expect(find.byType(SvgPicture), findsNWidgets(8));
 
-      // Verify spatial ordering: Left (Scan) < Center (Manual, elevated) < Right (Plan)
-      final scanCenter = tester.getCenter(scanOption);
-      final manualCenter = tester.getCenter(manualOption);
-      final planCenter = tester.getCenter(planOption);
-      expect(scanCenter.dx, lessThan(manualCenter.dx));
-      expect(manualCenter.dx, lessThan(planCenter.dx));
-      expect(manualCenter.dy, lessThan(scanCenter.dy));
+      // Verify spatial ordering and uniform option heights (no multi-line wrapping mismatch)
+      final scanRect = tester.getRect(scanOption);
+      final manualRect = tester.getRect(manualOption);
+      final planRect = tester.getRect(planOption);
+      expect(scanRect.center.dx, lessThan(manualRect.center.dx));
+      expect(manualRect.center.dx, lessThan(planRect.center.dx));
+      expect(manualRect.center.dy, lessThan(scanRect.center.dy));
+      expect(manualRect.height, closeTo(scanRect.height, 0.5));
+      expect(planRect.height, closeTo(scanRect.height, 0.5));
 
-      // Tap Center (Manual) -> invokes onAddHabit and dismisses menu
+      // Tap Foreground Close button to dismiss cleanly
+      await tester.tap(foregroundClose);
+      await tester.pumpAndSettle();
+      expect(manualOption, findsNothing);
+
+      // Re-open and tap Center (Manual) -> invokes onAddHabit and dismisses menu
+      await tester.tap(find.byTooltip(S.current.addNewHabit));
+      await tester.pumpAndSettle();
       await tester.tap(manualOption);
       await tester.pumpAndSettle();
       expect(addHabitCalled, isTrue);
