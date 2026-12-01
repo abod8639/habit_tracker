@@ -355,8 +355,8 @@
   "aiActionPerformanceAnalyzed": "تم تحليل الأداء السلوكي",
   "aiActionCelebrationTitle": "إنجاز رائع! خطوة جديدة نحو هويتك 🔥",
   "aiActionUndoneSuccess": "تم التراجع عن الإجراء بنجاح",
-  "drawerProfile": "البروفايل والترتيب",
-  "profilePageTitle": "الملف الشخصي والترتيب",
+  "drawerProfile": "الملف الشخصي",
+  "profilePageTitle": "الملف الشخصي",
   "profileLevelLabel": "المستوى {level}",
   "@profileLevelLabel": {
     "placeholders": {
@@ -465,8 +465,8 @@
     }
   },
   "profileViewButton": "عرض",
-  "drawerTopTenRank": "ترتيب أفضل 10",
-  "leaderboardPageTitle": "ترتيب أفضل 10 مشاركين",
+  "drawerTopTenRank": "ساحة المنافسة والترتيب",
+  "leaderboardPageTitle": "ساحة المنافسة والترتيب",
   "leaderboardTopTenTitle": "أفضل 10 مشاركين",
   "leaderboardTopTenBadge": "أفضل 10",
   "leaderboardYourPosition": "ترتيبك الحالي",
@@ -957,6 +957,55 @@
     "placeholders": {
       "frame": {
         "type": "String"
+      }
+    }
+  },
+  "arenaMyTrophiesTitle": "إنجازاتي في الساحة",
+  "arenaFramesCount": "{unlocked}/{total} إطار",
+  "@arenaFramesCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "arenaWeeklyRankLabel": "المركز الأسبوعي",
+  "arenaNextGoalTitle": "الهدف التنافسي التالي",
+  "arenaNextBadgeLabel": "الوسام التالي: {badge}",
+  "@arenaNextBadgeLabel": {
+    "placeholders": {
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "arenaAllBadgesUnlocked": "فتحت جميع الأوسمة — أسطورة حقيقية!",
+  "arenaStreakBoostActive": "مضاعف السلسلة {mult}x نشط",
+  "@arenaStreakBoostActive": {
+    "placeholders": {
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "arenaDuelPromptTitle": "تحدَّ منافساً وجهاً لوجه",
+  "arenaDuelPromptDesc": "ابدأ مبارزة أسبوعية في النقاط لإشعال الحماس والصعود أسرع.",
+  "arenaChallengePlayer": "تحدَّ {name}",
+  "@arenaChallengePlayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "arenaRankDeltaUp": "+{steps} عن الأسبوع الماضي",
+  "@arenaRankDeltaUp": {
+    "placeholders": {
+      "steps": {
+        "type": "int"
       }
     }
   }

@@ -2660,20 +2660,15 @@ class S {
     );
   }
 
-  /// `Profile & Ranks`
+  /// `Profile`
   String get drawerProfile {
-    return Intl.message(
-      'Profile & Ranks',
-      name: 'drawerProfile',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Profile', name: 'drawerProfile', desc: '', args: []);
   }
 
-  /// `Profile & Ranking`
+  /// `Profile`
   String get profilePageTitle {
     return Intl.message(
-      'Profile & Ranking',
+      'Profile',
       name: 'profilePageTitle',
       desc: '',
       args: [],
@@ -3200,20 +3195,20 @@ class S {
     return Intl.message('View', name: 'profileViewButton', desc: '', args: []);
   }
 
-  /// `Top 10 Rank`
+  /// `Arena & Ranking`
   String get drawerTopTenRank {
     return Intl.message(
-      'Top 10 Rank',
+      'Arena & Ranking',
       name: 'drawerTopTenRank',
       desc: '',
       args: [],
     );
   }
 
-  /// `Top 10 Ranking`
+  /// `Arena & Ranking`
   String get leaderboardPageTitle {
     return Intl.message(
-      'Top 10 Ranking',
+      'Arena & Ranking',
       name: 'leaderboardPageTitle',
       desc: '',
       args: [],
@@ -5315,6 +5310,116 @@ class S {
       name: 'profileFrameUnlockedBanner',
       desc: '',
       args: [frame],
+    );
+  }
+
+  /// `Arena Trophies`
+  String get arenaMyTrophiesTitle {
+    return Intl.message(
+      'Arena Trophies',
+      name: 'arenaMyTrophiesTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{unlocked}/{total} Frames`
+  String arenaFramesCount(int unlocked, int total) {
+    return Intl.message(
+      '$unlocked/$total Frames',
+      name: 'arenaFramesCount',
+      desc: '',
+      args: [unlocked, total],
+    );
+  }
+
+  /// `Weekly Rank`
+  String get arenaWeeklyRankLabel {
+    return Intl.message(
+      'Weekly Rank',
+      name: 'arenaWeeklyRankLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next Competitive Goal`
+  String get arenaNextGoalTitle {
+    return Intl.message(
+      'Next Competitive Goal',
+      name: 'arenaNextGoalTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next Trophy: {badge}`
+  String arenaNextBadgeLabel(String badge) {
+    return Intl.message(
+      'Next Trophy: $badge',
+      name: 'arenaNextBadgeLabel',
+      desc: '',
+      args: [badge],
+    );
+  }
+
+  /// `All trophies unlocked — true legend!`
+  String get arenaAllBadgesUnlocked {
+    return Intl.message(
+      'All trophies unlocked — true legend!',
+      name: 'arenaAllBadgesUnlocked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{mult}x Streak Boost Active`
+  String arenaStreakBoostActive(String mult) {
+    return Intl.message(
+      '${mult}x Streak Boost Active',
+      name: 'arenaStreakBoostActive',
+      desc: '',
+      args: [mult],
+    );
+  }
+
+  /// `Challenge a Rival 1v1`
+  String get arenaDuelPromptTitle {
+    return Intl.message(
+      'Challenge a Rival 1v1',
+      name: 'arenaDuelPromptTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start a weekly XP duel to spark competition and climb faster.`
+  String get arenaDuelPromptDesc {
+    return Intl.message(
+      'Start a weekly XP duel to spark competition and climb faster.',
+      name: 'arenaDuelPromptDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Challenge {name}`
+  String arenaChallengePlayer(String name) {
+    return Intl.message(
+      'Challenge $name',
+      name: 'arenaChallengePlayer',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `+{steps} vs last week`
+  String arenaRankDeltaUp(int steps) {
+    return Intl.message(
+      '+$steps vs last week',
+      name: 'arenaRankDeltaUp',
+      desc: '',
+      args: [steps],
     );
   }
 }

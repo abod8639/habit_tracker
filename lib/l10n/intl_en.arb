@@ -439,8 +439,8 @@
   "aiActionPerformanceAnalyzed": "Performance Analyzed",
   "aiActionCelebrationTitle": "Great Win! A step toward your identity 🔥",
   "aiActionUndoneSuccess": "Action undone successfully",
-  "drawerProfile": "Profile & Ranks",
-  "profilePageTitle": "Profile & Ranking",
+  "drawerProfile": "Profile",
+  "profilePageTitle": "Profile",
   "profileLevelLabel": "Level {level}",
   "@profileLevelLabel": {
     "placeholders": {
@@ -549,8 +549,8 @@
     }
   },
   "profileViewButton": "View",
-  "drawerTopTenRank": "Top 10 Rank",
-  "leaderboardPageTitle": "Top 10 Ranking",
+  "drawerTopTenRank": "Arena & Ranking",
+  "leaderboardPageTitle": "Arena & Ranking",
   "leaderboardTopTenTitle": "Top 10 Participants",
   "leaderboardTopTenBadge": "Top 10",
   "leaderboardYourPosition": "Your Rank",
@@ -1041,6 +1041,55 @@
     "placeholders": {
       "frame": {
         "type": "String"
+      }
+    }
+  },
+  "arenaMyTrophiesTitle": "Arena Trophies",
+  "arenaFramesCount": "{unlocked}/{total} Frames",
+  "@arenaFramesCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "arenaWeeklyRankLabel": "Weekly Rank",
+  "arenaNextGoalTitle": "Next Competitive Goal",
+  "arenaNextBadgeLabel": "Next Trophy: {badge}",
+  "@arenaNextBadgeLabel": {
+    "placeholders": {
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "arenaAllBadgesUnlocked": "All trophies unlocked — true legend!",
+  "arenaStreakBoostActive": "{mult}x Streak Boost Active",
+  "@arenaStreakBoostActive": {
+    "placeholders": {
+      "mult": {
+        "type": "String"
+      }
+    }
+  },
+  "arenaDuelPromptTitle": "Challenge a Rival 1v1",
+  "arenaDuelPromptDesc": "Start a weekly XP duel to spark competition and climb faster.",
+  "arenaChallengePlayer": "Challenge {name}",
+  "@arenaChallengePlayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "arenaRankDeltaUp": "+{steps} vs last week",
+  "@arenaRankDeltaUp": {
+    "placeholders": {
+      "steps": {
+        "type": "int"
       }
     }
   }
