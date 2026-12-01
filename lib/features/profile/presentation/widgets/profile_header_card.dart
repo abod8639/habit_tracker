@@ -278,7 +278,7 @@ class ProfileHeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // 4 Key Quick Metric Wells (non-redundant with sections below)
+          // 4 Personal Metric Wells (identity & consistency focused; ranking lives in Arena)
           Row(
             children: [
               Expanded(
@@ -300,12 +300,12 @@ class ProfileHeaderCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _ProfileMetricWell(
-                  svgPath: ProfileUiHelpers.lightningSvg,
-                  accentColor: colorScheme.primary,
-                  label: l10n.profileWeeklyXp,
-                  value: '${profile.weeklyXp}',
+                  svgPath: ProfileUiHelpers.flameSvg,
+                  accentColor: AppColors.streakFlame,
+                  label: l10n.profileCurrentStreak,
+                  value: l10n.streakDay(profile.currentStreak),
                   onTap: () {
-                    context.push(AppRoutes.leaderboard);
+                    context.push(AppRoutes.streak);
                   }.throttle(),
                 ),
               ),
@@ -316,26 +316,27 @@ class ProfileHeaderCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _ProfileMetricWell(
-                  svgPath: ProfileUiHelpers.trophySvg,
-                  accentColor: appColors.info,
-                  label: l10n.profileRank,
-                  value: profile.weeklyRank != null
-                      ? '#${profile.weeklyRank}'
-                      : '-',
+                  svgPath: 'assets/svg/badges/badge_streak_30.svg',
+                  accentColor: appColors.success,
+                  label: l10n.profileBestStreak,
+                  value: l10n.streakDay(profile.bestStreak),
                   onTap: () {
-                    context.push(AppRoutes.leaderboard);
+                    ProfileMetricDetailsDialog.showBestStreak(
+                      context,
+                      profile: profile,
+                    );
                   }.throttle(),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _ProfileMetricWell(
-                  svgPath: ProfileUiHelpers.flameSvg,
-                  accentColor: AppColors.streakFlame,
-                  label: l10n.profileCurrentStreak,
-                  value: l10n.streakDay(profile.currentStreak),
+                  svgPath: 'assets/svg/badges/badge_active_14.svg',
+                  accentColor: appColors.info,
+                  label: l10n.profileActiveDays,
+                  value: '${profile.totalActiveDays}',
                   onTap: () {
-                    context.push(AppRoutes.streak);
+                    context.push(AppRoutes.stats);
                   }.throttle(),
                 ),
               ),

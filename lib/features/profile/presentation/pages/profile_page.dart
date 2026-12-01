@@ -1,30 +1,28 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/components/build_error_screen.dart';
 import 'package:habit_tracker/core/components/my_app_bar.dart';
-import 'package:habit_tracker/core/components/network_guard_wrapper.dart';
-import 'package:habit_tracker/core/components/neumorphic_pill_toggle.dart';
+import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/page_entrance_transition.dart';
 import 'package:habit_tracker/core/error/failures.dart';
-import 'package:habit_tracker/core/providers/core_providers.dart';
 import 'package:habit_tracker/core/routes/app_routes.dart';
+import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/core/utils/keyboard_shortcuts.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../domain/entities/profile_bundle_entity.dart';
 import '../../domain/entities/rival_duel_entity.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/badges_section_card.dart';
-import '../widgets/duels_section_card.dart';
-import '../widgets/leaderboard_section_card.dart';
-import '../widgets/league_progress_card.dart';
 import '../widgets/profile_celebration_helper.dart';
 import '../widgets/profile_customization_sheet.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/profile_skeleton_loader.dart';
+import '../widgets/profile_ui_helpers.dart';
 import '../widgets/share_profile_card_dialog.dart';
 import '../widgets/streak_section_card.dart';
 import '../widgets/weekly_quests_card.dart';
@@ -42,10 +40,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
   final FocusNode _focusNode = FocusNode();
   final ClickThrottler _customizeThrottler = ClickThrottler();
   final ClickThrottler _shareThrottler = ClickThrottler();
-  final ClickThrottler _loginThrottler = ClickThrottler();
   final ClickThrottler _retryThrottler = ClickThrottler();
   bool _hasPlayedEntrance = false;
-  int _selectedSectionTab = 0; // 0 = Overview, 1 = Competition
 
   @override
   void initState() {
@@ -60,7 +56,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
   void dispose() {
     _customizeThrottler.dispose();
     _shareThrottler.dispose();
-    _loginThrottler.dispose();
     _retryThrottler.dispose();
     _animationController.dispose();
     _focusNode.dispose();
@@ -74,16 +69,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
       if (mounted &&
           _animationController.status == AnimationStatus.dismissed) {
         _animationController.forward();
-      }
-    });
-  }
-
-  Future<void> _navigateToLogin() async {
-    await _loginThrottler.runAsync(() async {
-      final settingsStorage = ref.read(settingsStorageServiceProvider);
-      await settingsStorage.setSkippedLogin(false);
-      if (mounted) {
-        context.go(AppRoutes.login);
       }
     });
   }
@@ -252,38 +237,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                         ),
                       ),
                       const SizedBox(height: 14),
-                      PageEntranceTransition(
+                      _ProfilePersonalJourneySection(
                         animationController: _animationController,
-                        index: 1,
-                        child: NeumorphicPillToggle(
-                          options: [
-                            l10n.profileOverviewTab,
-                            l10n.profileCompetitionTab,
-                          ],
-                          icons: const [
-                            Icons.dashboard_rounded,
-                            Icons.emoji_events_rounded,
-                          ],
-                          selectedIndex: _selectedSectionTab,
-                          onSelect: (index) {
-                            if (_selectedSectionTab != index) {
-                              setState(() => _selectedSectionTab = index);
-                            }
-                          },
-                          isExpanded: true,
-                          height: 42,
-                        ),
                       ),
-                      const SizedBox(height: 14),
-                      if (_selectedSectionTab == 0)
-                        _ProfileOverviewSection(
-                          animationController: _animationController,
-                        )
-                      else
-                        _ProfileCompetitionSection(
-                          animationController: _animationController,
-                          onSignInTap: _navigateToLogin,
-                        ),
                       const SizedBox(height: 32),
                     ]),
                   ),
@@ -326,42 +282,46 @@ class _ProfileHeaderSlot extends ConsumerWidget {
   }
 }
 
-class _ProfileOverviewSection extends ConsumerWidget {
+class _ProfilePersonalJourneySection extends ConsumerWidget {
   final AnimationController animationController;
 
-  const _ProfileOverviewSection({required this.animationController});
+  const _ProfilePersonalJourneySection({required this.animationController});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(
       profileNotifierProvider.select((s) => s.value?.bundle?.profile),
     );
-    final nextRival = ref.watch(
-      profileNotifierProvider.select((s) => s.value?.nextWeeklyRival),
+    final duels = ref.watch(
+      profileNotifierProvider.select((s) => s.value?.bundle?.duels ?? const []),
     );
     if (profile == null) return const SizedBox.shrink();
+
+    final activeDuelsCount = duels
+        .where((d) => d.duel.status != DuelStatus.declined)
+        .length;
 
     return Column(
       children: [
         PageEntranceTransition(
           animationController: animationController,
-          index: 2,
-          child: LeagueProgressCard(
+          index: 1,
+          child: _ArenaShortcutCard(
             profile: profile,
-            nextRival: nextRival,
-            onTapLeague: () => context.push(AppRoutes.leaderboard),
+            activeDuelsCount: activeDuelsCount,
+            onTap: () => context.push(AppRoutes.leaderboard),
           ),
         ),
         const SizedBox(height: 16),
         PageEntranceTransition(
           animationController: animationController,
-          index: 3,
+          index: 2,
           child: WeeklyQuestsCard(quests: profile.weeklyQuests),
         ),
         const SizedBox(height: 16),
         PageEntranceTransition(
           animationController: animationController,
-          index: 4,
+          index: 3,
           child: StreakSectionCard(
             currentStreak: profile.currentStreak,
             bestStreak: profile.bestStreak,
@@ -371,7 +331,7 @@ class _ProfileOverviewSection extends ConsumerWidget {
         const SizedBox(height: 16),
         PageEntranceTransition(
           animationController: animationController,
-          index: 5,
+          index: 4,
           child: BadgesSectionCard(badges: profile.badges),
         ),
       ],
@@ -379,105 +339,88 @@ class _ProfileOverviewSection extends ConsumerWidget {
   }
 }
 
-class _ProfileCompetitionSection extends ConsumerWidget {
-  final AnimationController animationController;
-  final VoidCallback onSignInTap;
+class _ArenaShortcutCard extends StatelessWidget {
+  final UserProfileEntity profile;
+  final int activeDuelsCount;
+  final VoidCallback onTap;
 
-  const _ProfileCompetitionSection({
-    required this.animationController,
-    required this.onSignInTap,
+  const _ArenaShortcutCard({
+    required this.profile,
+    required this.activeDuelsCount,
+    required this.onTap,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ProfileBundleEntity? bundle = ref.watch(
-      profileNotifierProvider.select((s) => s.value?.bundle),
-    );
-    final int selectedTab = ref.watch(
-      profileNotifierProvider.select(
-        (s) => s.value?.selectedLeaderboardTab ?? 0,
-      ),
-    );
-    final topTen = ref.watch(
-      profileNotifierProvider.select(
-        (s) => s.value?.topTenLeaderboard ?? const [],
-      ),
-    );
-    final outsideTopTen = ref.watch(
-      profileNotifierProvider.select(
-        (s) => s.value?.currentUserOutsideTopTen,
-      ),
-    );
-    if (bundle == null) return const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final l10n = S.of(context);
+    final leagueMeta = ProfileUiHelpers.leagueMeta(context, profile.league);
+    final rankLabel = profile.weeklyRank != null ? '#${profile.weeklyRank}' : '-';
 
-    final hasVisibleDuels = bundle.duels.any(
-      (d) => d.duel.status != DuelStatus.declined,
-    );
-
-    return NetworkGuardWrapper(
-      requiresInternet: !bundle.profile.isGuest,
-      hasCachedData: true,
-      onRetry: () =>
-          ref.read(profileNotifierProvider.notifier).refreshProfile(),
-      child: Column(
+    return NeuSurface(
+      depth: NeuDepth.raised,
+      onTap: onTap.throttle(),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      borderRadius: AppRadius.cardRadius,
+      child: Row(
         children: [
-          if (hasVisibleDuels) ...[
-            PageEntranceTransition(
-              animationController: animationController,
-              index: 2,
-              child: DuelsSectionCard(
-                duels: bundle.duels,
-                currentUid: bundle.profile.uid,
-                onRespondDuel: (duelId, accept) => ref
-                    .read(profileNotifierProvider.notifier)
-                    .respondToDuel(duelId: duelId, accept: accept),
+          Container(
+            width: 42,
+            height: 42,
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: leagueMeta.color.withValues(alpha: isDark ? 0.20 : 0.12),
+              border: Border.all(
+                color: leagueMeta.color.withValues(alpha: 0.42),
+                width: 1.1,
               ),
+              boxShadow: AppShadows.dotIndicator(isDark: isDark),
             ),
-            const SizedBox(height: 16),
+            child: SvgPicture.asset(leagueMeta.svgPath),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.leaderboardPageTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${leagueMeta.title} • $rankLabel • ${profile.weeklyXp} XP',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (activeDuelsCount > 0) ...[
+            const SizedBox(width: 8),
+            NeuChip(
+              label: '$activeDuelsCount',
+              icon: Icons.sports_mma_rounded,
+              color: leagueMeta.color,
+            ),
           ],
-          PageEntranceTransition(
-            animationController: animationController,
-            index: hasVisibleDuels ? 3 : 2,
-            child: LeaderboardSectionCard(
-              entries: topTen,
-              friends: bundle.rivalsLeaderboard
-                  .where((e) => !e.isCurrentUser)
-                  .toList(),
-              currentUserOutsideTopTen: outsideTopTen,
-              selectedTab: selectedTab,
-              onTabChanged: (index) => ref
-                  .read(profileNotifierProvider.notifier)
-                  .selectLeaderboardTab(index),
-              isGuest: bundle.profile.isGuest,
-              isCloudSynced: bundle.isCloudSynced,
-              onSignInTap: onSignInTap,
-              currentUserProfile: bundle.profile,
-              cheeredTodayUids: bundle.cheeredTodayUids,
-              rivalUids: bundle.rivalsLeaderboard.map((e) => e.uid).toSet(),
-              duels: bundle.duels,
-              friendRequests: bundle.friendRequests,
-              onAddRivalByCode: (code) => ref
-                  .read(profileNotifierProvider.notifier)
-                  .addRivalByCodeWithError(code),
-              onAddRivalByUid: (uid) =>
-                  ref.read(profileNotifierProvider.notifier).addRivalByUid(uid),
-              onRemoveRival: (uid) =>
-                  ref.read(profileNotifierProvider.notifier).removeRival(uid),
-              onSendCheer: (uid) =>
-                  ref.read(profileNotifierProvider.notifier).sendCheer(uid),
-              onChallengeDuel: (uid, name) => ref
-                  .read(profileNotifierProvider.notifier)
-                  .createDuel(opponentUid: uid, opponentName: name),
-              onSendFriendRequest: (code) => ref
-                  .read(profileNotifierProvider.notifier)
-                  .sendFriendRequestWithError(code),
-              onRespondToFriendRequest: (reqId, accept) => ref
-                  .read(profileNotifierProvider.notifier)
-                  .respondToFriendRequest(requestId: reqId, accept: accept),
-              onCancelFriendRequest: (reqId) => ref
-                  .read(profileNotifierProvider.notifier)
-                  .cancelFriendRequest(reqId),
-            ),
+          const SizedBox(width: 8),
+          Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 15,
+            color: colorScheme.onSurfaceVariant,
           ),
         ],
       ),

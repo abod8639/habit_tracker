@@ -830,11 +830,14 @@ void main() {
 
       await tester.pumpAndSettle();
 
+      expect(find.text('Profile'), findsOneWidget);
+      expect(find.text('Competition'), findsNothing);
       expect(find.text('Dexter'), findsWidgets);
-      expect(find.text('105'), findsWidgets);
+      expect(find.textContaining('105 XP'), findsOneWidget);
+      expect(find.text('Arena & Ranking'), findsOneWidget);
       expect(find.byType(SvgPicture), findsWidgets);
 
-      // Verify Overview badge details dialog first
+      // Verify personal badge details dialog on ProfilePage
       await tester.scrollUntilVisible(
         find.text('First Step'),
         300,
@@ -847,14 +850,29 @@ void main() {
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
 
-      // Switch to Competition tab
-      await tester.scrollUntilVisible(
-        find.text('Competition'),
-        -300,
-        scrollable: find.byType(Scrollable).first,
+      // Verify LeaderboardPage owns Competition & Ranking independently
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            keyValueStorageProvider.overrideWithValue(storage),
+            habitRepositoryProvider.overrideWithValue(habitRepo),
+            authRepositoryProvider.overrideWithValue(
+              FakeAuthRepository(const AuthEntity(uid: 'me', displayName: 'Dexter')),
+            ),
+            profileRepositoryProvider.overrideWithValue(profileRepo),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            home: const LeaderboardPage(),
+          ),
+        ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Competition'));
       await tester.pumpAndSettle();
 
       // Scroll down to leaderboard section
@@ -958,7 +976,17 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        expect(find.text('Top 10 Ranking'), findsOneWidget);
+        expect(find.text('Arena & Ranking'), findsOneWidget);
+        expect(find.text('Arena Trophies'), findsOneWidget);
+        expect(find.text('Next Competitive Goal'), findsOneWidget);
+
+        await tester.scrollUntilVisible(
+          find.text('Player 1'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+
         expect(find.text('Top 10'), findsOneWidget);
         expect(find.text('Player 1'), findsOneWidget);
         expect(find.text('85% of #1'), findsOneWidget);
@@ -976,13 +1004,13 @@ void main() {
 
         // Current user (#13 with 105 XP) is pinned below Top 10
         await tester.scrollUntilVisible(
-          find.text('Dexter'),
+          find.text('Your Rank'),
           300,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
         expect(find.text('Your Rank'), findsOneWidget);
-        expect(find.text('Dexter'), findsOneWidget);
+        expect(find.text('Dexter'), findsWidgets);
       },
     );
 
@@ -1933,14 +1961,31 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Focus First'), findsOneWidget);
 
-        // Switch to Competition tab, then switch to Rivals tab & My League tab, and open Sara preview
-        await tester.scrollUntilVisible(
-          find.text('Competition'),
-          200,
-          scrollable: find.byType(Scrollable).first,
+        // Open LeaderboardPage to test My League tab, Rivals tab, and Sara preview
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              keyValueStorageProvider.overrideWithValue(storage),
+              habitRepositoryProvider.overrideWithValue(habitRepo),
+              authRepositoryProvider.overrideWithValue(
+                FakeAuthRepository(
+                  const AuthEntity(uid: 'me', displayName: 'Dexter'),
+                ),
+              ),
+              profileRepositoryProvider.overrideWithValue(profileRepo),
+            ],
+            child: MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: const [
+                S.delegate,
+                GlobalWidgetsLocalizations.delegate,
+              ],
+              supportedLocales: S.delegate.supportedLocales,
+              home: const LeaderboardPage(),
+            ),
+          ),
         );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Competition'));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
           find.text('My League'),
