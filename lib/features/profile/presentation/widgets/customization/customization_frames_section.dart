@@ -11,6 +11,7 @@ import '../../../domain/entities/profile_customization.dart';
 import '../../../domain/entities/user_profile_entity.dart';
 import '../../helpers/profile_customization_visuals.dart';
 import '../profile_ui_helpers.dart';
+import 'frames_treasure_gallery_sheet.dart';
 
 /// Filterable compact horizontal carousel for avatar frames with a "View all"
 /// modal picker so the customization sheet stays uncluttered.
@@ -52,16 +53,13 @@ class CustomizationFramesSection extends StatelessWidget {
   }
 
   void _openAllFramesSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.transparent,
-      builder: (_) => _FramesPickerSheet(
-        profile: profile,
-        initialSelectedId: selectedFrameId,
-        onSelectFrame: onSelectFrame,
-        onLockedTap: onLockedTap,
-      ),
+    FramesTreasureGallerySheet.show(
+      context,
+      profile: profile,
+      initialSelectedId: selectedFrameId,
+      initialFilterIndex: filterIndex,
+      onSelectFrame: onSelectFrame,
+      onLockedTap: onLockedTap,
     );
   }
 
@@ -181,206 +179,6 @@ class CustomizationFramesSection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _FramesPickerSheet extends StatefulWidget {
-  final UserProfileEntity profile;
-  final String? initialSelectedId;
-  final ValueChanged<String?> onSelectFrame;
-  final ValueChanged<String> onLockedTap;
-
-  const _FramesPickerSheet({
-    required this.profile,
-    required this.initialSelectedId,
-    required this.onSelectFrame,
-    required this.onLockedTap,
-  });
-
-  @override
-  State<_FramesPickerSheet> createState() => _FramesPickerSheetState();
-}
-
-class _FramesPickerSheetState extends State<_FramesPickerSheet> {
-  int _filterIndex = 0;
-  late String? _selectedId;
-  String? _lockedHint;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedId = widget.initialSelectedId;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final l10n = S.of(context);
-    final highestAutoFrame = ProfileCustomization.highestUnlockedFrameForProfile(
-      widget.profile,
-    );
-
-    final filtered = ProfileCustomization.avatarFrames.where((frame) {
-      if (_filterIndex == 1) return !frame.isAchievementFrame;
-      if (_filterIndex == 2) return frame.isAchievementFrame;
-      return true;
-    }).toList();
-
-    return DraggableScrollableSheet(
-      initialChildSize: 0.74,
-      minChildSize: 0.45,
-      maxChildSize: 0.92,
-      expand: false,
-      builder: (_, controller) => Container(
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppRadius.dialog),
-          ),
-          border: Border(
-            top: BorderSide(
-              color: ThemeUtils.subtleBorderColor(isDark),
-              width: 1.2,
-            ),
-          ),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  borderRadius: AppRadius.pillRadius,
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.profileFramesSection,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded, size: 20),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: NeumorphicPillToggle(
-                  options: [
-                    l10n.profileFramesFilterAll,
-                    l10n.profileFramesFilterLevel,
-                    l10n.profileFramesFilterAchievements,
-                  ],
-                  selectedIndex: _filterIndex,
-                  onSelect: (index) => setState(() => _filterIndex = index),
-                  isExpanded: true,
-                  height: 34,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: controller,
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                  child: Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      if (_filterIndex == 0)
-                        _AutoFrameChip(
-                          highestAutoFrame: highestAutoFrame,
-                          selected: _selectedId == null,
-                          primaryColor: colorScheme.primary,
-                          onTap: () {
-                            setState(() => _selectedId = null);
-                            widget.onSelectFrame(null);
-                            Navigator.of(context).pop();
-                          },
-                        ),
-                      ...filtered.map((frame) {
-                        final unlocked =
-                            ProfileCustomization.isFrameUnlockedForProfile(
-                              frame.id,
-                              widget.profile,
-                            );
-                        final reqLabel =
-                            ProfileUiHelpers.frameUnlockRequirementLabel(
-                              context,
-                              frame,
-                            );
-                        final progressData =
-                            ProfileCustomization.frameProgressForProfile(
-                              frame.id,
-                              widget.profile,
-                            );
-                        return _FrameOptionChip(
-                          frame: frame,
-                          unlocked: unlocked,
-                          selected: _selectedId == frame.id,
-                          requirementLabel: reqLabel,
-                          progressData: progressData,
-                          onTap: unlocked
-                              ? () {
-                                  setState(() => _selectedId = frame.id);
-                                  widget.onSelectFrame(frame.id);
-                                  Navigator.of(context).pop();
-                                }
-                              : () {
-                                  setState(
-                                    () => _lockedHint = l10n
-                                        .profileLockedItemHint(reqLabel),
-                                  );
-                                  widget.onLockedTap(reqLabel);
-                                },
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-              ),
-              if (_lockedHint != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: AppRadius.wellRadius,
-                      color: colorScheme.primary.withValues(alpha: 0.12),
-                    ),
-                    child: Text(
-                      _lockedHint!,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colorScheme.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
