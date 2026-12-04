@@ -13,13 +13,19 @@ import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/core/utils/keyboard_shortcuts.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../domain/entities/leaderboard_entry_entity.dart';
 import '../../domain/entities/profile_bundle_entity.dart';
 import '../../domain/entities/rival_duel_entity.dart';
+import '../../domain/entities/user_profile_entity.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/duels_section_card.dart';
+import '../widgets/leaderboard/arena_hero_card.dart';
+import '../widgets/leaderboard/arena_motivators_card.dart';
 import '../widgets/leaderboard_section_card.dart';
 import '../widgets/league_progress_card.dart';
 import '../widgets/profile_celebration_helper.dart';
+import '../widgets/profile_customization_sheet.dart';
+import '../widgets/share_profile_card_dialog.dart';
 
 class LeaderboardPage extends ConsumerStatefulWidget {
   const LeaderboardPage({super.key});
@@ -217,28 +223,121 @@ class _LeaderboardHeaderSlots extends ConsumerWidget {
 
   const _LeaderboardHeaderSlots({required this.animationController});
 
+  Future<void> _openCustomize(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfileEntity profile,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final savedMsg = S.of(context).profileCustomizationSaved;
+
+    final saved = await ProfileCustomizationSheet.show(
+      context,
+      profile: profile,
+      onSave: ({
+        String? displayName,
+        String? bio,
+        String? equippedTitleId,
+        String? equippedFrameId,
+        bool resetFrameToAuto = false,
+        List<String>? pinnedBadgeIds,
+        bool? isPrivate,
+      }) => ref.read(profileNotifierProvider.notifier).updateCustomization(
+        displayName: displayName,
+        bio: bio,
+        equippedTitleId: equippedTitleId,
+        equippedFrameId: equippedFrameId,
+        resetFrameToAuto: resetFrameToAuto,
+        pinnedBadgeIds: pinnedBadgeIds,
+        isPrivate: isPrivate,
+      ),
+    );
+
+    if (saved == true && context.mounted) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(savedMsg),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  LeaderboardEntryEntity? _resolveSuggestedOpponent(
+    ProfileBundleEntity bundle,
+    NextRivalChallenge? nextRival,
+  ) {
+    if (nextRival != null && !nextRival.rival.isCurrentUser) {
+      return nextRival.rival;
+    }
+    for (final entry in bundle.rivalsLeaderboard) {
+      if (!entry.isCurrentUser) return entry;
+    }
+    for (final entry in bundle.weeklyLeaderboard) {
+      if (!entry.isCurrentUser) return entry;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(
-      profileNotifierProvider.select((s) => s.value?.bundle?.profile),
+    final bundle = ref.watch(
+      profileNotifierProvider.select((s) => s.value?.bundle),
     );
     final nextRival = ref.watch(
       profileNotifierProvider.select((s) => s.value?.nextWeeklyRival),
     );
-    final duels = ref.watch(
-      profileNotifierProvider.select((s) => s.value?.bundle?.duels ?? const []),
-    );
-    if (profile == null) return const SizedBox.shrink();
+    if (bundle == null) return const SizedBox.shrink();
 
+    final profile = bundle.profile;
+    final duels = bundle.duels;
     final hasVisibleDuels = duels.any(
       (d) => d.duel.status != DuelStatus.declined,
     );
+    final suggestedOpponent = _resolveSuggestedOpponent(bundle, nextRival);
 
     return Column(
       children: [
         PageEntranceTransition(
           animationController: animationController,
           index: 0,
+          child: ArenaHeroCard(
+            profile: profile,
+            onShareTap: () => ShareProfileCardDialog.show(context, profile),
+            onCustomizeTap: () => _openCustomize(context, ref, profile),
+          ),
+        ),
+        const SizedBox(height: 16),
+        PageEntranceTransition(
+          animationController: animationController,
+          index: 1,
+          child: ArenaMotivatorsCard(
+            profile: profile,
+            hasActiveDuels: hasVisibleDuels,
+            suggestedOpponent: suggestedOpponent,
+            onChallengeDuel: (uid, name) async {
+              final ok = await ref
+                  .read(profileNotifierProvider.notifier)
+                  .createDuel(opponentUid: uid, opponentName: name);
+              if (ok && context.mounted) {
+                final l10n = S.of(context);
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.duelSentSuccess),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              }
+              return ok;
+            },
+          ),
+        ),
+        const SizedBox(height: 16),
+        PageEntranceTransition(
+          animationController: animationController,
+          index: 2,
           child: LeagueProgressCard(
             profile: profile,
             nextRival: nextRival,
@@ -248,7 +347,7 @@ class _LeaderboardHeaderSlots extends ConsumerWidget {
           const SizedBox(height: 16),
           PageEntranceTransition(
             animationController: animationController,
-            index: 1,
+            index: 3,
             child: DuelsSectionCard(
               duels: duels,
               currentUid: profile.uid,
@@ -296,7 +395,7 @@ class _LeaderboardCardSlot extends ConsumerWidget {
 
     return PageEntranceTransition(
       animationController: animationController,
-      index: 2,
+      index: 4,
       child: LeaderboardSectionCard(
         entries: topTen,
         friends: bundle.rivalsLeaderboard
