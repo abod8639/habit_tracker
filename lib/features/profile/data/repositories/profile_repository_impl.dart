@@ -323,81 +323,92 @@ class ProfileRepositoryImpl implements ProfileRepository {
     int cheerCount = fallbackCheerCount;
     List<String> rivalUids = fallbackRivalUids;
 
-    try {
-      cloudBadgeDates = await remoteDataSource.fetchUnlockedBadgeDates(
-        uid: uid,
-      );
-      fetchedCloudBadges = true;
-    } catch (e, stack) {
-      AppLogger.warning(
-        'Failed to fetch unlocked badge dates from Firestore: $e',
-        tag: 'ProfileRepositoryImpl',
-        error: e,
-        stackTrace: stack,
-      );
-    }
-
-    if (resolvedName == null) {
-      try {
-        final cloudName = await remoteDataSource.fetchUserDisplayName(uid: uid);
-        if (cloudName != null && cloudName.isNotEmpty) {
-          resolvedName = cloudName;
-          await localDataSource.saveCustomDisplayName(currentUid, cloudName);
-        }
-      } catch (e, stack) {
-        AppLogger.warning(
-          'Failed to fetch user displayName from Firestore: $e',
-          tag: 'ProfileRepositoryImpl',
-          error: e,
-          stackTrace: stack,
-        );
-      }
-    }
-
-    if (ProfileRepositoryHelpers.isCustomizationEmpty(resolvedCustomization)) {
-      try {
-        final cloudCustom = await remoteDataSource.fetchUserCustomization(
-          uid: uid,
-        );
-        if (cloudCustom != null) {
-          resolvedCustomization = cloudCustom;
-          await localDataSource.saveProfileCustomization(
-            currentUid,
-            cloudCustom,
+    await Future.wait([
+      () async {
+        try {
+          cloudBadgeDates = await remoteDataSource.fetchUnlockedBadgeDates(
+            uid: uid,
+          );
+          fetchedCloudBadges = true;
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Failed to fetch unlocked badge dates from Firestore: $e',
+            tag: 'ProfileRepositoryImpl',
+            error: e,
+            stackTrace: stack,
           );
         }
-      } catch (e, stack) {
-        AppLogger.warning(
-          'Failed to fetch user profile customization: $e',
-          tag: 'ProfileRepositoryImpl',
-          error: e,
-          stackTrace: stack,
-        );
-      }
-    }
-
-    try {
-      cheerCount = await remoteDataSource.fetchCheerCount(uid: uid);
-    } catch (e, stack) {
-      AppLogger.warning(
-        'Failed to fetch cheer count: $e',
-        tag: 'ProfileRepositoryImpl',
-        error: e,
-        stackTrace: stack,
-      );
-    }
-
-    try {
-      rivalUids = await remoteDataSource.fetchRivalUids(uid: uid);
-      await localDataSource.saveRivalUids(currentUid, rivalUids);
-    } catch (e, stack) {
-      AppLogger.warning(
-        'Failed to fetch rival UIDs: $e',
-        tag: 'ProfileRepositoryImpl',
-        error: e,
-        stackTrace: stack,
-      );
-    }
+      }(),
+      if (resolvedName == null)
+        () async {
+          try {
+            final cloudName = await remoteDataSource.fetchUserDisplayName(
+              uid: uid,
+            );
+            if (cloudName != null && cloudName.isNotEmpty) {
+              resolvedName = cloudName;
+              await localDataSource.saveCustomDisplayName(
+                currentUid,
+                cloudName,
+              );
+            }
+          } catch (e, stack) {
+            AppLogger.warning(
+              'Failed to fetch user displayName from Firestore: $e',
+              tag: 'ProfileRepositoryImpl',
+              error: e,
+              stackTrace: stack,
+            );
+          }
+        }(),
+      if (ProfileRepositoryHelpers.isCustomizationEmpty(resolvedCustomization))
+        () async {
+          try {
+            final cloudCustom = await remoteDataSource.fetchUserCustomization(
+              uid: uid,
+            );
+            if (cloudCustom != null) {
+              resolvedCustomization = cloudCustom;
+              await localDataSource.saveProfileCustomization(
+                currentUid,
+                cloudCustom,
+              );
+            }
+          } catch (e, stack) {
+            AppLogger.warning(
+              'Failed to fetch user profile customization: $e',
+              tag: 'ProfileRepositoryImpl',
+              error: e,
+              stackTrace: stack,
+            );
+          }
+        }(),
+      () async {
+        try {
+          cheerCount = await remoteDataSource.fetchCheerCount(uid: uid);
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Failed to fetch cheer count: $e',
+            tag: 'ProfileRepositoryImpl',
+            error: e,
+            stackTrace: stack,
+          );
+        }
+      }(),
+      () async {
+        try {
+          rivalUids = await remoteDataSource.fetchRivalUids(uid: uid);
+          await localDataSource.saveRivalUids(currentUid, rivalUids);
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Failed to fetch rival UIDs: $e',
+            tag: 'ProfileRepositoryImpl',
+            error: e,
+            stackTrace: stack,
+          );
+        }
+      }(),
+    ]);
 
     return (
       cloudBadgeDates: cloudBadgeDates,

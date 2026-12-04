@@ -61,7 +61,11 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
     final useCase = ref.read(getProfileBundleUseCaseProvider);
     final cached = useCase.getCached();
     if (cached != null) {
-      unawaited(refreshProfile(syncRemote: true));
+      Future<void>(() {
+        if (!_isDisposed) {
+          unawaited(refreshProfile(syncRemote: true));
+        }
+      });
       return ProfileState(bundle: cached, isLoading: false);
     }
 
@@ -70,7 +74,16 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
 
   Future<ProfileState> _loadInitial() async {
     final useCase = ref.read(getProfileBundleUseCaseProvider);
-    final result = await useCase(syncRemote: true);
+    final result = await useCase(syncRemote: false);
+    if (!_isDisposed) {
+      // Schedule cloud refresh on the event queue so build() finishes setting
+      // the local bundle in state before refreshProfile reads state.value.
+      Future<void>(() {
+        if (!_isDisposed) {
+          unawaited(refreshProfile(syncRemote: true));
+        }
+      });
+    }
     return result.fold(
       (failure) => ProfileState(activeFailure: failure, isLoading: false),
       (bundle) => ProfileState(bundle: bundle, isLoading: false),
@@ -78,7 +91,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
   }
 
   Future<void> refreshProfile({bool syncRemote = true}) async {
-    if (_isDisposed) return;
+    if (_isDisposed || !state.hasValue) return;
     if (_activeRefresh != null) {
       _needsFollowUpRefresh = true;
       return _activeRefresh;
