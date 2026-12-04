@@ -227,13 +227,17 @@ class HabitNotifier extends Notifier<HabitState> {
       await _executeDailyReset();
       if (!ref.mounted) return;
 
-      await _loadHabits();
-      if (!ref.mounted) return;
-      await _loadHeatmap();
+      await Future.wait([
+        _loadHabits(),
+        _loadLocalHeatmap(),
+      ]);
       if (!ref.mounted) return;
 
       _updateHomeWidget();
       state = state.copyWith(isInitialized: true, isLoading: false);
+
+      // Sync remote heatmap in background so weak/offline networks never block UI display.
+      unawaited(_loadRemoteHeatmap());
     } catch (e, stack) {
       if (!ref.mounted) return;
       final failure = NetworkErrorHandler.handle(e, stack);
@@ -284,7 +288,7 @@ class HabitNotifier extends Notifier<HabitState> {
     }
   }
 
-  Future<void> _loadHeatmap() async {
+  Future<void> _loadLocalHeatmap() async {
     final getHeatmap = ref.read(getHeatmapDataUseCaseProvider);
     final result = await getHeatmap();
     if (!ref.mounted) return;
@@ -303,8 +307,6 @@ class HabitNotifier extends Notifier<HabitState> {
         }
       },
     );
-
-    await _loadRemoteHeatmap();
   }
 
   Future<void> _loadRemoteHeatmap() async {
@@ -333,6 +335,7 @@ class HabitNotifier extends Notifier<HabitState> {
       }
       if (!ref.mounted) return;
       state = state.copyWith(remoteHeatmapDateSet: parsed);
+      _updateHomeWidget();
     } catch (e, stack) {
       AppLogger.warning('Failed to sync remote heatmap into state', tag: 'HabitNotifier', error: e, stackTrace: stack);
     }
@@ -368,11 +371,13 @@ class HabitNotifier extends Notifier<HabitState> {
   }
 
   Future<void> refreshData() async {
-    await _loadHabits();
-    if (!ref.mounted) return;
-    await _loadHeatmap();
+    await Future.wait([
+      _loadHabits(),
+      _loadLocalHeatmap(),
+    ]);
     if (!ref.mounted) return;
     _updateHomeWidget();
+    unawaited(_loadRemoteHeatmap());
   }
 
   Future<void> addHabit(String name) async {
@@ -623,11 +628,14 @@ class HabitNotifier extends Notifier<HabitState> {
     await localDataSource.saveHabits(models);
 
     if (firestoreService.isUserLoggedIn) {
-      try {
-        await firestoreService.uploadHabits(models);
-      } catch (e) {
-        debugPrint('Error uploading updated habit colors: $e');
-      }
+      unawaited(
+        firestoreService
+            .uploadHabits(models)
+            .timeout(const Duration(seconds: 15))
+            .catchError((e) {
+              debugPrint('Error uploading updated habit colors: $e');
+            }),
+      );
     }
 
     _updateHomeWidget();
