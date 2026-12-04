@@ -29,6 +29,27 @@ class HabitRepositoryImpl implements HabitRepository {
   static const Duration _cloudTimeout = Duration(seconds: 15);
   Timer? _uploadHabitsDebounceTimer;
 
+  void _syncInBackground(
+    Future<void> Function() task,
+    String operation,
+  ) {
+    if (!firestoreService.isUserLoggedIn) return;
+    unawaited(
+      () async {
+        try {
+          await task().timeout(_cloudTimeout);
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Cloud sync error on $operation (saved locally): $e',
+            tag: 'HabitRepositoryImpl',
+            error: e,
+            stackTrace: stack,
+          );
+        }
+      }(),
+    );
+  }
+
   void _debounceUploadHabits(List<HabitModel> models) {
     _uploadHabitsDebounceTimer?.cancel();
     _uploadHabitsDebounceTimer = Timer(
@@ -94,13 +115,10 @@ class HabitRepositoryImpl implements HabitRepository {
       await localDataSource.saveHabits(models);
       _cachedHeatmapData = null;
 
-      if (firestoreService.isUserLoggedIn) {
-        try {
-          await firestoreService.uploadHabits(models).timeout(_cloudTimeout);
-        } catch (e) {
-          debugPrint('Cloud sync error (habits saved locally): $e');
-        }
-      }
+      _syncInBackground(
+        () => firestoreService.uploadHabits(models),
+        'addMultipleHabits',
+      );
     });
   }
 
@@ -131,13 +149,10 @@ class HabitRepositoryImpl implements HabitRepository {
           _cachedHeatmapData = null;
         }
 
-        if (firestoreService.isUserLoggedIn) {
-          try {
-            await firestoreService.uploadHabits(models).timeout(_cloudTimeout);
-          } catch (e) {
-            debugPrint('Cloud sync error (habits updated locally): $e');
-          }
-        }
+        _syncInBackground(
+          () => firestoreService.uploadHabits(models),
+          'editHabit',
+        );
       }
     });
   }
@@ -160,14 +175,13 @@ class HabitRepositoryImpl implements HabitRepository {
       _cachedHeatmapData = null;
       localDataSource.addLocalTombstones(ids);
 
-      if (firestoreService.isUserLoggedIn) {
-        try {
-          await firestoreService.deleteHabits(ids).timeout(_cloudTimeout);
-          await firestoreService.uploadHabits(models).timeout(_cloudTimeout);
-        } catch (e) {
-          debugPrint('Cloud sync error (habits deleted locally): $e');
-        }
-      }
+      _syncInBackground(
+        () async {
+          await firestoreService.deleteHabits(ids);
+          await firestoreService.uploadHabits(models);
+        },
+        'deleteMultipleHabits',
+      );
     });
   }
 
@@ -207,19 +221,16 @@ class HabitRepositoryImpl implements HabitRepository {
           completionRate.toString(),
         );
 
+        _syncInBackground(
+          () => firestoreService.uploadHabitCompletion(
+            m.id,
+            todaysDateFormatted(),
+            isCompleted,
+            completionRate: completionRate.toString(),
+          ),
+          'toggleHabit',
+        );
         if (firestoreService.isUserLoggedIn) {
-          try {
-            await firestoreService
-                .uploadHabitCompletion(
-                  m.id,
-                  todaysDateFormatted(),
-                  isCompleted,
-                  completionRate: completionRate.toString(),
-                )
-                .timeout(_cloudTimeout);
-          } catch (e) {
-            debugPrint('Cloud sync error on toggle: $e');
-          }
           _debounceUploadHabits(models);
         }
       }
@@ -256,13 +267,10 @@ class HabitRepositoryImpl implements HabitRepository {
 
       await localDataSource.saveHabits(models);
 
-      if (firestoreService.isUserLoggedIn) {
-        try {
-          await firestoreService.uploadHabits(models).timeout(_cloudTimeout);
-        } catch (e) {
-          debugPrint('Cloud sync error on reorder: $e');
-        }
-      }
+      _syncInBackground(
+        () => firestoreService.uploadHabits(models),
+        'reorderHabits',
+      );
     });
   }
 
@@ -335,15 +343,10 @@ class HabitRepositoryImpl implements HabitRepository {
 
       await localDataSource.saveHabits(reorderedModels);
 
-      if (firestoreService.isUserLoggedIn) {
-        try {
-          await firestoreService
-              .uploadHabits(reorderedModels)
-              .timeout(_cloudTimeout);
-        } catch (e) {
-          debugPrint('Cloud sync error on updateHabitOrder: $e');
-        }
-      }
+      _syncInBackground(
+        () => firestoreService.uploadHabits(reorderedModels),
+        'updateHabitOrder',
+      );
     });
   }
 
@@ -376,13 +379,10 @@ class HabitRepositoryImpl implements HabitRepository {
 
       await localDataSource.saveHabits(models);
 
-      if (firestoreService.isUserLoggedIn) {
-        try {
-          await firestoreService.uploadHabits(models).timeout(_cloudTimeout);
-        } catch (e) {
-          debugPrint('Cloud sync error on updateHabitColor: $e');
-        }
-      }
+      _syncInBackground(
+        () => firestoreService.uploadHabits(models),
+        'updateHabitColor',
+      );
     });
   }
 
@@ -434,15 +434,10 @@ class HabitRepositoryImpl implements HabitRepository {
       await localDataSource.saveHabits(resetHabits);
       _cachedHeatmapData = null;
 
-      if (firestoreService.isUserLoggedIn) {
-        try {
-          await firestoreService
-              .uploadHabits(resetHabits)
-              .timeout(_cloudTimeout);
-        } catch (e) {
-          debugPrint('Cloud sync error on reset: $e');
-        }
-      }
+      _syncInBackground(
+        () => firestoreService.uploadHabits(resetHabits),
+        'resetHabitsCompletion',
+      );
     });
   }
 
@@ -470,13 +465,14 @@ class HabitRepositoryImpl implements HabitRepository {
 
       if (firestoreService.isUserLoggedIn) {
         final dateStr = convertDateTimeToString(date);
-        try {
-          await firestoreService
-              .uploadHabitCompletion(habitIdOrName, dateStr, isCompleted)
-              .timeout(_cloudTimeout);
-        } catch (e) {
-          debugPrint('Cloud sync error on saveHabitCompletionToHistory: $e');
-        }
+        _syncInBackground(
+          () => firestoreService.uploadHabitCompletion(
+            habitIdOrName,
+            dateStr,
+            isCompleted,
+          ),
+          'saveHabitCompletionToHistory',
+        );
       }
     });
   }
