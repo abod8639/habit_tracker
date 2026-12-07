@@ -1,11 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:habit_tracker/core/components/neumorphic_input.dart';
+import 'package:habit_tracker/core/components/soft_card.dart';
+import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../domain/entities/profile_customization.dart';
 
 /// Displays the editable Display Name and Bio fields with live character
-/// counters inside [ProfileCustomizationSheet].
+/// counters inside an elevated Neumorphic card in [ProfileCustomizationSheet].
 class CustomizationIdentityFields extends StatelessWidget {
   final TextEditingController nameController;
   final TextEditingController bioController;
@@ -24,27 +26,30 @@ class CustomizationIdentityFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = S.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _LabeledCounterInput(
-          label: l10n.profileEditNameTitle,
-          controller: nameController,
-          maxLength: 80,
-          hintText: l10n.profileEditNameHint,
-          prefixIcon: Icons.person_outline_rounded,
-          errorText: nameErrorText,
-          onChanged: (_) => onNameChanged(),
-        ),
-        const SizedBox(height: 18),
-        _LabeledCounterInput(
-          label: l10n.profileBioLabel,
-          controller: bioController,
-          maxLength: ProfileCustomization.maxBioLength,
-          hintText: l10n.profileBioHint,
-          prefixIcon: Icons.format_quote_rounded,
-        ),
-      ],
+    return SoftCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _LabeledCounterInput(
+            label: l10n.profileEditNameTitle,
+            controller: nameController,
+            maxLength: 80,
+            hintText: l10n.profileEditNameHint,
+            prefixIcon: Icons.person_outline_rounded,
+            errorText: nameErrorText,
+            onChanged: (_) => onNameChanged(),
+          ),
+          const SizedBox(height: 14),
+          _LabeledCounterInput(
+            label: l10n.profileBioLabel,
+            controller: bioController,
+            maxLength: ProfileCustomization.maxBioLength,
+            hintText: l10n.profileBioHint,
+            prefixIcon: Icons.format_quote_rounded,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -92,17 +97,25 @@ class _LabeledCounterInput extends StatelessWidget {
             const SizedBox(width: 8),
             ValueListenableBuilder<TextEditingValue>(
               valueListenable: controller,
-              builder: (_, value, _) => Text(
-                '${value.text.length}/$maxLength',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+              builder: (_, value, _) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  borderRadius: AppRadius.pillRadius,
+                  color: colorScheme.primary.withValues(alpha: 0.10),
+                ),
+                child: Text(
+                  '${value.text.length}/$maxLength',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10.5,
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 7),
         NeumorphicInput(
           controller: controller,
           hintText: hintText,
