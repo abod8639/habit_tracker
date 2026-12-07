@@ -5,6 +5,7 @@ import 'package:habit_tracker/features/profile/domain/entities/league_tier.dart'
 import 'package:habit_tracker/features/profile/domain/entities/user_profile_entity.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/customization/customization_frames_section.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/customization/frames_treasure_gallery_sheet.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/profile_customization_sheet.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -190,6 +191,70 @@ void main() {
 
       expect(find.byType(FramesTreasureGallerySheet), findsOneWidget);
       expect(find.text('Legendary'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'ProfileCustomizationSheet renders live Identity Studio preview and elevated sections',
+    (tester) async {
+      final profile = _buildTestProfile(level: 5);
+      String? savedName;
+      String? savedBio;
+      String? savedFrame;
+
+      await tester.pumpWidget(
+        _wrapWithApp(
+          locale: const Locale('ar'),
+          themeMode: ThemeMode.dark,
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => ProfileCustomizationSheet.show(
+                context,
+                profile: profile,
+                onSave: ({
+                  String? displayName,
+                  String? bio,
+                  String? equippedTitleId,
+                  String? equippedFrameId,
+                  bool resetFrameToAuto = false,
+                  List<String>? pinnedBadgeIds,
+                  bool? isPrivate,
+                }) async {
+                  savedName = displayName;
+                  savedBio = bio;
+                  savedFrame = equippedFrameId;
+                  return true;
+                },
+              ),
+              child: const Text('OpenStudio'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('OpenStudio'));
+      await tester.pumpAndSettle();
+
+      // Live preview shows initial name and Auto label + vault counts
+      expect(find.text('Dexter'), findsWidgets);
+      expect(find.text('تلقائي (الأعلى)'), findsOneWidget);
+
+      // Typing bio updates the live Identity Studio preview immediately
+      await tester.enterText(find.byType(TextField).last, 'الاستمرار سر القوة');
+      await tester.pump();
+      expect(find.text('الاستمرار سر القوة'), findsWidgets);
+
+      // Update nickname and save
+      await tester.enterText(find.byType(TextField).first, 'بطل العادات');
+      await tester.pump();
+      expect(find.text('بطل العادات'), findsWidgets);
+
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+
+      expect(savedName, 'بطل العادات');
+      expect(savedBio, 'الاستمرار سر القوة');
+      expect(savedFrame, isNull);
     },
   );
 }
