@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_switch.dart';
+import 'package:habit_tracker/core/components/soft_card.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -65,9 +66,8 @@ class CustomizationPrivacyCard extends StatelessWidget {
     final appColors = context.appColors;
     final Color statusColor = isPrivate ? appColors.warning : appColors.success;
 
-    return NeuSurface(
-      borderRadius: AppRadius.cardRadius,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    return SoftCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
           _PrivacyIconBadge(
@@ -120,13 +120,17 @@ class _PrivacyIconBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 38,
+      height: 38,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color.withValues(alpha: 0.16),
+        border: Border.all(
+          color: color.withValues(alpha: 0.32),
+          width: 1.0,
+        ),
       ),
-      child: Icon(icon, color: color, size: 18),
+      child: Icon(icon, color: color, size: 19),
     );
   }
 }
