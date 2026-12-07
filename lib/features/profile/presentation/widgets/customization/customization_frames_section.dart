@@ -1,9 +1,10 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:habit_tracker/core/components/neu_surface.dart';
 import 'package:habit_tracker/core/components/neumorphic_pill_toggle.dart';
 import 'package:habit_tracker/core/components/neumorphic_progress_bar.dart';
+import 'package:habit_tracker/core/components/soft_card.dart';
 import 'package:habit_tracker/core/theme/app_colors.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,8 +14,8 @@ import '../../helpers/profile_customization_visuals.dart';
 import '../profile_ui_helpers.dart';
 import 'frames_treasure_gallery_sheet.dart';
 
-/// Filterable compact horizontal carousel for avatar frames with a "View all"
-/// modal picker so the customization sheet stays uncluttered.
+/// Filterable horizontal showcase carousel for avatar frames inside a
+/// Neumorphic card, paired with a full-scale "View all" Treasure Vault sheet.
 class CustomizationFramesSection extends StatelessWidget {
   final UserProfileEntity profile;
   final String? selectedFrameId;
@@ -79,117 +80,142 @@ class CustomizationFramesSection extends StatelessWidget {
         .length;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      l10n.profileFramesSection,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+    return SoftCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colorScheme.primary.withValues(alpha: 0.14),
+                      ),
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 15,
+                        color: colorScheme.primary,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  NeuChip(
-                    label: '$unlockedCount/${ProfileCustomization.avatarFrames.length}',
-                    color: colorScheme.primary,
-                  ),
-                ],
-              ),
-            ),
-            TextButton(
-              onPressed: () => _openAllFramesSheet(context),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                l10n.streakViewAll,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.bold,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        l10n.profileFramesSection,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    NeuChip(
+                      label:
+                          '$unlockedCount/${ProfileCustomization.avatarFrames.length}',
+                      color: colorScheme.primary,
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        NeumorphicPillToggle(
-          options: [
-            l10n.profileFramesFilterAll,
-            l10n.profileFramesFilterLevel,
-            l10n.profileFramesFilterAchievements,
-          ],
-          selectedIndex: filterIndex,
-          onSelect: onFilterChanged,
-          isExpanded: true,
-          height: 34,
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 82 * textScale,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            itemCount: totalCount,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (context, index) {
-              if (showAutoChip && index == 0) {
-                return _AutoFrameChip(
-                  highestAutoFrame: highestAutoFrame,
-                  selected: selectedFrameId == null,
-                  primaryColor: colorScheme.primary,
-                  onTap: () => onSelectFrame(null),
-                );
-              }
-              final frame = frames[showAutoChip ? index - 1 : index];
-              final unlocked = ProfileCustomization.isFrameUnlockedForProfile(
-                frame.id,
-                profile,
-              );
-              final reqLabel = ProfileUiHelpers.frameUnlockRequirementLabel(
-                context,
-                frame,
-              );
-              final progressData = ProfileCustomization.frameProgressForProfile(
-                frame.id,
-                profile,
-              );
-              return _FrameOptionChip(
-                frame: frame,
-                unlocked: unlocked,
-                selected: selectedFrameId == frame.id,
-                requirementLabel: reqLabel,
-                progressData: progressData,
-                onTap: unlocked
-                    ? () => onSelectFrame(frame.id)
-                    : () => onLockedTap(reqLabel),
-              );
-            },
+              TextButton(
+                onPressed: () => _openAllFramesSheet(context),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  l10n.streakViewAll,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 10),
+          NeumorphicPillToggle(
+            options: [
+              l10n.profileFramesFilterAll,
+              l10n.profileFramesFilterLevel,
+              l10n.profileFramesFilterAchievements,
+            ],
+            selectedIndex: filterIndex,
+            onSelect: onFilterChanged,
+            isExpanded: true,
+            height: 34,
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 168 * textScale,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+              itemCount: totalCount,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                if (showAutoChip && index == 0) {
+                  return _AutoFrameCard(
+                    profile: profile,
+                    highestAutoFrame: highestAutoFrame,
+                    selected: selectedFrameId == null,
+                    primaryColor: colorScheme.primary,
+                    onTap: () => onSelectFrame(null),
+                  );
+                }
+                final frame = frames[showAutoChip ? index - 1 : index];
+                final unlocked = ProfileCustomization.isFrameUnlockedForProfile(
+                  frame.id,
+                  profile,
+                );
+                final reqLabel = ProfileUiHelpers.frameUnlockRequirementLabel(
+                  context,
+                  frame,
+                );
+                final progressData = ProfileCustomization.frameProgressForProfile(
+                  frame.id,
+                  profile,
+                );
+                return _MiniTreasureFrameCard(
+                  profile: profile,
+                  frame: frame,
+                  unlocked: unlocked,
+                  selected: selectedFrameId == frame.id,
+                  requirementLabel: reqLabel,
+                  progressData: progressData,
+                  onTap: unlocked
+                      ? () => onSelectFrame(frame.id)
+                      : () => onLockedTap(reqLabel),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _AutoFrameChip extends StatelessWidget {
+class _AutoFrameCard extends StatelessWidget {
+  final UserProfileEntity profile;
   final AvatarFrameSpec highestAutoFrame;
   final bool selected;
   final Color primaryColor;
   final VoidCallback onTap;
 
-  const _AutoFrameChip({
+  const _AutoFrameCard({
+    required this.profile,
     required this.highestAutoFrame,
     required this.selected,
     required this.primaryColor,
@@ -199,52 +225,146 @@ class _AutoFrameChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = S.of(context);
 
-    return NeuSurface(
-      depth: selected ? NeuDepth.raised : NeuDepth.inset,
-      highlighted: selected,
-      accentColor: primaryColor,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      borderRadius: AppRadius.wellRadius,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _FramePreviewThumb(
-            svgPath: highestAutoFrame.svgPath,
-            glowColor: primaryColor,
-            isUnlocked: true,
-            showAutoBadge: true,
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.profileFrameAutoLabel,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 124,
+        padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+        decoration: BoxDecoration(
+          borderRadius: AppRadius.wellRadius,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(
+                primaryColor.withValues(
+                  alpha: selected ? (isDark ? 0.22 : 0.12) : (isDark ? 0.10 : 0.05),
                 ),
+                theme.cardColor,
               ),
-              Text(
-                ProfileUiHelpers.frameLabel(context, highestAutoFrame.id),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontSize: 10,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+              theme.cardColor,
             ],
           ),
-        ],
+          border: Border.all(
+            color: selected
+                ? primaryColor.withValues(alpha: isDark ? 0.85 : 0.72)
+                : primaryColor.withValues(alpha: isDark ? 0.30 : 0.20),
+            width: selected ? 1.8 : 1.1,
+          ),
+          boxShadow: [
+            ...AppShadows.softCard(isDark: isDark),
+            if (selected)
+              ...AppShadows.bloom(
+                color: primaryColor,
+                isDark: isDark,
+                blur: 10,
+                spread: 0.4,
+              ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: AppRadius.pillRadius,
+                    color: primaryColor.withValues(alpha: isDark ? 0.22 : 0.12),
+                  ),
+                  child: Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 11,
+                    color: primaryColor,
+                  ),
+                ),
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 16,
+                  color: selected
+                      ? primaryColor
+                      : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                ),
+              ],
+            ),
+            SizedBox(
+              width: 66,
+              height: 66,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 66,
+                    height: 66,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          primaryColor.withValues(alpha: isDark ? 0.32 : 0.20),
+                          AppColors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                  FramedProfileAvatar(
+                    displayName: profile.displayName,
+                    photoUrl: profile.photoUrl,
+                    level: profile.level,
+                    equippedFrameId: highestAutoFrame.id,
+                    league: profile.league,
+                    size: 48,
+                    showLeagueCrest: false,
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.profileFrameAutoLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: selected ? primaryColor : theme.colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  ProfileUiHelpers.frameLabel(context, highestAutoFrame.id),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _FrameOptionChip extends StatelessWidget {
+class _MiniTreasureFrameCard extends StatelessWidget {
+  final UserProfileEntity profile;
   final AvatarFrameSpec frame;
   final bool unlocked;
   final bool selected;
@@ -252,7 +372,8 @@ class _FrameOptionChip extends StatelessWidget {
   final ({int current, int target, double progress}) progressData;
   final VoidCallback onTap;
 
-  const _FrameOptionChip({
+  const _MiniTreasureFrameCard({
+    required this.profile,
     required this.frame,
     required this.unlocked,
     required this.selected,
@@ -265,156 +386,194 @@ class _FrameOptionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final l10n = S.of(context);
     final rarityColor = ProfileUiHelpers.rarityColor(frame.rarity);
     final glowColor = ProfileCustomizationVisuals.frameGlowColor(frame.id);
+    final gradientColors =
+        ProfileCustomizationVisuals.frameGradientColors(frame.id);
+    final secondaryColor =
+        gradientColors.length > 1 ? gradientColors[1] : glowColor;
 
-    return NeuSurface(
-      depth: selected ? NeuDepth.raised : NeuDepth.inset,
-      highlighted: selected,
-      accentColor: glowColor,
+    final Color borderColor = selected
+        ? glowColor.withValues(alpha: isDark ? 0.88 : 0.75)
+        : unlocked
+            ? rarityColor.withValues(alpha: isDark ? 0.42 : 0.28)
+            : rarityColor.withValues(alpha: isDark ? 0.18 : 0.14);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      borderRadius: AppRadius.wellRadius,
-      child: Opacity(
-        opacity: unlocked ? 1.0 : 0.62,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _FramePreviewThumb(
-              svgPath: frame.svgPath,
-              glowColor: glowColor,
-              isUnlocked: unlocked,
-            ),
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 165),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          ProfileUiHelpers.frameLabel(context, frame.id),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 124,
+        padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+        decoration: BoxDecoration(
+          borderRadius: AppRadius.wellRadius,
+          color: unlocked
+              ? null
+              : ThemeUtils.debossedSurfaceColor(theme.cardColor, isDark),
+          gradient: unlocked
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.alphaBlend(
+                      glowColor.withValues(
+                        alpha: selected
+                            ? (isDark ? 0.20 : 0.11)
+                            : (isDark ? 0.10 : 0.05),
                       ),
-                      const SizedBox(width: 5),
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: rarityColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    requirementLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontSize: 10,
-                      color: colorScheme.onSurfaceVariant,
+                      theme.cardColor,
                     ),
-                  ),
-                  if (!unlocked && progressData.target > 1) ...[
-                    const SizedBox(height: 4),
-                    SizedBox(
-                      width: 110,
-                      child: NeumorphicProgressBar(
-                        value: progressData.progress,
-                        height: 4,
-                        accentColor: rarityColor,
-                      ),
-                    ),
+                    theme.cardColor,
                   ],
+                )
+              : null,
+          border: Border.all(
+            color: borderColor,
+            width: selected ? 1.8 : 1.1,
+          ),
+          boxShadow: [
+            if (unlocked)
+              ...AppShadows.softCard(isDark: isDark)
+            else
+              ...AppShadows.insetWell(isDark: isDark),
+            if (selected)
+              ...AppShadows.bloom(
+                color: glowColor,
+                isDark: isDark,
+                blur: 10,
+                spread: 0.4,
+              ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: AppRadius.pillRadius,
+                      color: rarityColor.withValues(
+                        alpha: unlocked
+                            ? (isDark ? 0.20 : 0.12)
+                            : (isDark ? 0.12 : 0.07),
+                      ),
+                    ),
+                    child: Text(
+                      ProfileUiHelpers.rarityLabel(context, frame.rarity),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        color: rarityColor,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                if (selected)
+                  Icon(
+                    Icons.check_circle_rounded,
+                    size: 16,
+                    color: glowColor,
+                  )
+                else if (!unlocked)
+                  Icon(
+                    Icons.lock_rounded,
+                    size: 13,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+              ],
+            ),
+            SizedBox(
+              width: 66,
+              height: 66,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 66,
+                    height: 66,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          glowColor.withValues(
+                            alpha: unlocked
+                                ? (isDark ? 0.30 : 0.18)
+                                : (isDark ? 0.14 : 0.08),
+                          ),
+                          secondaryColor.withValues(alpha: 0.06),
+                          AppColors.transparent,
+                        ],
+                        stops: const [0.0, 0.55, 1.0],
+                      ),
+                    ),
+                  ),
+                  Opacity(
+                    opacity: unlocked ? 1.0 : 0.88,
+                    child: FramedProfileAvatar(
+                      displayName: profile.displayName,
+                      photoUrl: profile.photoUrl,
+                      level: profile.level,
+                      equippedFrameId: frame.id,
+                      league: profile.league,
+                      size: 48,
+                      showLeagueCrest: false,
+                    ),
+                  ),
                 ],
               ),
             ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  ProfileUiHelpers.frameLabel(context, frame.id),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: unlocked
+                        ? colorScheme.onSurface
+                        : colorScheme.onSurface.withValues(alpha: 0.85),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  selected ? l10n.currentlySelected : requirementLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                    color: selected ? glowColor : colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (!unlocked && progressData.target > 1) ...[
+                  const SizedBox(height: 4),
+                  NeumorphicProgressBar(
+                    value: progressData.progress,
+                    height: 3.5,
+                    accentColor: rarityColor,
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _FramePreviewThumb extends StatelessWidget {
-  final String svgPath;
-  final Color glowColor;
-  final bool isUnlocked;
-  final bool showAutoBadge;
-
-  const _FramePreviewThumb({
-    required this.svgPath,
-    required this.glowColor,
-    required this.isUnlocked,
-    this.showAutoBadge = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return SizedBox(
-      width:  34,
-      height: 34,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            width:  23,
-            height: 23,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isDark
-                  ? AppColors.darkFrameBase
-                  : ThemeUtils.debossedSurfaceColor(theme.cardColor, isDark),
-            ),
-          ),
-          SvgPicture.asset(svgPath, width: 40, height: 40),
-          if (!isUnlocked)
-            Container(
-              width: 18,
-              height: 18,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.darkScrim(0.55),
-              ),
-              child: const Icon(
-                Icons.lock_rounded,
-                size: 11,
-                color: AppColors.onAccentLight,
-              ),
-            )
-          else if (showAutoBadge)
-            PositionedDirectional(
-              end: 0,
-              bottom: 0,
-              child: Container(
-                width: 13,
-                height: 13,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: glowColor,
-                ),
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 8.5,
-                  color: AppColors.onAccentLight,
-                ),
-              ),
-            ),
-        ],
       ),
     );
   }
