@@ -8,7 +8,11 @@ A **beautiful**, **responsive**, and **intuitive** habit tracking app built with
 </div>
 
 <div align="center">
+<<<<<<< HEAD
   
+=======
+ 
+>>>>>>> c7360df (refactor: update navigation bar items, icons, and active route handling)
 [![Download Android APK](https://img.shields.io/badge/Download_APK-Android-3DDC84?logo=android&logoColor=white)](https://github.com/abod8639/habit_tracker/raw/refs/heads/main/APK/app-release.apk)
 [![Latest Release](https://img.shields.io/github/v/release/abod8639/habit_tracker?logo=github&color=blue)](https://github.com/abod8639/habit_tracker/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
