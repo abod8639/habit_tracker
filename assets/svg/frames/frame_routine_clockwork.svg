@@ -1,31 +1,109 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="frc_brass" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FDE68A"/>
-      <stop offset="45%" stop-color="#B45309"/>
+    <linearGradient id="frc_brass" x1="14" y1="10" x2="106" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="28%" stop-color="#F59E0B"/>
+      <stop offset="62%" stop-color="#B45309"/>
       <stop offset="100%" stop-color="#451A03"/>
     </linearGradient>
-    <linearGradient id="frc_shimmer" x1="14" y1="20" x2="55" y2="55" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F0ABFC"/>
-      <stop offset="50%" stop-color="#A855F7"/>
-      <stop offset="100%" stop-color="#6B21A8"/>
+    <linearGradient id="frc_copper" x1="10" y1="80" x2="55" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="45%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
     </linearGradient>
+    <linearGradient id="frc_steel" x1="80" y1="12" x2="114" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="40%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#431407"/>
+    </linearGradient>
+    <linearGradient id="frc_shimmer" x1="12" y1="54" x2="56" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D0FE"/>
+      <stop offset="38%" stop-color="#D946EF"/>
+      <stop offset="75%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#581C87"/>
+    </linearGradient>
+    <radialGradient id="frc_vial_glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FAE8FF"/>
+      <stop offset="55%" stop-color="#C084FC" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#7E22CE" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <!-- Steampunk brass outer ring (inspired by Powered by Shimmer) -->
-  <circle cx="60" cy="60" r="44.5" stroke="url(#frc_brass)" stroke-width="5.5"/>
-  <circle cx="60" cy="60" r="41.2" stroke="#FDE68A" stroke-opacity="0.65" stroke-width="1.2"/>
-  <circle cx="60" cy="60" r="47.2" stroke="#78350F" stroke-width="1.2"/>
-  <!-- Mechanical gear teeth notches along lower arc -->
-  <path d="M22 86 L18 90 M31 96 L28 101 M44 103 L42 109 M60 106 V112 M76 103 L78 109 M89 96 L92 101 M98 86 L102 90" stroke="url(#frc_brass)" stroke-width="3.2" stroke-linecap="round"/>
-  <!-- Upper-left luminous Shimmer energy conduit -->
-  <path d="M18 46 C22 27 38 15 58 14" stroke="url(#frc_shimmer)" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M21 44 C25 28 39 17 57 16" stroke="#F5D0FE" stroke-width="1.4" stroke-linecap="round"/>
-  <!-- Brass rivets & gauge nodes -->
-  <circle cx="72" cy="16" r="2.2" fill="#FDE68A" stroke="#78350F" stroke-width="0.9"/>
-  <circle cx="87" cy="24" r="2.2" fill="#FDE68A" stroke="#78350F" stroke-width="0.9"/>
-  <circle cx="98" cy="37" r="2.2" fill="#FDE68A" stroke="#78350F" stroke-width="0.9"/>
-  <circle cx="104" cy="53" r="2.2" fill="#FDE68A" stroke="#78350F" stroke-width="0.9"/>
-  <circle cx="16" cy="60" r="2.2" fill="#C084FC" stroke="#581C87" stroke-width="0.9"/>
-  <!-- Glowing purple crystal gauge -->
-  <rect x="20" y="21" width="9" height="5" rx="2.5" transform="rotate(-38 24.5 23.5)" fill="url(#frc_shimmer)" stroke="#F5D0FE" stroke-width="0.9"/>
+
+  <!-- Subtle Arcane-Brass Aura -->
+  <circle cx="60" cy="60" r="46" stroke="#9333EA" stroke-opacity="0.16" stroke-width="6.5"/>
+
+  <!-- Interlocking Mechanical Gears (Back Layer) -->
+  <!-- Top-Right Horologist Drive Gear (cx=95, cy=25) -->
+  <path d="M105.0,25.9 L104.8,27.1 L107.4,28.8 L106.3,31.5 L103.2,30.7 L102.1,32.1 L101.1,32.9 L102.1,35.9 L99.5,37.2 L97.7,34.6 L95.9,35.0 L94.6,35.0 L93.4,37.9 L90.6,37.2 L90.8,34.1 L89.3,33.2 L88.3,32.4 L85.5,33.9 L83.8,31.5 L86.0,29.3 L85.3,27.6 L85.1,26.4 L82.0,25.7 L82.2,22.8 L85.3,22.5 L85.9,20.8 L86.5,19.7 L84.6,17.2 L86.6,15.1 L89.2,16.8 L90.8,15.9 L91.9,15.5 L92.1,12.3 L95.0,12.0 L95.8,15.0 L97.6,15.3 L98.8,15.7 L100.9,13.4 L103.3,15.0 L102.0,17.9 L103.2,19.3 L103.8,20.3 L107.0,19.9 L107.8,22.7 L105.0,24.1 Z" fill="url(#frc_brass)" stroke="#291507" stroke-width="1.0" stroke-linejoin="round"/>
+  <circle cx="95" cy="25" r="7.2" fill="#291507" stroke="#FDE68A" stroke-width="0.9"/>
+  <path d="M95 17.8 V32.2 M87.8 25 H102.2" stroke="url(#frc_brass)" stroke-width="1.8"/>
+  <circle cx="95" cy="25" r="3.1" fill="#FDE68A" stroke="#451A03" stroke-width="0.9"/>
+  <circle cx="95" cy="25" r="1.2" fill="#C084FC"/>
+
+  <!-- Meshing Right-Upper Copper Pinion (cx=105.5, cy=41.0) -->
+  <path d="M111.2,42.9 L110.8,43.7 L112.4,45.6 L110.8,47.3 L108.9,46.0 L107.6,46.6 L106.7,46.9 L106.2,49.3 L103.9,49.1 L103.7,46.7 L102.4,46.2 L101.6,45.6 L99.5,46.7 L98.1,44.8 L99.9,43.2 L99.6,41.8 L99.5,40.8 L97.3,39.9 L97.9,37.6 L100.3,38.0 L101.2,36.9 L101.9,36.2 L101.2,33.9 L103.4,33.0 L104.6,35.1 L106.0,35.0 L107.0,35.2 L108.4,33.2 L110.5,34.4 L109.6,36.6 L110.5,37.7 L111.0,38.5 L113.4,38.4 L113.8,40.8 L111.5,41.5 Z" fill="url(#frc_steel)" stroke="#291507" stroke-width="0.95" stroke-linejoin="round"/>
+  <circle cx="105.5" cy="41.0" r="3.4" fill="#291507" stroke="#FDE68A" stroke-width="0.8"/>
+  <circle cx="105.5" cy="41.0" r="1.5" fill="#F59E0B"/>
+
+  <!-- Meshing Bottom Escapement Gear (cx=44.5, cy=104.5) -->
+  <path d="M51.2,108.1 L50.6,109.0 L52.2,111.3 L50.3,113.0 L48.1,111.2 L46.7,111.8 L45.7,112.0 L45.1,114.8 L42.6,114.6 L42.4,111.8 L40.9,111.2 L40.0,110.6 L37.7,112.2 L36.0,110.3 L37.8,108.1 L37.2,106.7 L37.0,105.7 L34.2,105.1 L34.4,102.6 L37.2,102.4 L37.8,100.9 L38.4,100.0 L36.8,97.7 L38.7,96.0 L40.9,97.8 L42.3,97.2 L43.3,97.0 L43.9,94.2 L46.4,94.4 L46.6,97.2 L48.1,97.8 L49.0,98.4 L51.3,96.8 L53.0,98.7 L51.2,100.9 L51.8,102.3 L52.0,103.3 L54.8,103.9 L54.6,106.4 L51.8,106.6 Z" fill="url(#frc_steel)" stroke="#291507" stroke-width="0.95" stroke-linejoin="round"/>
+  <circle cx="44.5" cy="104.5" r="4.6" fill="#291507" stroke="#FDE68A" stroke-width="0.85"/>
+  <circle cx="44.5" cy="104.5" r="2.0" fill="#FDE68A" stroke="#78350F" stroke-width="0.7"/>
+
+  <!-- Engraved Steampunk Astrolabe Brass Bezel -->
+  <circle cx="60" cy="60" r="44.2" stroke="#291507" stroke-width="6.8"/>
+  <circle cx="60" cy="60" r="44.2" stroke="url(#frc_brass)" stroke-width="4.8"/>
+  <!-- Outer notched brass ring & inner gilded bezel -->
+  <circle cx="60" cy="60" r="47.4" stroke="#B45309" stroke-width="1.2" stroke-dasharray="3.5 2.5"/>
+  <circle cx="60" cy="60" r="41.2" stroke="#FEF3C7" stroke-opacity="0.85" stroke-width="1.1"/>
+  <circle cx="60" cy="60" r="40.3" stroke="#291507" stroke-width="0.7"/>
+
+  <!-- Pocket-Watch Winding Crown & Bow Ring (Top 12 o'clock) -->
+  <path d="M51 11.5 C51 4.5 69 4.5 69 11.5" stroke="#291507" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M51 11.5 C51 4.5 69 4.5 69 11.5" stroke="url(#frc_brass)" stroke-width="2.1" stroke-linecap="round"/>
+  <rect x="54.2" y="10" width="11.6" height="5.5" rx="2" fill="url(#frc_brass)" stroke="#291507" stroke-width="1.0"/>
+  <path d="M57 10.5 V15 M60 10.5 V15 M63 10.5 V15" stroke="#451A03" stroke-width="0.9"/>
+  <rect x="56.5" y="15.2" width="7" height="3.2" rx="1" fill="#B45309" stroke="#291507" stroke-width="0.85"/>
+
+  <!-- Curved Arcane-Shimmer Glass Energy Conduit Tube (Upper-Left 9:15 to 11:30) -->
+  <path d="M16.5 52 C19.5 31 35 17 55 15.5" stroke="#291507" stroke-width="8.0" stroke-linecap="round"/>
+  <path d="M16.5 52 C19.5 31 35 17 55 15.5" stroke="url(#frc_shimmer)" stroke-width="5.6" stroke-linecap="round"/>
+  <!-- Liquid glass specular highlight inside conduit -->
+  <path d="M18.2 49 C21.2 31.5 35.5 18.8 53 17.2" stroke="#FAE8FF" stroke-opacity="0.9" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Brass Pipe Clamps anchoring the glass tube -->
+  <rect x="12.5" y="48.5" width="8.5" height="4.4" rx="1.4" transform="rotate(8 16.7 50.7)" fill="url(#frc_brass)" stroke="#291507" stroke-width="0.95"/>
+  <rect x="24.0" y="25.2" width="8.5" height="4.4" rx="1.4" transform="rotate(-44 28.2 27.4)" fill="url(#frc_brass)" stroke="#291507" stroke-width="0.95"/>
+  <rect x="44.8" y="13.8" width="4.4" height="8.5" rx="1.4" transform="rotate(-14 47.0 18.0)" fill="url(#frc_brass)" stroke="#291507" stroke-width="0.95"/>
+
+  <!-- Hero Bottom-Left Main Drive Gear (Front Layer overlapping corner - cx=23, cy=93) -->
+  <path d="M33.8,95.3 L33.4,96.5 L36.1,98.5 L34.7,101.0 L31.6,99.9 L30.4,101.2 L29.4,102.0 L30.4,105.1 L27.8,106.4 L25.9,103.6 L24.1,103.9 L22.9,104.0 L21.8,107.2 L19.0,106.6 L19.1,103.3 L17.5,102.5 L16.5,101.8 L13.7,103.7 L11.8,101.7 L13.8,99.0 L13.0,97.5 L12.5,96.3 L9.2,96.2 L8.8,93.4 L12.0,92.5 L12.2,90.7 L12.6,89.5 L9.9,87.5 L11.3,85.0 L14.4,86.1 L15.6,84.8 L16.6,84.0 L15.6,80.9 L18.2,79.6 L20.1,82.4 L21.9,82.1 L23.1,82.0 L24.2,78.8 L27.0,79.4 L26.9,82.7 L28.5,83.5 L29.5,84.2 L32.3,82.3 L34.2,84.3 L32.2,87.0 L33.0,88.5 L33.5,89.7 L36.8,89.8 L37.2,92.6 L34.0,93.5 Z" fill="url(#frc_copper)" stroke="#291507" stroke-width="1.05" stroke-linejoin="round"/>
+  <circle cx="23" cy="93" r="8.2" fill="#291507" stroke="#FDE68A" stroke-width="1.0"/>
+  <!-- 3-spoke horologist wheel cutouts -->
+  <path d="M23 84.8 V101.2 M15.9 88.9 L30.1 97.1 M30.1 88.9 L15.9 97.1" stroke="url(#frc_brass)" stroke-width="1.8"/>
+  <circle cx="23" cy="93" r="4.0" fill="url(#frc_vial_glow)"/>
+  <circle cx="23" cy="93" r="3.4" fill="url(#frc_shimmer)" stroke="#FEF3C7" stroke-width="0.95"/>
+  <circle cx="22.1" cy="92.1" r="1.1" fill="#FFFFFF" fill-opacity="0.85"/>
+
+  <!-- Arcane Shimmer Pressure Gauge Dial (Bottom-Right 4:30) -->
+  <circle cx="92.5" cy="90.5" r="8.6" fill="url(#frc_brass)" stroke="#291507" stroke-width="1.1"/>
+  <circle cx="92.5" cy="90.5" r="6.1" fill="#1E0A2E" stroke="#FDE68A" stroke-width="0.85"/>
+  <circle cx="92.5" cy="90.5" r="4.6" fill="url(#frc_vial_glow)"/>
+  <!-- Gauge dial ticks & gilded needle -->
+  <path d="M92.5 85.4 V86.9 M97.6 90.5 H96.1 M87.4 90.5 H88.9" stroke="#F5D0FE" stroke-opacity="0.85" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M92.5 90.5 L95.6 87.2" stroke="#FEF3C7" stroke-width="1.25" stroke-linecap="round"/>
+  <circle cx="92.5" cy="90.5" r="1.5" fill="#F59E0B" stroke="#291507" stroke-width="0.6"/>
+  <path d="M89.2 87.6 C90.4 86.2 92.4 85.8 94.2 86.3" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="0.9" stroke-linecap="round"/>
+
+  <!-- Brass Bezel Rivets -->
+  <g fill="#FEF3C7" stroke="#451A03" stroke-width="0.85">
+    <circle cx="75.5" cy="18.2" r="2.0"/>
+    <circle cx="104.2" cy="60" r="2.1"/>
+    <circle cx="101.8" cy="75.2" r="1.9"/>
+    <circle cx="77.2" cy="101.0" r="1.9"/>
+    <circle cx="62" cy="104.2" r="2.0"/>
+    <circle cx="15.8" cy="67" r="2.0"/>
+  </g>
+  <!-- Glowing arcane micro-spark near glass conduit -->
+  <circle cx="20" cy="20" r="3.2" fill="url(#frc_vial_glow)"/>
+  <path d="M20 16.5 L20.9 19.1 L23.5 20 L20.9 20.9 L20 23.5 L19.1 20.9 L16.5 20 L19.1 19.1 Z" fill="#FAE8FF"/>
 </svg>
