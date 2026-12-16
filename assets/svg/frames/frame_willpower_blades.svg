@@ -1,33 +1,107 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="fwb_swirl" x1="18" y1="14" x2="102" y2="106" gradientUnits="userSpaceOnUse">
+    <linearGradient id="fwb_obsidian" x1="16" y1="10" x2="104" y2="110" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#475569"/>
-      <stop offset="50%" stop-color="#1E293B"/>
-      <stop offset="100%" stop-color="#0F172A"/>
+      <stop offset="45%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#020617"/>
     </linearGradient>
-    <linearGradient id="fwb_blade" x1="16" y1="68" x2="36" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#E2E8F0"/>
-      <stop offset="55%" stop-color="#94A3B8"/>
+    <linearGradient id="fwb_steel_l" x1="8" y1="22" x2="36" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#E2E8F0"/>
+      <stop offset="72%" stop-color="#94A3B8"/>
       <stop offset="100%" stop-color="#334155"/>
     </linearGradient>
-    <linearGradient id="fwb_edge" x1="15" y1="70" x2="105" y2="105" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#67E8F9"/>
-      <stop offset="100%" stop-color="#0284C7"/>
+    <linearGradient id="fwb_steel_r" x1="112" y1="22" x2="84" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#E2E8F0"/>
+      <stop offset="72%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#334155"/>
     </linearGradient>
+    <linearGradient id="fwb_plasma" x1="10" y1="12" x2="110" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECFEFF"/>
+      <stop offset="38%" stop-color="#22D3EE"/>
+      <stop offset="78%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="fwb_hilt" x1="40" y1="92" x2="80" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <radialGradient id="fwb_spark" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#22D3EE" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <!-- Shadow crescent halo (inspired by Twin Kunai) -->
-  <path d="M18 66 C16 39 34 15 61 14 C86 13 105 34 103 60" stroke="url(#fwb_swirl)" stroke-width="7.5" stroke-linecap="round"/>
-  <circle cx="60" cy="60" r="41.5" stroke="#475569" stroke-width="2.4"/>
-  <circle cx="60" cy="60" r="42.8" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="1.4"/>
-  <!-- Left Willpower Blade -->
-  <path d="M17 70 L32 82 L27 98 L14 86 Z" fill="url(#fwb_blade)" stroke="#F8FAFC" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M28 96 L35 104" stroke="#64748B" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="36" cy="105" r="2.6" stroke="url(#fwb_edge)" stroke-width="1.4" fill="#0F172A"/>
-  <!-- Right Willpower Blade -->
-  <path d="M103 70 L88 82 L93 98 L106 86 Z" fill="url(#fwb_blade)" stroke="#F8FAFC" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M92 96 L85 104" stroke="#64748B" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="84" cy="105" r="2.6" stroke="url(#fwb_edge)" stroke-width="1.4" fill="#0F172A"/>
-  <!-- Sharp energy glint -->
-  <path d="M22 76 L28 89 M98 76 L92 89" stroke="url(#fwb_edge)" stroke-width="1.3" stroke-linecap="round"/>
-  <path d="M60 11 L62 16 L67 18 L62 20 L60 25 L58 20 L53 18 L58 16 Z" fill="#67E8F9"/>
+
+  <!-- Sweeping Plasma Slash Aura Behind Blades -->
+  <path d="M9 66 C5 42 15 20 33 7" stroke="#22D3EE" stroke-opacity="0.34" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M111 66 C115 42 105 20 87 7" stroke="#22D3EE" stroke-opacity="0.34" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Forged Obsidian Armored Inner Ring -->
+  <circle cx="60" cy="60" r="42.2" stroke="#020617" stroke-width="4.4"/>
+  <circle cx="60" cy="60" r="42.2" stroke="url(#fwb_obsidian)" stroke-width="2.8"/>
+  <circle cx="60" cy="60" r="40.6" stroke="#22D3EE" stroke-opacity="0.7" stroke-width="1.0"/>
+
+  <!-- Top Armored Valkyrie V-Visor Crown Horns (12 o'clock) -->
+  <g stroke="#020617" stroke-width="1.0" stroke-linejoin="round">
+    <!-- Left Swept Horn -->
+    <path d="M60 19 L49 14 L34 11 L43 19 L55 23 Z" fill="url(#fwb_steel_l)"/>
+    <path d="M37 12.5 L51 16.5" stroke="#22D3EE" stroke-width="0.9" stroke-linecap="round"/>
+    <!-- Right Swept Horn -->
+    <path d="M60 19 L71 14 L86 11 L77 19 L65 23 Z" fill="url(#fwb_steel_r)"/>
+    <path d="M83 12.5 L69 16.5" stroke="#22D3EE" stroke-width="0.9" stroke-linecap="round"/>
+    <!-- Central Apex Spike Crest -->
+    <polygon points="60,5 65,16 60,23.5 55,16" fill="url(#fwb_obsidian)"/>
+    <polygon points="60,7.5 62.6,15.5 60,21 57.4,15.5" fill="url(#fwb_plasma)"/>
+  </g>
+
+  <!-- LEFT SWEEPING CRESCENT KATANA / WILLPOWER WING-BLADE -->
+  <!-- Outer Razor-Honed Silver Cutting Edge -->
+  <path d="M27 95 C11 81 5 57 12 33 C16 20 24 12 31 8 C23 20 18 35 18 52 C18 68 23 82 32 91 Z" fill="url(#fwb_steel_l)" stroke="#020617" stroke-width="1.15" stroke-linejoin="round"/>
+  <!-- Dark Damascus Inner Spine (Mune) -->
+  <path d="M32 91 C23 82 18 68 18 52 C18 35 23 20 31 8 C25 22 22 37 22.5 53 C23 68 27 80 35 88 Z" fill="url(#fwb_obsidian)" stroke="#020617" stroke-width="0.95" stroke-linejoin="round"/>
+  <!-- Glowing Plasma-Tempered Razor Edge & Fuller -->
+  <path d="M26 92 C12.5 79 7.8 57 13.8 34.5 C16.8 23.5 23 15.5 29.5 10.2" stroke="url(#fwb_plasma)" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M28 89 C17 77 13 57 17.5 37" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="0.9" stroke-linecap="round"/>
+
+  <!-- RIGHT SWEEPING CRESCENT KATANA / WILLPOWER WING-BLADE (Mirror) -->
+  <path d="M93 95 C109 81 115 57 108 33 C104 20 96 12 89 8 C97 20 102 35 102 52 C102 68 97 82 88 91 Z" fill="url(#fwb_steel_r)" stroke="#020617" stroke-width="1.15" stroke-linejoin="round"/>
+  <path d="M88 91 C97 82 102 68 102 52 C102 35 97 20 89 8 C95 22 98 37 97.5 53 C97 68 93 80 85 88 Z" fill="url(#fwb_obsidian)" stroke="#020617" stroke-width="0.95" stroke-linejoin="round"/>
+  <path d="M94 92 C107.5 79 112.2 57 106.2 34.5 C103.2 23.5 97 15.5 90.5 10.2" stroke="url(#fwb_plasma)" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M92 89 C103 77 107 57 102.5 37" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="0.9" stroke-linecap="round"/>
+
+  <!-- Crossed Armored Sword Hilts & Tsuba Handguards at Bottom (6 o'clock) -->
+  <g stroke="#020617" stroke-width="1.0" stroke-linejoin="round">
+    <!-- Left Blade Hilt crossing through center to bottom-right pommel -->
+    <path d="M34 90 L67 110 L70 105.5 L38 86 Z" fill="url(#fwb_hilt)"/>
+    <!-- Right Blade Hilt crossing through center to bottom-left pommel -->
+    <path d="M86 90 L53 110 L50 105.5 L82 86 Z" fill="url(#fwb_hilt)"/>
+    <!-- Hilt cyan diamond wrap accents -->
+    <path d="M40 90.5 L43 93.2 M46 94.2 L49 97.0 M80 90.5 L77 93.2 M74 94.2 L71 97.0" stroke="#67E8F9" stroke-width="1.25" stroke-linecap="round"/>
+
+    <!-- Pommel Rings at Crossed X-Hilt Tips -->
+    <circle cx="71.5" cy="109.5" r="3.4" fill="#0F172A" stroke="#020617" stroke-width="2.2"/>
+    <circle cx="71.5" cy="109.5" r="3.4" fill="#0F172A" stroke="#67E8F9" stroke-width="1.2"/>
+    <circle cx="48.5" cy="109.5" r="3.4" fill="#0F172A" stroke="#020617" stroke-width="2.2"/>
+    <circle cx="48.5" cy="109.5" r="3.4" fill="#0F172A" stroke="#67E8F9" stroke-width="1.2"/>
+
+    <!-- Left Angular Tsuba Handguard -->
+    <path d="M23.5 95.5 L37.5 82.5 L41.5 86.5 L27.5 99.5 Z" fill="url(#fwb_steel_l)"/>
+    <!-- Right Angular Tsuba Handguard -->
+    <path d="M96.5 95.5 L82.5 82.5 L78.5 86.5 L92.5 99.5 Z" fill="url(#fwb_steel_r)"/>
+
+    <!-- Central Willpower Lock Emblem (Bottom 6 o'clock) -->
+    <polygon points="60,93.5 68,103 60,115.5 52,103" fill="url(#fwb_obsidian)"/>
+    <polygon points="60,96.5 65.2,103 60,112 54.8,103" fill="url(#fwb_plasma)"/>
+    <polygon points="60,96.5 62.6,103 60,105.5 57.4,103" fill="#FFFFFF" fill-opacity="0.7"/>
+  </g>
+
+  <!-- Sharp Dynamic Slash Glints & Sparks -->
+  <circle cx="60" cy="15.5" r="4.5" fill="url(#fwb_spark)"/>
+  <path d="M60 11 L61 14.5 L64.5 15.5 L61 16.5 L60 20 L59 16.5 L55.5 15.5 L59 14.5 Z" fill="#FFFFFF"/>
+  <path d="M6 52 L3.5 44 M114 52 L116.5 44" stroke="#67E8F9" stroke-width="1.3" stroke-linecap="round"/>
+  <circle cx="15" cy="19" r="1.4" fill="#ECFEFF"/>
+  <circle cx="105" cy="19" r="1.4" fill="#ECFEFF"/>
 </svg>
