@@ -1,28 +1,83 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="fms_vortex1" x1="12" y1="16" x2="108" y2="104" gradientUnits="userSpaceOnUse">
+    <linearGradient id="fms_blade1" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7FEE7"/>
+      <stop offset="30%" stop-color="#BEF264"/>
+      <stop offset="70%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#14532D"/>
+    </linearGradient>
+    <linearGradient id="fms_blade2" x1="108" y1="108" x2="12" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECFCCB"/>
+      <stop offset="32%" stop-color="#A3E635"/>
+      <stop offset="72%" stop-color="#16A34A"/>
+      <stop offset="100%" stop-color="#052E16"/>
+    </linearGradient>
+    <linearGradient id="fms_bolt" x1="20" y1="10" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#D9F99D"/>
+      <stop offset="100%" stop-color="#4ADE80"/>
+    </linearGradient>
+    <linearGradient id="fms_core" x1="18" y1="18" x2="102" y2="102" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#BEF264"/>
       <stop offset="50%" stop-color="#22C55E"/>
       <stop offset="100%" stop-color="#15803D"/>
     </linearGradient>
-    <linearGradient id="fms_vortex2" x1="104" y1="18" x2="16" y2="102" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4ADE80"/>
-      <stop offset="50%" stop-color="#10B981"/>
-      <stop offset="100%" stop-color="#047857"/>
-    </linearGradient>
   </defs>
-  <!-- Swirling kinetic green energy aura -->
-  <circle cx="60" cy="60" r="45.5" stroke="#22C55E" stroke-opacity="0.22" stroke-width="8"/>
-  <circle cx="60" cy="60" r="41.5" stroke="url(#fms_vortex1)" stroke-width="2.8"/>
-  <!-- Dynamic surge ribbons -->
-  <path d="M16 64 C14 39 30 17 55 14 C75 11 94 21 103 38" stroke="url(#fms_vortex1)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M104 56 C106 81 90 103 65 106 C45 109 26 99 17 82" stroke="url(#fms_vortex2)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M24 31 C36 18 55 14 73 19" stroke="#BEF264" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M96 89 C84 102 65 106 47 101" stroke="#BEF264" stroke-width="1.8" stroke-linecap="round"/>
-  <!-- Orbiting energy droplets -->
-  <circle cx="19" cy="40" r="2.6" fill="#BEF264" stroke="#15803D" stroke-width="0.9"/>
-  <circle cx="101" cy="80" r="2.6" fill="#BEF264" stroke="#15803D" stroke-width="0.9"/>
-  <circle cx="84" cy="18" r="2" fill="#86EFAC"/>
-  <circle cx="36" cy="102" r="2" fill="#86EFAC"/>
-  <path d="M60 11 L62 15 L66 17 L62 19 L60 23 L58 19 L54 17 L58 15 Z" fill="#ECFCCB"/>
+
+  <!-- Kinetic Slipstream Outer Glow Bands -->
+  <circle cx="60" cy="60" r="46" stroke="#22C55E" stroke-opacity="0.18" stroke-width="9"/>
+  <circle cx="60" cy="60" r="43" stroke="#84CC16" stroke-opacity="0.24" stroke-width="4"/>
+
+  <!-- Carbon-Emerald Armored Inner Aperture Rim -->
+  <circle cx="60" cy="60" r="41.4" stroke="#052E16" stroke-width="3.6"/>
+  <circle cx="60" cy="60" r="41.4" stroke="url(#fms_core)" stroke-width="1.8"/>
+  <circle cx="60" cy="60" r="40.3" stroke="#ECFCCB" stroke-opacity="0.55" stroke-width="0.65"/>
+
+  <!-- High-Speed Rotational Motion-Blur Slipstream Trails -->
+  <path d="M14 58 C14 31 35 11 63 11 C80 11 95 19 103 33" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M106 62 C106 89 85 109 57 109 C40 109 25 101 17 87" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- 4 Swept Aero-Turbine Kinetic Blades (spinning counter-clockwise!) -->
+  <!-- Top-Left Leading Aero Fin (thrusting left-down) -->
+  <path d="M72 13 C52 8 31 15 19 31 L10 27 C23 9 48 2 74 8 L83 14 C79 14 75 13.8 72 13 Z" fill="url(#fms_blade1)" stroke="#052E16" stroke-width="1.05" stroke-linejoin="round"/>
+  <path d="M68 11 C49 7.5 31 13.5 19 26.5" stroke="#F7FEE7" stroke-opacity="0.85" stroke-width="1.1" stroke-linecap="round"/>
+
+  <!-- Bottom-Right Counter Aero Fin (thrusting right-up) -->
+  <path d="M48 107 C68 112 89 105 101 89 L110 93 C97 111 72 118 46 112 L37 106 C41 106 45 106.2 48 107 Z" fill="url(#fms_blade2)" stroke="#052E16" stroke-width="1.05" stroke-linejoin="round"/>
+  <path d="M52 109 C71 112.5 89 106.5 101 93.5" stroke="#F7FEE7" stroke-opacity="0.85" stroke-width="1.1" stroke-linecap="round"/>
+
+  <!-- Left Lower Swept Speed-Wing -->
+  <path d="M15 47 C10 66 16 86 30 98 L24 106 C8 92 3 68 9 44 L16 37 C15.8 40.5 15.5 44 15 47 Z" fill="url(#fms_blade2)" stroke="#052E16" stroke-width="1.05" stroke-linejoin="round"/>
+  <path d="M13 51 C9.5 68 14.5 85 25.5 97" stroke="#D9F99D" stroke-opacity="0.85" stroke-width="1.0" stroke-linecap="round"/>
+
+  <!-- Right Upper Swept Speed-Wing -->
+  <path d="M105 73 C110 54 104 34 90 22 L96 14 C112 28 117 52 111 76 L104 83 C104.2 79.5 104.5 76 105 73 Z" fill="url(#fms_blade1)" stroke="#052E16" stroke-width="1.05" stroke-linejoin="round"/>
+  <path d="M107 69 C110.5 52 105.5 35 94.5 23" stroke="#D9F99D" stroke-opacity="0.85" stroke-width="1.0" stroke-linecap="round"/>
+
+  <!-- Twin Surge Lightning Bolts (Top-Right & Bottom-Left) -->
+  <!-- Top-Right Hyper-Surge Bolt -->
+  <path d="M97 7 L80 20 L87 21.5 L75 33 L94 21.5 L87 19.5 Z" fill="url(#fms_bolt)" stroke="#14532D" stroke-width="1.0" stroke-linejoin="round"/>
+  <path d="M93 11 L83 19 L89 20.5 L80 29" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom-Left Hyper-Surge Bolt -->
+  <path d="M23 113 L40 100 L33 98.5 L45 87 L26 98.5 L33 100.5 Z" fill="url(#fms_bolt)" stroke="#14532D" stroke-width="1.0" stroke-linejoin="round"/>
+  <path d="M27 109 L37 101 L31 99.5 L40 91" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Velocity Forward-Thrust Chevrons (Top & Bottom Apex) -->
+  <g stroke="#052E16" stroke-width="0.85" stroke-linejoin="round">
+    <path d="M51 15 L56.5 11.5 L55 15.5 L57 19 Z" fill="#ECFCCB"/>
+    <path d="M43 17.5 L48 14 L46.8 17.8 L48.8 20.8 Z" fill="#BEF264"/>
+    <path d="M69 105 L63.5 108.5 L65 104.5 L63 101 Z" fill="#ECFCCB"/>
+    <path d="M77 102.5 L72 106 L73.2 102.2 L71.2 99.2 Z" fill="#BEF264"/>
+  </g>
+
+  <!-- Tangential Velocity Sparks & Comet Streaks -->
+  <path d="M16 18 L24 12" stroke="#D9F99D" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M104 102 L96 108" stroke="#D9F99D" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M8 77 L5 68" stroke="#84CC16" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M112 43 L115 52" stroke="#84CC16" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="13" cy="21" r="1.6" fill="#F7FEE7"/>
+  <circle cx="107" cy="99" r="1.6" fill="#F7FEE7"/>
+  <circle cx="108" cy="19" r="1.3" fill="#BEF264"/>
+  <circle cx="12" cy="101" r="1.3" fill="#BEF264"/>
 </svg>
