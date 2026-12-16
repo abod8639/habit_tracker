@@ -1,29 +1,117 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="ffp_cyan" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#E0F2FE"/>
-      <stop offset="45%" stop-color="#22D3EE"/>
+    <linearGradient id="ffp_frame" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0F9FF"/>
+      <stop offset="30%" stop-color="#38BDF8"/>
+      <stop offset="68%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="ffp_frame_alt" x1="108" y1="12" x2="12" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A5F3FC"/>
+      <stop offset="45%" stop-color="#06B6D4"/>
+      <stop offset="80%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="ffp_facet_light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#A5F3FC"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="ffp_facet_mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
       <stop offset="100%" stop-color="#2563EB"/>
     </linearGradient>
-    <linearGradient id="ffp_shard" x1="20" y1="10" x2="100" y2="110" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#A5F3FC"/>
-      <stop offset="100%" stop-color="#0284C7"/>
+    <linearGradient id="ffp_facet_deep" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
     </linearGradient>
+    <radialGradient id="ffp_flare" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#67E8F9" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <!-- Electric cryo plasma bloom -->
-  <circle cx="60" cy="60" r="45" stroke="#06B6D4" stroke-opacity="0.26" stroke-width="7.5"/>
-  <circle cx="60" cy="60" r="41.5" stroke="url(#ffp_cyan)" stroke-width="3"/>
-  <!-- Swirling plasma arcs -->
-  <path d="M18 42 C25 22 45 11 66 13 C86 15 101 29 106 49" stroke="#67E8F9" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M102 78 C95 98 75 109 54 107 C34 105 19 91 14 71" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
-  <!-- Crystalline focus shards at cardinal/diagonal points -->
-  <polygon points="60,6 64,15 60,21 56,15" fill="url(#ffp_shard)" stroke="#E0F2FE" stroke-width="1"/>
-  <polygon points="60,114 64,105 60,99 56,105" fill="url(#ffp_shard)" stroke="#E0F2FE" stroke-width="1"/>
-  <polygon points="6,60 15,56 21,60 15,64" fill="url(#ffp_shard)" stroke="#E0F2FE" stroke-width="1"/>
-  <polygon points="114,60 105,56 99,60 105,64" fill="url(#ffp_shard)" stroke="#E0F2FE" stroke-width="1"/>
-  <!-- Sparks -->
-  <circle cx="24" cy="24" r="2" fill="#E0F2FE"/>
-  <circle cx="96" cy="24" r="1.7" fill="#67E8F9"/>
-  <circle cx="24" cy="96" r="1.7" fill="#38BDF8"/>
-  <circle cx="96" cy="96" r="2" fill="#E0F2FE"/>
+
+  <!-- Subtle Cryo-Prism Refractive Aura -->
+  <polygon points="60.0,11.5 102.0,35.8 102.0,84.2 60.0,108.5 18.0,84.2 18.0,35.7" stroke="#22D3EE" stroke-opacity="0.22" stroke-width="6.5" stroke-linejoin="miter"/>
+
+  <!-- Geometric Non-Circular Dual-Hexagon Crystalline Prism Cage -->
+  <!-- Secondary Rotated Hexagon (Iridescent Indigo-Cyan) -->
+  <polygon points="83.5,19.3 107.0,60.0 83.5,100.7 36.5,100.7 13.0,60.0 36.5,19.3" stroke="#0C1938" stroke-width="3.6" stroke-linejoin="round"/>
+  <polygon points="83.5,19.3 107.0,60.0 83.5,100.7 36.5,100.7 13.0,60.0 36.5,19.3" stroke="url(#ffp_frame_alt)" stroke-width="2.0" stroke-linejoin="round"/>
+
+  <!-- Primary Vertical Hexagon (Diamond-Cyan) -->
+  <polygon points="60.0,11.5 102.0,35.8 102.0,84.2 60.0,108.5 18.0,84.2 18.0,35.7" stroke="#0C1938" stroke-width="4.2" stroke-linejoin="round"/>
+  <polygon points="60.0,11.5 102.0,35.8 102.0,84.2 60.0,108.5 18.0,84.2 18.0,35.7" stroke="url(#ffp_frame)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="60.0,11.5 102.0,35.8 102.0,84.2 60.0,108.5 18.0,84.2 18.0,35.7" stroke="#E0F2FE" stroke-opacity="0.7" stroke-width="0.75" stroke-linejoin="round"/>
+
+  <!-- Inner 12-Faceted Dodecagon Aperture Ring hugging the circular avatar -->
+  <polygon points="60.0,16.8 81.6,22.6 97.4,38.4 103.2,60.0 97.4,81.6 81.6,97.4 60.0,103.2 38.4,97.4 22.6,81.6 16.8,60.0 22.6,38.4 38.4,22.6" stroke="#0C1938" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="60.0,16.8 81.6,22.6 97.4,38.4 103.2,60.0 97.4,81.6 81.6,97.4 60.0,103.2 38.4,97.4 22.6,81.6 16.8,60.0 22.6,38.4 38.4,22.6" stroke="#67E8F9" stroke-width="1.35" stroke-linejoin="round"/>
+
+  <!-- Top Triple-Spire 3D Faceted Crystal Crown (12 o'clock) -->
+  <!-- Left flanking spire -->
+  <g stroke="#0C1938" stroke-width="0.8" stroke-linejoin="round">
+    <polygon points="48,10 54,17 51,22 45,18" fill="url(#ffp_facet_mid)"/>
+    <polygon points="48,10 51,18 45,18" fill="url(#ffp_facet_light)"/>
+    <!-- Right flanking spire -->
+    <polygon points="72,10 75,18 69,22 66,17" fill="url(#ffp_facet_deep)"/>
+    <polygon points="72,10 69,18 66,17" fill="url(#ffp_facet_mid)"/>
+    <!-- Center Hero Isometric Crystal Spire -->
+    <polygon points="60,3.5 66.5,14 60,24.5 53.5,14" fill="url(#ffp_facet_mid)"/>
+    <polygon points="60,3.5 60,24.5 53.5,14" fill="url(#ffp_facet_light)"/>
+    <polygon points="60,3.5 66.5,14 60,15.5" fill="#E0F2FE" fill-opacity="0.85"/>
+    <polygon points="60,15.5 66.5,14 60,24.5" fill="url(#ffp_facet_deep)"/>
+  </g>
+
+  <!-- Bottom Inverted 3D Faceted Prism Pendant (6 o'clock) -->
+  <g stroke="#0C1938" stroke-width="0.8" stroke-linejoin="round">
+    <polygon points="50,109 55,102 52,98 47,102" fill="url(#ffp_facet_mid)"/>
+    <polygon points="70,109 73,102 68,98 65,102" fill="url(#ffp_facet_deep)"/>
+    <polygon points="60,116.5 66,106.5 60,96.5 54,106.5" fill="url(#ffp_facet_mid)"/>
+    <polygon points="60,116.5 60,96.5 54,106.5" fill="url(#ffp_facet_light)"/>
+    <polygon points="60,105 66,106.5 60,116.5" fill="url(#ffp_facet_deep)"/>
+  </g>
+
+  <!-- Left & Right Horizontal Crystalline Prongs (9 & 3 o'clock) -->
+  <g stroke="#0C1938" stroke-width="0.8" stroke-linejoin="round">
+    <!-- Left Prong -->
+    <polygon points="5.5,60 15.5,54.5 22,60 15.5,65.5" fill="url(#ffp_facet_mid)"/>
+    <polygon points="5.5,60 15.5,54.5 22,60" fill="url(#ffp_facet_light)"/>
+    <polygon points="15.5,60 22,60 15.5,65.5" fill="url(#ffp_facet_deep)"/>
+    <!-- Right Prong -->
+    <polygon points="114.5,60 104.5,54.5 98,60 104.5,65.5" fill="url(#ffp_facet_mid)"/>
+    <polygon points="114.5,60 104.5,54.5 98,60" fill="url(#ffp_facet_light)"/>
+    <polygon points="104.5,60 98,60 104.5,65.5" fill="url(#ffp_facet_deep)"/>
+  </g>
+
+  <!-- Diagonal Corner Crystal Shards anchored on Hexagon Vertices -->
+  <g stroke="#0C1938" stroke-width="0.75" stroke-linejoin="round">
+    <!-- Top-Right (102, 35.8) -->
+    <polygon points="109.5,31.5 103.5,40.5 97,38.5 99.5,32" fill="url(#ffp_facet_light)"/>
+    <polygon points="109.5,31.5 103.5,40.5 102,35.8" fill="url(#ffp_facet_deep)"/>
+    <!-- Bottom-Right (102, 84.2) -->
+    <polygon points="109.5,88.5 99.5,88 97,81.5 103.5,79.5" fill="url(#ffp_facet_mid)"/>
+    <polygon points="109.5,88.5 103.5,79.5 102,84.2" fill="url(#ffp_facet_light)"/>
+    <!-- Bottom-Left (18, 84.2) -->
+    <polygon points="10.5,88.5 16.5,79.5 23,81.5 20.5,88" fill="url(#ffp_facet_mid)"/>
+    <polygon points="10.5,88.5 20.5,88 18,84.2" fill="url(#ffp_facet_deep)"/>
+    <!-- Top-Left (18, 35.7) -->
+    <polygon points="10.5,31.5 20.5,32 23,38.5 16.5,40.5" fill="url(#ffp_facet_light)"/>
+    <polygon points="10.5,31.5 16.5,40.5 18,35.7" fill="url(#ffp_facet_mid)"/>
+  </g>
+
+  <!-- Faceted Corner Micro-Prisms & Specular Prism Flares -->
+  <g stroke="#0C1938" stroke-width="0.7" stroke-linejoin="round">
+    <polygon points="36.5,14.5 39.2,19.3 36.5,24.1 33.8,19.3" fill="url(#ffp_facet_light)"/>
+    <polygon points="83.5,14.5 86.2,19.3 83.5,24.1 80.8,19.3" fill="url(#ffp_facet_mid)"/>
+    <polygon points="36.5,95.9 39.2,100.7 36.5,105.5 33.8,100.7" fill="url(#ffp_facet_mid)"/>
+    <polygon points="83.5,95.9 86.2,100.7 83.5,105.5 80.8,100.7" fill="url(#ffp_facet_light)"/>
+  </g>
+  <circle cx="60" cy="14" r="4.5" fill="url(#ffp_flare)"/>
+  <path d="M60 8.5 L61 13 L65.5 14 L61 15 L60 19.5 L59 15 L54.5 14 L59 13 Z" fill="#FFFFFF"/>
+  <circle cx="18" cy="35.7" r="3.2" fill="url(#ffp_flare)"/>
+  <circle cx="102" cy="84.2" r="3.2" fill="url(#ffp_flare)"/>
+  <path d="M25 18 L26 20.5 L28.5 21.5 L26 22.5 L25 25 L24 22.5 L21.5 21.5 L24 20.5 Z" fill="#A5F3FC"/>
+  <path d="M95 95 L96 97.5 L98.5 98.5 L96 99.5 L95 102 L94 99.5 L91.5 98.5 L94 97.5 Z" fill="#A5F3FC"/>
 </svg>
