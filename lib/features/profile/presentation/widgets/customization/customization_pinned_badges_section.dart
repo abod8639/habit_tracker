@@ -152,11 +152,11 @@ class CustomizationPinnedBadgesSection extends StatelessWidget {
             )
           else
             SizedBox(
-              height: 132 * textScale,
+              height: 120 * textScale,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
                 itemCount: sorted.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 10),
                 itemBuilder: (context, index) {
