@@ -85,6 +85,7 @@ class GeminiService {
 
   /// Ordered strictly by response speed (fastest, lowest latency models first)
   static const List<String> supportedCandidateModels = [
+    'gemini-helium'
     'gemini-4-hydrogen',
     'gemini-3.5-flash-lite',
     'gemini-flash-lite-latest',
@@ -98,6 +99,7 @@ class GeminiService {
 
   /// Models known to be sunset or deprecated for new Gemini accounts
   static const List<String> deprecatedModels = [
+    'gemini-helium'
     'gemini-2.5-flash-lite',
     'gemini-2.5-flash',
     'gemini-2.5-pro',
