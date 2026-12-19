@@ -27,6 +27,12 @@ class _ModelItem {
 
 const List<_ModelItem> _presetModels = [
   _ModelItem(
+    id:'gemini-helium',
+    title: 'Gemini helium',
+    getSubtitle: _getHydrogenSubtitle,
+    svgPath: 'assets/svg/habitstats/stat_ai_sparkle.svg',
+      ),
+  _ModelItem(
     id: 'gemini-4-hydrogen',
     title: 'Gemini 4 Hydrogen',
     getSubtitle: _getHydrogenSubtitle,
