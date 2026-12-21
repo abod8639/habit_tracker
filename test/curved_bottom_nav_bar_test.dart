@@ -26,7 +26,6 @@ void main() {
           onAddHabit: onAddHabit,
           onScanImage: onScanImage,
           onGeneratePlan: onGeneratePlan,
-          currentRoute: currentRoute,
         ),
       ),
     );
