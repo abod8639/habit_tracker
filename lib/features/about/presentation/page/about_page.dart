@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/components/page_entrance_transition.dart';
 import 'package:habit_tracker/core/config/app_config.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/core/utils/keyboard_shortcuts.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -17,10 +18,8 @@ class AboutPage extends StatefulWidget {
 }
 
 class _AboutPageState extends State<AboutPage> {
-  static const String _githubRepoUrl =
-      'https://github.com/abod8639/flutter_habit_tracker';
-  static const String _downloadApkUrl =
-      'https://github.com/abod8639/habit_tracker/raw/main/APK/app-release.apk';
+  static const String _githubRepoUrl = AppConfig.githubRepoUrl;
+  static const String _downloadApkUrl = AppConfig.fallbackApkUrl;
   static const String _appVersion = AppConfig.appVersion;
 
   final FocusNode _focusNode = FocusNode();
@@ -35,8 +34,13 @@ class _AboutPageState extends State<AboutPage> {
     final uri = Uri.parse(url);
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (e) {
-      debugPrint('Could not launch $url: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Could not launch $url',
+        tag: 'AboutPage',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 

@@ -174,7 +174,13 @@ class ThemeUtils {
       double hsp = math.sqrt(0.299 * (r * r) + 0.587 * (g * g) + 0.114 * (b * b));
 
       return hsp < 0.5; // Scale is 0.0 to 1.0 in modern Flutter
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.warning(
+        'Failed to compute color luminance, defaulting to light',
+        tag: 'ThemeUtils',
+        error: e,
+        stackTrace: st,
+      );
       return false;
     }
   }
@@ -185,7 +191,13 @@ class ThemeUtils {
     } else if (colorValue is int) {
       try {
         return Color(colorValue);
-      } catch (_) {
+      } catch (e, st) {
+        AppLogger.warning(
+          'Failed to parse int color "$colorValue", using fallback',
+          tag: 'ThemeUtils',
+          error: e,
+          stackTrace: st,
+        );
         return fallback;
       }
     } else if (colorValue is String) {
@@ -213,7 +225,13 @@ class ThemeUtils {
       } else if (trimmed.startsWith('0x') || trimmed.startsWith('0X')) {
         try {
           return Color(int.parse(trimmed));
-        } catch (_) {
+        } catch (e, st) {
+          AppLogger.warning(
+            'Failed to parse 0x color "$colorValue", using fallback',
+            tag: 'ThemeUtils',
+            error: e,
+            stackTrace: st,
+          );
           return fallback;
         }
       }
