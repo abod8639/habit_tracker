@@ -8,12 +8,8 @@ A **beautiful**, **responsive**, and **intuitive** habit tracking app built with
 </div>
 
 <div align="center">
-<<<<<<< HEAD
-  
-=======
- 
->>>>>>> c7360df (refactor: update navigation bar items, icons, and active route handling)
-[![Download Android APK](https://img.shields.io/badge/Download_APK-Android-3DDC84?logo=android&logoColor=white)](https://github.com/abod8639/habit_tracker/raw/refs/heads/main/APK/app-release.apk)
+
+[![Download Android APK](https://img.shields.io/badge/Download_APK-Android-3DDC84?logo=android&logoColor=white)](https://github.com/abod8639/habit_tracker/releases/latest/download/app-release.apk)
 [![Latest Release](https://img.shields.io/github/v/release/abod8639/habit_tracker?logo=github&color=blue)](https://github.com/abod8639/habit_tracker/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -31,7 +27,7 @@ A **beautiful**, **responsive**, and **intuitive** habit tracking app built with
 </div>
 
 <p align="center">
-  <a href="https://github.com/abod8639/habit_tracker/raw/refs/heads/main/APK/app-release.apk">
+  <a href="https://github.com/abod8639/habit_tracker/releases/latest/download/app-release.apk">
     <img src="https://img.shields.io/badge/Direct_Download-Android_APK-3DDC84?logo=android&logoColor=white" alt="Download APK" height="42" />
   </a>
 </p>
@@ -82,13 +78,13 @@ A **beautiful**, **responsive**, and **intuitive** habit tracking app built with
 You can download and install the app directly on your Android device without building from source:
 
 <p align="center">
-  <a href="https://github.com/abod8639/habit_tracker/raw/refs/heads/main/APK/app-release.apk">
+  <a href="https://github.com/abod8639/habit_tracker/releases/latest/download/app-release.apk">
     <img src="https://img.shields.io/badge/Direct_Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" height="42" />
   </a>
 </p>
 
 ### Quick Installation Steps:
-1. Tap the **Download Android APK** button above (or download directly from [`APK/app-release.apk`](https://github.com/abod8639/habit_tracker/raw/main/APK/app-release.apk)).
+1. Tap the **Download Android APK** button above (or download directly from the [latest GitHub Release](https://github.com/abod8639/habit_tracker/releases/latest)).
 2. Once the download completes, open `app-release.apk` on your Android device.
 3. If prompted, grant permission to **"Install unknown apps"** in your device settings.
 4. Tap **Install** and launch the app.

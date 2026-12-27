@@ -1,69 +1,65 @@
-# دليل تحسين الأداء وصيانة تطبيق Habit Tracker 🚀
+# دليل تحسين الأداء وصيانة تطبيق Habit Tracker
 
-هذا المستند يقدم تحليلاً تقنياً شاملاً لتحسين أداء التطبيق، ومعالجة المشاكل الحرجة، والاستعداد للتحديات المستقبلية بناءً على معايير **Clean Architecture** و **Flutter 2025**.
-
----
-
-## 1. تحسين الأداء (Performance Optimization) ⚡
-
-### أ. إدارة إعادة البناء (Widget Rebuilds)
-*   **المشكلة:** استخدام `Obx` بشكل مفرط على مستوى شاشات كاملة يؤدي لإعادة بناء واجهات معقدة عند تغيير قيمة بسيطة.
-*   **الحل:** 
-    *   استخدم `Obx` فقط حول أصغر Widget ممكن يحتاج للتغيير (تم تطبيق هذا في `HabitList.dart`). [DONE] ✅
-    *   استخدم `const` constructors بكثرة؛ فهي تمنع إعادة بناء الـ Widgets التي لم تتغير بياناتها. [DONE] ✅
-    *   استخدم `GetBuilder` أو `Obx` بشكل ذكي؛ تم الانتقال لـ `Obx` الحبيبي (Granular) لتقليل إعادة البناء غير الضرورية. [DONE] ✅
-
-### ب. معالجة البيانات الثقيلة (Isolates)
-*   **المشكلة:** منطق حساب الـ Heatmap وتاريخ العادات يتم تنفيذه حالياً على الـ UI Thread، مما قد يسبب "تعليق" (Jank) بسيط عند كثرة البيانات.
-*   **الحل:** *   الحل: استخدم دالة `compute()` لتنفيذ العمليات الحسابية المعقدة في Isolate منفصل، ليبقى الـ UI سلساً بسرعة 60/120 إطاراً في الثانية (تم تطبيق هذا في `HabitRepositoryImpl`). [DONE] ✅
-
-### ج. القوائم الطويلة (Slivers)
-*   **المشكلة:** استخدام `ListView` العادي يحمل كافة العناصر في الذاكرة.
-*   **الحل:** لقد قمنا بالفعل بالانتقال إلى `SliverReorderableList` في `HabitList`؛ استمر في استخدام `Slivers` لأي قوائم قد تنمو مستقبلاً لضمان تحميل العناصر التي تظهر على الشاشة فقط (Lazy Loading).
+هذا المستند يعكس البنية الفعلية الحالية للمشروع ويُلخّص التحسينات المنفّذة والأولويات القادمة.
 
 ---
 
-## 2. المشاكل الحرجة الحالية (Critical Issues) ⚠️
+## 1. البنية المعمارية الحالية
 
-### أ. ثغرة BuildContext عبر Async Gaps
-*   **المشكلة:** في ملفات مثل `clear_all_habit_data.dart` و `my_show_time_picker.dart` يتم استخدام `Navigator.pop(context)` بعد عمليات `await`. إذا قام المستخدم بإغلاق الشاشة قبل انتهاء العملية، سيحدث Crash.
-*   **الحل:** *   الحل: دائماً أضف فحص `if (context.mounted)` قبل استخدام الـ `context` بعد أي `await`. (تم التطبيق). [DONE] ✅
-
-### ب. سباق المزامنة (Sync Race Conditions)
-*   **المشكلة:** منطق المزامنة الحالي يقوم برفع البيانات بالكامل (Overwrite). إذا قام المستخدم بفتح التطبيق من جهازين في وقت واحد، قد تضيع بيانات أحدهما.
-*   **الحل:** 
-    *   الاعتماد على حقل `updatedAt` بشكل أدق لمزامنة العناصر التي تغيرت فقط.
-    *   استخدام "المزامنة الذرية" (Atomic Transactions) في Firestore لضمان عدم حدوث تعارض.
-
-### ج. أمان البيانات في Hive
-*   **المشكلة:** صناديق Hive قد تتعرض للتلف (Corruption) عند إغلاق التطبيق المفاجئ أثناء الكتابة.
-*   **الحل:** لقد أضفنا `_openBoxSafely` في `initialize_app.dart`؛ يجب الاستمرار في تحسينها لتشمل أخذ نسخ احتياطية (Backups) محلية دورية.
+- **النمط المعماري:** Clean Architecture مقسّمة حسب الميزات (`lib/features/<feature>/{data,domain,presentation}`).
+- **إدارة الحالة وحقن الاعتمادات:** `flutter_riverpod` (`AsyncNotifier` / `Notifier` / `Provider`).
+- **التنقل:** `go_router` مع مسارات معرّفة في `lib/core/routes/app_routes.dart`.
+- **التخزين المحلي:** `drift` (SQLite) مع DAOs منفصلة في `lib/core/database/daos/` وطبقة `KeyValueStorage` فوق SQLite.
+- **الخدمات السحابية والذكاء الاصطناعي:** Firebase Auth، Cloud Firestore، Firebase Messaging، وGemini AI (`google_generative_ai`).
+- **الترجمة:** `intl_utils` (العربية والإنجليزية) في `lib/l10n/`.
 
 ---
 
-## 3. المشاكل المستقبلية المتوقعة (Future Challenges) 🔮
+## 2. تحسينات تم تنفيذها
 
-### أ. تضخم قاعدة البيانات (Database Bloat)
-*   **التحدي:** بعد عام من الاستخدام، سيحتوي صندوق `Habit_db` على آلاف السجلات لتاريخ العادات اليومي. Hive يحمل البيانات في الذاكرة (RAM)، مما قد يبطئ تشغيل التطبيق أو يستهلك الذاكرة بشكل كبير.
-*   **الحل المستقبلي:** 
-    *   تقسيم البيانات (Partitioning): وضع تاريخ كل شهر في صندوق منفصل لتقليل استهلاك الذاكرة وسرعة الفتح. (تم تطبيق هذا عبر `HabitLocalDataSource` وتقسيم الصناديق شهرياً). [DONE] ✅
-    *   أو الانتقال إلى `Drift` (SQLite) لاحقاً إذا لزم الأمر.
+### أ. إصلاحات وتثبيت الإعدادات
+- إصلاح دمج النصوص غير المقصود بسبب الفواصل المفقودة في قوائم النماذج داخل `lib/core/services/gemini_service.dart`.
+- توحيد رقم الإصدار بين `pubspec.yaml` (`1.4.0+1`) و`AppConfig.appVersion` (`1.4.0`).
+- تثبيت إصدار `material_ui: ^1.14.0` بدلاً من `any` لمنع كسر البناء المستقبلي.
+- توحيد روابط GitHub في `AppConfig` و`AboutPage` وتحويل روابط تحميل الـ APK إلى **GitHub Releases**.
 
-### ب. الاعتماد على GetX
-*   **التحدي:** مكتبة GetX قوية ولكنها تبتعد أحياناً عن معايير Flutter القياسية، مما قد يجعل الترقية لإصدارات Flutter مستقبلاً صعبة.
-*   **الحل:** الالتزام بالـ **Clean Architecture** الذي نفذناه الآن (Entities & Use Cases) يجعل الانتقال من GetX إلى (Riverpod أو Bloc) مستقبلاً عملية سهلة جداً لأن منطق الأعمال (Logic) منفصل تماماً عن إدارة الواجهة.
+### ب. تفكيك الملفات الضخمة (God Files)
+- **`ai_chat_providers.dart`** تم تقسيمه إلى:
+  - `domain/services/ai_system_prompt_builder.dart`
+  - `presentation/providers/ai_chat_di_providers.dart`
+  - `presentation/providers/ai_chat_state.dart`
+  - `presentation/providers/ai_chat_tool_executor.dart`
+  - `presentation/providers/ai_chat_providers.dart` (منسّق رشيق + re-exports).
+- **`frames_treasure_gallery_sheet.dart`** تم تقسيمه إلى widgets فرعية داخل `frames_gallery/`.
+- **`setting_providers.dart`** تم تقسيمه إلى:
+  - `setting_di_providers.dart`
+  - `sync_providers.dart`
+  - `notification_providers.dart`
+  - `ai_settings_providers.dart`
+  - وملف `setting_providers.dart` كـ barrel export للحفاظ على التوافق الكامل.
 
-### ج. استهلاك البطارية (Background Tasks)
-*   **التحدي:** التذكيرات اليومية وفحص إعادة التعيين اليومي قد يستهلك البطارية إذا لم يتم التعامل معه بحذر عبر منصات Android/iOS.
-*   **الحل:** استخدم `WorkManager` للـ Android و `Background Tasks` للـ iOS لإجراء عمليات الفحص والمزامنة في الخلفية بكفاءة واستهلاك طاقة منخفض.
+### ج. المراقبة ومعالجة الأخطاء
+- استبدال جميع استدعاءات `debugPrint` في كود التطبيق (خارج `AppLogger` نفسه) بـ `AppLogger`.
+- تحويل بلوكات `catch (_)` التي كانت تبتلع الأخطاء بصمت في `ProfileLocalDataSource` و`ProfileRemoteDataSource` و`GeminiThoughtSignatureClient` و`ThemeUtils` و`SettingRepositoryImpl` و`ProfileCelebrationHelper` و`NotificationNotifier` إلى تسجيل منظم عبر `AppLogger.warning`.
+
+### د. نظافة المستودع والأتمتة
+- إزالة `APK/app-release.apk` (74 MB) وملفات `analysis*.txt` من Git وإضافتها إلى `.gitignore`.
+- إضافة `.github/workflows/ci.yml` لتشغيل `flutter analyze` و`flutter test` تلقائياً عند كل `push` و`pull_request`.
 
 ---
 
-## 4. نصيحة للمطور (Pro Tips) 💡
+## 3. أولويات مقترحة للمراحل القادمة
 
-1.  **التحليل الدوري:** لا تهمل تحذيرات `flutter analyze`. كل تحذير تتركه اليوم هو مشروع Bug غداً.
-2.  **الاختبارات:** ابدأ بكتابة Unit Tests لحالات الاستخدام (Use Cases)؛ فهي القلب النابض للتطبيق والتأكد من سلامتها يضمن سلامة كل شيء آخر.
-3.  **التوثيق:** استمر في تسمية الملفات والمتغيرات بأسماء واضحة (Self-documenting code) كما فعلنا في إعادة الهيكلة الأخيرة.
+### أ. أمان مفتاح Gemini API والترقية من الحزمة المتوقفة
+- حالياً لا يزال `.env` مضمّناً في `assets` ومحمّلاً عبر `flutter_dotenv` مع حزمة `google_generative_ai` المتوقفة.
+- **التوصية:** الانتقال إلى **Firebase AI Logic (`firebase_ai`) + Firebase App Check** أو تمرير الطلبات عبر **Backend Proxy** (مثل Cloud Functions أو Laravel API) لإزالة أي مفتاح من حزمة الـ APK.
 
----
-**تم إعداد هذا التقرير لضمان استدامة وجودة المشروع.**
+### ب. متابعة تفكيك الملفات الكبيرة المتبقية
+- `lib/core/services/firestore_service.dart` (874 سطر) — فصل عمليات المزامنة والتنظيف عن الواجهة العامة.
+- `lib/features/profile/data/repositories/profile_repository_impl.dart` (859 سطر).
+- تقليل الاعتماد على `static late` في `AppInitializer` لصالح Riverpod overrides لتسهيل الاختبار المعزول.
+
+### ج. التحقق الدوري
+- الحفاظ على `flutter analyze` بدون تحذيرات أو أخطاء.
+- تشغيل `flutter test` عبر CI عند كل تعديل وعدم تجاهل أي تراجع.
+- الحفاظ على فحص `mounted` قبل أي استخدام لـ `BuildContext` بعد `await`.
