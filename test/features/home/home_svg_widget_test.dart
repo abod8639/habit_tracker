@@ -72,9 +72,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // HomeAppBar (2: menu + trophy) + DrawerMenuButton (1) + MyfloatingActionButton (1)
-    // + NoHabitsYet (1) + MyTextTaile checked box (1) = 6 SvgPictures
-    expect(find.byType(SvgPicture), findsNWidgets(6));
+    // HomeAppBar (1: menu) + DrawerMenuButton (1) + MyfloatingActionButton (1)
+    // + NoHabitsYet (1) + MyTextTaile checked box (1) = 5 SvgPictures
+    expect(find.byType(SvgPicture), findsNWidgets(5));
     expect(find.byType(Icon), findsNothing);
   });
 

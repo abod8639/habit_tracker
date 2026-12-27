@@ -196,8 +196,13 @@ class GeminiThoughtSignaturePreservingClient extends http.BaseClient {
               _parseLineForThoughtSignatures(line);
             }
           }
-        } catch (_) {
-          // Non-critical parsing failure, stream passthrough remains unaffected
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Non-critical thoughtSignature chunk parsing error',
+            tag: 'GeminiThoughtSignatureClient',
+            error: e,
+            stackTrace: stack,
+          );
         }
       },
       onError: (err, stack) {
@@ -209,7 +214,14 @@ class GeminiThoughtSignaturePreservingClient extends http.BaseClient {
           if (remaining.isNotEmpty) {
             _parseLineForThoughtSignatures(remaining);
           }
-        } catch (_) {}
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Non-critical trailing thoughtSignature parsing error',
+            tag: 'GeminiThoughtSignatureClient',
+            error: e,
+            stackTrace: stack,
+          );
+        }
         controller.close();
       },
       cancelOnError: false,
@@ -286,8 +298,13 @@ class GeminiThoughtSignaturePreservingClient extends http.BaseClient {
           }
         }
       }
-    } catch (_) {
-      // Ignore JSON parse errors on partial chunks
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Ignoring JSON parse error on partial SSE chunk',
+        tag: 'GeminiThoughtSignatureClient',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
@@ -295,7 +312,13 @@ class GeminiThoughtSignaturePreservingClient extends http.BaseClient {
     if (args == null) return name;
     try {
       return '$name:${jsonEncode(args)}';
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to JSON-encode tool call args for signature key',
+        tag: 'GeminiThoughtSignatureClient',
+        error: e,
+        stackTrace: stack,
+      );
       return '$name:$args';
     }
   }

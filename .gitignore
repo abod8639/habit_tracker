@@ -92,3 +92,10 @@ firebase_options.dart
 assets/env
 assets/.env
 TODO.md
+
+# Local build artifacts and diagnostics
+APK/
+analysis.txt
+analysis_output.txt
+analysis*.txt
+flutter_*.log
