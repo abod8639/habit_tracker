@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/components/animated_setting_tile.dart';
 import 'package:habit_tracker/core/components/app_confirmation_dialog.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/setting/presentation/providers/app_update_provider.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -40,8 +41,13 @@ class AppUpdateTile extends ConsumerWidget {
       if (uri != null) {
         try {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
-        } catch (e) {
-          debugPrint('Could not launch $targetUrl: $e');
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Could not launch $targetUrl',
+            tag: 'AppUpdateTile',
+            error: e,
+            stackTrace: stack,
+          );
         }
       }
     }

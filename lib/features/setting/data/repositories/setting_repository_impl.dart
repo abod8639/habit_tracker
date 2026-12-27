@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
 import 'package:habit_tracker/core/services/gemini_service.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
 import 'package:habit_tracker/features/home/data/datasources/i_habit_local_data_source.dart';
 import '../../domain/repositories/setting_repository.dart';
@@ -161,8 +162,14 @@ class SettingRepositoryImpl implements SettingRepository {
                 .uploadCustomApiKey(localKey.trim())
                 .timeout(_remoteTimeout);
           }
-        } catch (_) {
+        } catch (e, stack) {
           // Do not abort habit & history sync if AI key sync fails
+          AppLogger.warning(
+            'AI API key sync failed during habit sync',
+            tag: 'SettingRepositoryImpl',
+            error: e,
+            stackTrace: stack,
+          );
         }
       }
 
