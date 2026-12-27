@@ -12,13 +12,17 @@ class AppConfig {
   static const String githubOwner = 'abod8639';
   static const String githubRepo = 'habit_tracker';
 
-  /// Direct fallback APK download URL
+  /// GitHub repository URL
+  static const String githubRepoUrl =
+      'https://github.com/$githubOwner/$githubRepo';
+
+  /// Direct fallback APK download URL (GitHub Releases latest asset)
   static const String fallbackApkUrl =
-      'https://github.com/abod8639/habit_tracker/raw/main/APK/app-release.apk';
+      'https://github.com/$githubOwner/$githubRepo/releases/latest/download/app-release.apk';
 
   /// Web release page URL
   static const String githubReleasesUrl =
-      'https://github.com/abod8639/habit_tracker/releases';
+      'https://github.com/$githubOwner/$githubRepo/releases';
 
   /// Validates core application configuration invariants.
   /// Throws [StateError] or [FormatException] if any required invariant is violated.

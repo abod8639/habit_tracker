@@ -59,9 +59,8 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Verify habit name, status pill, and compact subtitle are present
+      // Verify habit name and compact subtitle are present (inline badge pill removed in compact redesign)
       expect(find.text('Drink Water'), findsOneWidget);
-      expect(find.text('Done'), findsOneWidget);
       expect(find.text('Completed · 9:18 AM'), findsOneWidget);
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
@@ -97,7 +96,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Morning Miracle'), findsOneWidget);
-      expect(find.text('3 habits'), findsOneWidget);
       expect(find.text('Meditation · Reading · Pushups'), findsOneWidget);
       expect(find.byIcon(Icons.playlist_add_check_rounded), findsOneWidget);
     });
@@ -121,7 +119,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Evening Reading'), findsOneWidget);
-      expect(find.text('21:30'), findsOneWidget);
+      expect(find.text('${S.current.aiActionReminderScheduled} · 10:05 AM'), findsOneWidget);
       expect(find.byIcon(Icons.alarm_rounded), findsOneWidget);
     });
 
@@ -188,7 +186,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Missed Habit'), findsOneWidget);
-      expect(find.text(S.current.incomplete), findsOneWidget);
+      expect(find.text('${S.current.incomplete} · 12:00 PM'), findsOneWidget);
       expect(find.text(S.current.aiActionCelebrationTitle), findsNothing);
       expect(find.byIcon(Icons.auto_awesome), findsNothing);
       expect(find.byIcon(Icons.replay_rounded), findsOneWidget);
