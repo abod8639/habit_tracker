@@ -250,7 +250,14 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
             for (int i = 0; i < capped.length; i++)
               capped[i].copyWith(rank: i + 1),
           ];
-        } catch (_) {}
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Leaderboard fallback query failed',
+            tag: 'ProfileRemoteDataSource',
+            error: e,
+            stackTrace: stack,
+          );
+        }
       }
 
       rethrow;
@@ -477,7 +484,14 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           currentWeekKey: weekKey,
         );
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Friend code direct document lookup failed',
+        tag: 'ProfileRemoteDataSource',
+        error: e,
+        stackTrace: stack,
+      );
+    }
 
     // Fallback 2: Check all public profiles by matching computed friendCode.
     // Since friendCode is deterministically derived from UID (ProfileCustomization.friendCodeForUid),
@@ -593,13 +607,27 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .doc('${uid}_$rivalUid')
           .delete()
           .timeout(remoteTimeout);
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to delete outgoing friend request during rival removal',
+        tag: 'ProfileRemoteDataSource',
+        error: e,
+        stackTrace: stack,
+      );
+    }
     try {
       await _friendRequestsCollection
           .doc('${rivalUid}_$uid')
           .delete()
           .timeout(remoteTimeout);
-    } catch (_) {}
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to delete incoming friend request during rival removal',
+        tag: 'ProfileRemoteDataSource',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   @override
@@ -682,7 +710,13 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
             .map((doc) => DuelModel.fromMap(doc.data(), docId: doc.id))
             .where((d) => d.weekKey == weekKey)
             .toList();
-      } catch (_) {
+      } catch (e, stack) {
+        AppLogger.warning(
+          'Fallback duels query failed',
+          tag: 'ProfileRemoteDataSource',
+          error: e,
+          stackTrace: stack,
+        );
         return const [];
       }
     }

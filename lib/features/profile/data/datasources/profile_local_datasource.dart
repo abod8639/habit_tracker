@@ -158,7 +158,13 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       }
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       return ProfileCustomizationLocalData.fromMap(decoded);
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to decode profile customization cache',
+        tag: 'ProfileLocalDataSource',
+        error: e,
+        stackTrace: stack,
+      );
       return const ProfileCustomizationLocalData();
     }
   }
@@ -181,7 +187,13 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       if (raw == null || raw.isEmpty) return const [];
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded.whereType<String>().toList();
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to decode rival UIDs cache',
+        tag: 'ProfileLocalDataSource',
+        error: e,
+        stackTrace: stack,
+      );
       return const [];
     }
   }
@@ -201,7 +213,13 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       if (raw == null || raw.isEmpty) return <String>{};
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded.whereType<String>().toSet();
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to decode dismissed duel UIDs cache',
+        tag: 'ProfileLocalDataSource',
+        error: e,
+        stackTrace: stack,
+      );
       return <String>{};
     }
   }
@@ -231,7 +249,13 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
       if (raw == null || raw.isEmpty) return const {};
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded.whereType<String>().toSet();
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to decode cheered-today UIDs cache',
+        tag: 'ProfileLocalDataSource',
+        error: e,
+        stackTrace: stack,
+      );
       return const {};
     }
   }
@@ -264,7 +288,13 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         rank: (map['rank'] as num?)?.toInt(),
         lastWeekRank: (map['lastWeekRank'] as num?)?.toInt(),
       );
-    } catch (_) {
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to decode week rank state cache',
+        tag: 'ProfileLocalDataSource',
+        error: e,
+        stackTrace: stack,
+      );
       return (weekKey: null, rank: null, lastWeekRank: null);
     }
   }

@@ -8,6 +8,7 @@ import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/core/theme/theme_extensions.dart';
 import 'package:habit_tracker/core/theme/theme_utils.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,7 +139,14 @@ abstract final class ProfileCelebrationHelper {
               if (currentLoc != AppRoutes.profile) {
                 context.push(AppRoutes.profile);
               }
-            } catch (_) {}
+            } catch (e, stack) {
+              AppLogger.warning(
+                'Failed to navigate to profile from celebration banner',
+                tag: 'ProfileCelebrationHelper',
+                error: e,
+                stackTrace: stack,
+              );
+            }
           }
         },
         onDismissed: () => _dismissEntry(entry),
