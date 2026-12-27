@@ -9,9 +9,9 @@ import 'package:habit_tracker/features/habitstats/presentation/widget/build_bar_
 import 'package:habit_tracker/features/habitstats/presentation/widget/build_habit_list.dart';
 import 'package:habit_tracker/features/habitstats/presentation/widget/build_habit_list_card.dart';
 import 'package:habit_tracker/features/habitstats/presentation/widget/build_pie_chart.dart';
-import 'package:habit_tracker/features/habitstats/presentation/widget/build_stat_item.dart';
 import 'package:habit_tracker/features/habitstats/presentation/widget/build_streak_badge.dart';
 import 'package:habit_tracker/features/habitstats/presentation/widget/build_summary_card.dart';
+import 'package:habit_tracker/features/habitstats/presentation/widget/build_total_habits_stat_card.dart';
 import 'package:habit_tracker/features/habitstats/presentation/widget/build_trend_chart.dart';
 import 'package:habit_tracker/features/home/domain/entities/habit_entity.dart';
 import 'package:habit_tracker/generated/l10n.dart';
@@ -82,7 +82,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(StatItem), findsNWidgets(2));
+    expect(find.byType(TotalHabitsStatCard), findsOneWidget);
+    expect(find.byType(CompletionPieChartCard), findsOneWidget);
+    expect(find.byType(StreakStatCard), findsOneWidget);
     // SummaryCard renders 2 SVGs (total + flame) + 2 StreakBadges = 4 SvgPictures
     expect(find.byType(SvgPicture), findsNWidgets(4));
     expect(find.byType(Icon), findsNothing);

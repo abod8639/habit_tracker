@@ -245,8 +245,13 @@ class ThemeNotifier extends Notifier<ThemeState> {
           overrideTheme: activeTheme,
           overrideIsDark: isDark,
         );
-      } catch (e) {
-        debugPrint('Error updating home widget on theme change: $e');
+      } catch (e, stack) {
+        AppLogger.warning(
+          'Error updating home widget on theme change',
+          tag: 'ThemeNotifier',
+          error: e,
+          stackTrace: stack,
+        );
       }
     });
   }
