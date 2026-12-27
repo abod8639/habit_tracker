@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/contracts/habit_facade_contract.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/providers/core_providers.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/core/utils/number_utils.dart';
 import 'package:habit_tracker/features/generate_plan/data/datasources/plan_remote_datasource.dart';
 import 'package:habit_tracker/features/generate_plan/data/repositories/plan_repository_impl.dart';
@@ -400,7 +400,12 @@ class PlanGeneratorNotifier extends AsyncNotifier<PlanGeneratorState> {
       );
       return count;
     } catch (e, stack) {
-      debugPrint('[PlanGeneratorNotifier] addSelectedHabits error: $e\n$stack');
+      AppLogger.error(
+        'addSelectedHabits error',
+        tag: 'PlanGeneratorNotifier',
+        error: e,
+        stackTrace: stack,
+      );
       final failure = ServerFailure(e.toString());
       state = AsyncValue.data(
         current.copyWith(

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
@@ -173,8 +172,9 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     final skipResult = await getSkipStatus();
     final bool hasSkipped = skipResult.fold(
       (failure) {
-        debugPrint(
-          '[AuthNotifier] Failed to load skip login status: ${failure.toMessage()}',
+        AppLogger.warning(
+          'Failed to load skip login status: ${failure.toMessage()}',
+          tag: 'AuthNotifier',
         );
         return false;
       },
@@ -206,16 +206,24 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         syncNotifier.syncHabits(),
         themeNotifier.syncWithCloud(),
       ]);
-    } catch (e) {
-      debugPrint('[AuthNotifier] Auto sync after authentication failed: $e');
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Auto sync after authentication failed',
+        tag: 'AuthNotifier',
+        error: e,
+        stackTrace: stack,
+      );
     } finally {
       _isSyncing = false;
       if (!_isDisposed) {
         try {
           await ref.read(habitStatsNotifierProvider.notifier).refreshStats();
-        } catch (e) {
-          debugPrint(
-            '[AuthNotifier] Failed to refresh habit stats after authentication: $e',
+        } catch (e, stack) {
+          AppLogger.warning(
+            'Failed to refresh habit stats after authentication',
+            tag: 'AuthNotifier',
+            error: e,
+            stackTrace: stack,
           );
         }
       }
@@ -445,8 +453,9 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     final result = await useCase(skipped);
     if (!_isDisposed) {
       result.fold(
-        (failure) => debugPrint(
-          '[AuthNotifier] Failed to persist skip login status: ${failure.toMessage()}',
+        (failure) => AppLogger.warning(
+          'Failed to persist skip login status: ${failure.toMessage()}',
+          tag: 'AuthNotifier',
         ),
         (_) {
           final current = state.value ?? const AuthState();

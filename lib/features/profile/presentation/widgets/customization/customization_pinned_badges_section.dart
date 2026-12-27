@@ -152,7 +152,7 @@ class CustomizationPinnedBadgesSection extends StatelessWidget {
             )
           else
             SizedBox(
-              height: 120 * textScale,
+              height: 144 * textScale,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),

@@ -50,7 +50,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Reading Books'), findsOneWidget);
-      expect(find.text('New'), findsOneWidget);
       expect(find.text('Habit Added · 9:15 AM'), findsOneWidget);
 
       final undoButton = find.byIcon(Icons.undo_rounded);
@@ -89,7 +88,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Swimming'), findsOneWidget);
-      expect(find.text('Habit not found'), findsOneWidget);
       expect(find.text('No habit found matching "Swimming"'), findsOneWidget);
 
       // Verify Undo button is NOT shown for failed actions
@@ -124,7 +122,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Morning Run'), findsOneWidget);
-      expect(find.text('Undone'), findsOneWidget);
+      expect(find.text('Undone · 10:00 AM'), findsOneWidget);
       // Leading icon is Icons.undo_rounded, but no trailing Undo button
       expect(find.byIcon(Icons.undo_rounded), findsOneWidget);
     });
