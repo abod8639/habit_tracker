@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
-import 'package:flutter/foundation.dart';
 import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
@@ -58,8 +57,13 @@ class HabitRepositoryImpl implements HabitRepository {
         if (firestoreService.isUserLoggedIn) {
           try {
             await firestoreService.uploadHabits(models).timeout(_cloudTimeout);
-          } catch (e) {
-            debugPrint('Debounced cloud sync error on toggle: $e');
+          } catch (e, stack) {
+            AppLogger.warning(
+              'Debounced cloud sync error on toggle',
+              tag: 'HabitRepositoryImpl',
+              error: e,
+              stackTrace: stack,
+            );
           }
         }
       },

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/core/utils/click_throttler.dart';
 import 'package:habit_tracker/features/home/presentation/providers/habit_providers.dart';
 import 'package:habit_tracker/features/home/presentation/widget/myalart_dialog.dart';
@@ -54,7 +55,12 @@ class HabitDialogs {
                   }
                 }
               } catch (e, st) {
-                debugPrint('Failed to add habit: $e\n$st');
+                AppLogger.error(
+                  'Failed to add habit',
+                  tag: 'HabitDialogs',
+                  error: e,
+                  stackTrace: st,
+                );
               }
 
               if (dialogContext.mounted &&
@@ -117,7 +123,12 @@ class HabitDialogs {
                   }
                 }
               } catch (e, st) {
-                debugPrint('Failed to edit habit: $e\n$st');
+                AppLogger.error(
+                  'Failed to edit habit',
+                  tag: 'HabitDialogs',
+                  error: e,
+                  stackTrace: st,
+                );
               }
 
               if (dialogContext.mounted &&

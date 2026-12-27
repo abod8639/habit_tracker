@@ -632,8 +632,13 @@ class HabitNotifier extends Notifier<HabitState> {
         firestoreService
             .uploadHabits(models)
             .timeout(const Duration(seconds: 15))
-            .catchError((e) {
-              debugPrint('Error uploading updated habit colors: $e');
+            .catchError((Object e, StackTrace stack) {
+              AppLogger.warning(
+                'Error uploading updated habit colors',
+                tag: 'HabitNotifier',
+                error: e,
+                stackTrace: stack,
+              );
             }),
       );
     }
