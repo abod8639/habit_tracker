@@ -35,11 +35,19 @@ class CurvedBottomNavBar extends StatelessWidget {
   /// Optional override for navigating to the plan category selection screen.
   final VoidCallback? onGeneratePlan;
 
+  /// Count of pending incoming friend requests shown as a danger badge on Leaderboard.
+  final int pendingFriendRequestsCount;
+
+  /// Count of pending incoming 1v1 duel invites shown as a separate duelPink badge on Leaderboard.
+  final int pendingDuelsCount;
+
   const CurvedBottomNavBar({
     super.key,
     required this.onAddHabit,
     this.onScanImage,
     this.onGeneratePlan,
+    this.pendingFriendRequestsCount = 0,
+    this.pendingDuelsCount = 0,
   });
 
   static const double _barHeight = 66.0;
@@ -147,6 +155,14 @@ class CurvedBottomNavBar extends StatelessWidget {
                           isDark: isDark,
                           accentColor: const Color(0xFFF59E0B),
                           surfaceColor: theme.cardColor,
+                          primaryBadgeCount: pendingFriendRequestsCount,
+                          primaryBadgeColor: appColors.danger,
+                          primaryBadgeKey: const ValueKey(
+                            'nav_badge_friend_requests',
+                          ),
+                          secondaryBadgeCount: pendingDuelsCount,
+                          secondaryBadgeColor: AppColors.duelPink,
+                          secondaryBadgeKey: const ValueKey('nav_badge_duels'),
                           onTap: () => _pushRoute(
                             context,
                             AppRoutes.leaderboard,
@@ -373,6 +389,12 @@ class _NavBarItem extends StatefulWidget {
   final Color accentColor;
   final Color surfaceColor;
   final bool hasSparkleBadge;
+  final int primaryBadgeCount;
+  final Color? primaryBadgeColor;
+  final Key? primaryBadgeKey;
+  final int secondaryBadgeCount;
+  final Color? secondaryBadgeColor;
+  final Key? secondaryBadgeKey;
   final VoidCallback onTap;
 
   const _NavBarItem({
@@ -383,6 +405,12 @@ class _NavBarItem extends StatefulWidget {
     required this.accentColor,
     required this.surfaceColor,
     this.hasSparkleBadge = false,
+    this.primaryBadgeCount = 0,
+    this.primaryBadgeColor,
+    this.primaryBadgeKey,
+    this.secondaryBadgeCount = 0,
+    this.secondaryBadgeColor,
+    this.secondaryBadgeKey,
     required this.onTap,
   });
 
@@ -452,30 +480,58 @@ class _NavBarItemState extends State<_NavBarItem>
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  curve: Curves.easeOutCubic,
-                  width: size,
-                  height: size,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: _isPressed
-                        ? AppShadows.bloom(
-                            color: accentColor,
-                            isDark: isDark,
-                            blur: 10,
-                            spread: 0.4,
-                          )
-                        : AppShadows.dotIndicator(isDark: isDark),
-                  ),
-                  child: Opacity(
-                    opacity: _isPressed ? 1.0 : 0.94,
-                    child: SvgPicture.asset(
-                      _isPressed ? widget.activeSvgPath : widget.svgPath,
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      curve: Curves.easeOutCubic,
                       width: size,
                       height: size,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: _isPressed
+                            ? AppShadows.bloom(
+                                color: accentColor,
+                                isDark: isDark,
+                                blur: 10,
+                                spread: 0.4,
+                              )
+                            : AppShadows.dotIndicator(isDark: isDark),
+                      ),
+                      child: Opacity(
+                        opacity: _isPressed ? 1.0 : 0.94,
+                        child: SvgPicture.asset(
+                          _isPressed ? widget.activeSvgPath : widget.svgPath,
+                          width: size,
+                          height: size,
+                        ),
+                      ),
                     ),
-                  ),
+                    if (widget.primaryBadgeCount > 0)
+                      Positioned(
+                        top: -4,
+                        right: -5,
+                        child: _NavCountBadge(
+                          key: widget.primaryBadgeKey,
+                          count: widget.primaryBadgeCount,
+                          color:
+                              widget.primaryBadgeColor ??
+                              context.appColors.danger,
+                        ),
+                      ),
+                    if (widget.secondaryBadgeCount > 0)
+                      Positioned(
+                        top: -4,
+                        left: -5,
+                        child: _NavCountBadge(
+                          key: widget.secondaryBadgeKey,
+                          count: widget.secondaryBadgeCount,
+                          color:
+                              widget.secondaryBadgeColor ?? AppColors.duelPink,
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 4),
 
@@ -493,6 +549,41 @@ class _NavBarItemState extends State<_NavBarItem>
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavCountBadge extends StatelessWidget {
+  final int count;
+  final Color color;
+
+  const _NavCountBadge({
+    super.key,
+    required this.count,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final label = count > 9 ? '9+' : '$count';
+    return Container(
+      constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Theme.of(context).cardColor, width: 1.4),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 9.5,
+          height: 1.0,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
         ),
       ),
     );

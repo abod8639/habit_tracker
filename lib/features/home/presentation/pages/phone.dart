@@ -10,7 +10,9 @@ import 'package:habit_tracker/features/home/presentation/widget/curved_bottom_na
 import 'package:habit_tracker/features/home/presentation/widget/habit_list.dart';
 import 'package:habit_tracker/features/home/presentation/widget/home_app_bar.dart';
 import 'package:habit_tracker/features/home/presentation/widget/sliver_monthly_summary.dart';
+import 'package:habit_tracker/features/profile/presentation/providers/profile_providers.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/profile_celebration_helper.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/social_alert_helper.dart';
 
 /// Clean Architecture Phone layout for the Habit Tracker Home screen.
 class Phone extends ConsumerStatefulWidget {
@@ -32,6 +34,7 @@ class _PhoneState extends ConsumerState<Phone> {
   @override
   Widget build(BuildContext context) {
     ProfileCelebrationHelper.attach(ref, context);
+    SocialAlertHelper.attach(ref, context);
 
     // Listen for transient or operational failures and present a SnackBar with Retry
     ref.listen<Failure?>(
@@ -61,10 +64,23 @@ class _PhoneState extends ConsumerState<Phone> {
     final isSelectionMode = ref.watch(
       habitNotifierProvider.select((s) => s.isSelectionMode),
     );
+    final pendingFriendRequestsCount = ref.watch(
+      profileNotifierProvider.select(
+        (s) => s.value?.pendingIncomingFriendRequestsCount ?? 0,
+      ),
+    );
+    final pendingDuelsCount = ref.watch(
+      profileNotifierProvider.select(
+        (s) => s.value?.pendingIncomingDuelsCount ?? 0,
+      ),
+    );
     final asyncHabit = ref.watch(asyncHabitProvider);
 
     return Scaffold(
-      drawer: const MyDrawer(),
+      drawer: MyDrawer(
+        pendingFriendRequestsCount: pendingFriendRequestsCount,
+        pendingDuelsCount: pendingDuelsCount,
+      ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       extendBody: true,
       bottomNavigationBar: AnimatedSlide(
@@ -78,6 +94,8 @@ class _PhoneState extends ConsumerState<Phone> {
               ? const SizedBox.shrink()
               : CurvedBottomNavBar(
                   onAddHabit: () => HabitDialogs.showAdd(context, ref: ref),
+                  pendingFriendRequestsCount: pendingFriendRequestsCount,
+                  pendingDuelsCount: pendingDuelsCount,
                 ),
         ),
       ),

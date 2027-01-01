@@ -3,6 +3,79 @@ import 'package:habit_tracker/core/storage/key_value_storage.dart';
 import 'package:habit_tracker/core/utils/app_logger.dart';
 import '../models/user_profile_model.dart';
 
+class SocialAlertStateData {
+  final bool friendRequestsInitialized;
+  final bool duelsInitialized;
+  final String? weekKey;
+  final Set<String> seenFriendRequestIds;
+  final Map<String, String> seenDuelStatuses;
+  final Map<String, bool> duelOpponentLeadingState;
+
+  const SocialAlertStateData({
+    this.friendRequestsInitialized = false,
+    this.duelsInitialized = false,
+    this.weekKey,
+    this.seenFriendRequestIds = const {},
+    this.seenDuelStatuses = const {},
+    this.duelOpponentLeadingState = const {},
+  });
+
+  factory SocialAlertStateData.fromMap(Map<String, dynamic> map) {
+    final rawReqIds = map['seenFriendRequestIds'] as List<dynamic>? ?? const [];
+    final rawDuelStatuses =
+        map['seenDuelStatuses'] as Map<String, dynamic>? ?? const {};
+    final rawLeadState =
+        map['duelOpponentLeadingState'] as Map<String, dynamic>? ?? const {};
+
+    return SocialAlertStateData(
+      friendRequestsInitialized:
+          map['friendRequestsInitialized'] as bool? ?? false,
+      duelsInitialized: map['duelsInitialized'] as bool? ?? false,
+      weekKey: map['weekKey'] as String?,
+      seenFriendRequestIds: rawReqIds.whereType<String>().toSet(),
+      seenDuelStatuses: {
+        for (final entry in rawDuelStatuses.entries)
+          if (entry.value is String) entry.key: entry.value as String,
+      },
+      duelOpponentLeadingState: {
+        for (final entry in rawLeadState.entries)
+          if (entry.value is bool) entry.key: entry.value as bool,
+      },
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'friendRequestsInitialized': friendRequestsInitialized,
+      'duelsInitialized': duelsInitialized,
+      if (weekKey != null) 'weekKey': weekKey,
+      'seenFriendRequestIds': seenFriendRequestIds.toList(),
+      'seenDuelStatuses': seenDuelStatuses,
+      'duelOpponentLeadingState': duelOpponentLeadingState,
+    };
+  }
+
+  SocialAlertStateData copyWith({
+    bool? friendRequestsInitialized,
+    bool? duelsInitialized,
+    String? weekKey,
+    Set<String>? seenFriendRequestIds,
+    Map<String, String>? seenDuelStatuses,
+    Map<String, bool>? duelOpponentLeadingState,
+  }) {
+    return SocialAlertStateData(
+      friendRequestsInitialized:
+          friendRequestsInitialized ?? this.friendRequestsInitialized,
+      duelsInitialized: duelsInitialized ?? this.duelsInitialized,
+      weekKey: weekKey ?? this.weekKey,
+      seenFriendRequestIds: seenFriendRequestIds ?? this.seenFriendRequestIds,
+      seenDuelStatuses: seenDuelStatuses ?? this.seenDuelStatuses,
+      duelOpponentLeadingState:
+          duelOpponentLeadingState ?? this.duelOpponentLeadingState,
+    );
+  }
+}
+
 class ProfileCustomizationLocalData {
   final String? bio;
   final String? equippedTitleId;
@@ -87,6 +160,9 @@ abstract class ProfileLocalDataSource {
     int? currentRank,
     int? lastWeekRank,
   });
+
+  SocialAlertStateData getSocialAlertState(String uid);
+  Future<void> saveSocialAlertState(String uid, SocialAlertStateData state);
 }
 
 class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
@@ -97,6 +173,7 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   static const String _dismissedDuelsKeyPrefix = 'profile_dismissed_duels_v1_';
   static const String _cheersKeyPrefix = 'profile_cheers_v1_';
   static const String _weekRankKeyPrefix = 'profile_week_rank_v1_';
+  static const String _socialAlertsKeyPrefix = 'profile_social_notif_state_v1_';
   final KeyValueStorage storage;
 
   ProfileLocalDataSourceImpl({required this.storage});
@@ -313,6 +390,37 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
         'rank': ?currentRank,
         'lastWeekRank': ?lastWeekRank,
       }),
+    );
+  }
+
+  @override
+  SocialAlertStateData getSocialAlertState(String uid) {
+    try {
+      final raw = storage.getString('$_socialAlertsKeyPrefix$uid');
+      if (raw == null || raw.isEmpty) {
+        return const SocialAlertStateData();
+      }
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      return SocialAlertStateData.fromMap(map);
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to decode social alert state cache',
+        tag: 'ProfileLocalDataSource',
+        error: e,
+        stackTrace: stack,
+      );
+      return const SocialAlertStateData();
+    }
+  }
+
+  @override
+  Future<void> saveSocialAlertState(
+    String uid,
+    SocialAlertStateData state,
+  ) async {
+    await storage.setString(
+      '$_socialAlertsKeyPrefix$uid',
+      jsonEncode(state.toMap()),
     );
   }
 }

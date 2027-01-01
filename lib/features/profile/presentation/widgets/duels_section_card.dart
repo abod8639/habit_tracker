@@ -15,12 +15,14 @@ class DuelsSectionCard extends StatefulWidget {
   final List<DuelViewEntity> duels;
   final String currentUid;
   final Future<void> Function(String duelId, bool accept)? onRespondDuel;
+  final String? highlightedDuelId;
 
   const DuelsSectionCard({
     super.key,
     required this.duels,
     required this.currentUid,
     this.onRespondDuel,
+    this.highlightedDuelId,
   });
 
   @override
@@ -102,7 +104,27 @@ class _DuelsSectionCardState extends State<DuelsSectionCard> {
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: NeuSurface(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 350),
+                  decoration: BoxDecoration(
+                    borderRadius: AppRadius.wellRadius,
+                    border: widget.highlightedDuelId == duel.id
+                        ? Border.all(
+                            color: duelAccent.withValues(alpha: 0.85),
+                            width: 1.8,
+                          )
+                        : null,
+                    boxShadow: widget.highlightedDuelId == duel.id
+                        ? [
+                            BoxShadow(
+                              color: duelAccent.withValues(alpha: 0.25),
+                              blurRadius: 12,
+                              spreadRadius: 1,
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: NeuSurface(
                   depth: NeuDepth.inset,
                   padding: const EdgeInsets.all(12),
                   borderRadius: AppRadius.wellRadius,
@@ -226,6 +248,7 @@ class _DuelsSectionCardState extends State<DuelsSectionCard> {
                       ],
                     ],
                   ),
+                ),
                 ),
               );
             }).toList(),

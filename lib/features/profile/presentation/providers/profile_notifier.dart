@@ -3,12 +3,20 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/error/failures.dart';
 import 'package:habit_tracker/core/error/network_error_handler.dart';
+import 'package:habit_tracker/core/init/app_initializer.dart';
+import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/auth/presentation/providers/auth_providers.dart';
 import 'package:habit_tracker/features/home/presentation/providers/habit_providers.dart';
+import 'package:habit_tracker/generated/l10n.dart';
+import '../../data/datasources/profile_score_calculator.dart';
+import '../../domain/entities/friend_request_entity.dart';
+import '../../domain/entities/leaderboard_entry_entity.dart';
 import '../../domain/entities/league_tier.dart';
 import '../../domain/entities/profile_bundle_entity.dart';
 import '../../domain/entities/profile_customization.dart';
+import '../../domain/entities/rival_duel_entity.dart';
 import 'profile_providers.dart';
+import 'social_alert_detector.dart';
 
 class ProfileNotifier extends AsyncNotifier<ProfileState> {
   static const Duration cloudSyncDebounce = Duration(seconds: 2);
@@ -17,6 +25,14 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
   Future<void>? _activeRefresh;
   bool _needsFollowUpRefresh = false;
   Timer? _cloudSyncTimer;
+
+  String? _listeningUid;
+  String? _listeningWeekKey;
+  StreamSubscription<List<FriendRequestEntity>>? _friendRequestsSub;
+  StreamSubscription<List<DuelEntity>>? _duelsSub;
+  final Map<String, StreamSubscription<LeaderboardEntryEntity?>>
+  _activeDuelOpponentSubs = {};
+  final Map<String, DuelEntity> _latestActiveDuels = {};
 
   /// Keyed in-flight guard preventing duplicate concurrent mutations
   /// (e.g., rapid double-taps on cheer, duel, friend request, or save).
@@ -37,6 +53,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
       _inFlightMutations.clear();
       _cloudSyncTimer?.cancel();
       _cloudSyncTimer = null;
+      _cancelSocialSubscriptions();
     });
 
     // Reactively recalculate local XP, level, and badges when habits change,
@@ -54,9 +71,13 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
       final prevUid = previous?.value?.currentUser?.uid;
       final nextUid = next.value?.currentUser?.uid;
       if (prevUid != nextUid) {
+        _configureSocialSubscriptions(nextUid);
         unawaited(refreshProfile(syncRemote: true));
       }
     });
+
+    final initialUid = ref.read(authNotifierProvider).value?.currentUser?.uid;
+    _configureSocialSubscriptions(initialUid);
 
     final useCase = ref.read(getProfileBundleUseCaseProvider);
     final cached = useCase.getCached();
@@ -177,6 +198,353 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
     final current = state.value;
     if (current == null || current.pendingCelebration == null) return;
     state = AsyncData(current.copyWith(clearCelebration: true));
+  }
+
+  void clearPendingSocialAlert() {
+    final current = state.value;
+    if (current == null || current.pendingSocialAlert == null) return;
+    state = AsyncData(current.copyWith(clearSocialAlert: true));
+  }
+
+  void _cancelSocialSubscriptions() {
+    unawaited(_friendRequestsSub?.cancel());
+    _friendRequestsSub = null;
+    unawaited(_duelsSub?.cancel());
+    _duelsSub = null;
+    for (final sub in _activeDuelOpponentSubs.values) {
+      unawaited(sub.cancel());
+    }
+    _activeDuelOpponentSubs.clear();
+    _latestActiveDuels.clear();
+    _listeningUid = null;
+    _listeningWeekKey = null;
+  }
+
+  void _configureSocialSubscriptions(String? uid) {
+    final cleanUid = uid?.trim();
+    if (cleanUid == null || cleanUid.isEmpty || cleanUid == 'guest') {
+      _cancelSocialSubscriptions();
+      return;
+    }
+
+    final weekKey = ProfileScoreCalculator.weekKeyFor(DateTime.now());
+    if (_listeningUid == cleanUid && _listeningWeekKey == weekKey) return;
+
+    _cancelSocialSubscriptions();
+    _listeningUid = cleanUid;
+    _listeningWeekKey = weekKey;
+
+    final repo = ref.read(profileRepositoryProvider);
+
+    _friendRequestsSub = repo
+        .watchIncomingFriendRequests(cleanUid)
+        .listen(
+          (incoming) => _handleIncomingFriendRequests(cleanUid, incoming),
+          onError: (Object e, StackTrace stack) {
+            AppLogger.warning(
+              'Friend request listener error: $e',
+              tag: 'ProfileNotifier',
+              error: e,
+              stackTrace: stack,
+            );
+          },
+        );
+
+    _duelsSub = repo
+        .watchDuelsForUser(uid: cleanUid, weekKey: weekKey)
+        .listen(
+          (duels) => _handleDuelsStream(cleanUid, weekKey, duels),
+          onError: (Object e, StackTrace stack) {
+            AppLogger.warning(
+              'Duels listener error: $e',
+              tag: 'ProfileNotifier',
+              error: e,
+              stackTrace: stack,
+            );
+          },
+        );
+  }
+
+  Future<void> _handleIncomingFriendRequests(
+    String myUid,
+    List<FriendRequestEntity> incoming,
+  ) async {
+    if (_isDisposed || _listeningUid != myUid) return;
+
+    final repo = ref.read(profileRepositoryProvider);
+    final currentSnapshot = repo.getSocialAlertSnapshot(myUid);
+    final evaluation = SocialAlertDetector.processIncomingFriendRequests(
+      current: currentSnapshot,
+      myUid: myUid,
+      incomingPending: incoming,
+    );
+    await repo.saveSocialAlertSnapshot(myUid, evaluation.nextSnapshot);
+    if (_isDisposed || _listeningUid != myUid) return;
+
+    final latest = state.value;
+    if (latest?.bundle != null && latest!.bundle!.profile.uid == myUid) {
+      final outgoing = latest.bundle!.friendRequests
+          .where((r) => r.isOutgoingFor(myUid))
+          .toList();
+      final merged = [...incoming, ...outgoing];
+      state = AsyncData(
+        latest.copyWith(
+          bundle: latest.bundle!.copyWith(friendRequests: merged),
+        ),
+      );
+    }
+
+    if (evaluation.alerts.isNotEmpty) {
+      _dispatchSocialAlerts(evaluation.alerts);
+    }
+  }
+
+  Future<void> _handleDuelsStream(
+    String myUid,
+    String weekKey,
+    List<DuelEntity> duels,
+  ) async {
+    if (_isDisposed || _listeningUid != myUid) return;
+
+    final repo = ref.read(profileRepositoryProvider);
+    final currentSnapshot = repo.getSocialAlertSnapshot(myUid);
+    final evaluation = SocialAlertDetector.processDuels(
+      current: currentSnapshot,
+      myUid: myUid,
+      weekKey: weekKey,
+      duels: duels,
+    );
+    await repo.saveSocialAlertSnapshot(myUid, evaluation.nextSnapshot);
+    if (_isDisposed || _listeningUid != myUid) return;
+
+    final latest = state.value;
+    final bundle = latest?.bundle;
+    final hasMembershipChange =
+        bundle != null &&
+        bundle.profile.uid == myUid &&
+        (duels.length != bundle.duels.length ||
+            duels.any((d) {
+              final existing = bundle.duels
+                  .where((v) => v.duel.id == d.id)
+                  .firstOrNull;
+              return existing == null || existing.duel.status != d.status;
+            }));
+
+    if (hasMembershipChange) {
+      // Update statuses immediately so badges respond instantly, then refresh full peer profiles.
+      final updatedViews = <DuelViewEntity>[
+        for (final view in bundle.duels)
+          if (duels.any((d) => d.id == view.duel.id))
+            DuelViewEntity(
+              duel: duels.firstWhere((d) => d.id == view.duel.id),
+              me: view.me,
+              opponent: view.opponent,
+            ),
+      ];
+      state = AsyncData(
+        latest!.copyWith(bundle: bundle.copyWith(duels: updatedViews)),
+      );
+      unawaited(refreshProfile(syncRemote: true));
+    }
+
+    if (evaluation.alerts.isNotEmpty) {
+      _dispatchSocialAlerts(evaluation.alerts);
+    }
+
+    _syncActiveDuelOpponentListeners(myUid, weekKey, duels);
+  }
+
+  void _syncActiveDuelOpponentListeners(
+    String myUid,
+    String weekKey,
+    List<DuelEntity> duels,
+  ) {
+    final activeDuels = duels
+        .where((d) => d.status == DuelStatus.active && d.weekKey == weekKey)
+        .toList();
+    final activeIds = activeDuels.map((d) => d.id).toSet();
+
+    // Cancel listeners for duels that are no longer active.
+    final toRemove = _activeDuelOpponentSubs.keys
+        .where((id) => !activeIds.contains(id))
+        .toList();
+    for (final id in toRemove) {
+      unawaited(_activeDuelOpponentSubs.remove(id)?.cancel());
+      _latestActiveDuels.remove(id);
+    }
+
+    final repo = ref.read(profileRepositoryProvider);
+    for (final duel in activeDuels) {
+      _latestActiveDuels[duel.id] = duel;
+      if (_activeDuelOpponentSubs.containsKey(duel.id)) continue;
+
+      final opponentUid = duel.opponentUidFor(myUid);
+      if (opponentUid.isEmpty || opponentUid == 'guest') continue;
+
+      _activeDuelOpponentSubs[duel.id] = repo
+          .watchPublicProfile(
+            uid: opponentUid,
+            weekKey: weekKey,
+            currentUid: myUid,
+          )
+          .listen(
+            (opponentEntry) {
+              if (opponentEntry == null) return;
+              final activeDuel = _latestActiveDuels[duel.id];
+              if (activeDuel == null) return;
+              unawaited(
+                _handleActiveDuelOpponentUpdate(
+                  myUid: myUid,
+                  weekKey: weekKey,
+                  duel: activeDuel,
+                  opponentEntry: opponentEntry,
+                ),
+              );
+            },
+            onError: (Object e, StackTrace stack) {
+              AppLogger.warning(
+                'Duel opponent stream error for ${duel.id}: $e',
+                tag: 'ProfileNotifier',
+                error: e,
+                stackTrace: stack,
+              );
+            },
+          );
+    }
+  }
+
+  Future<void> _handleActiveDuelOpponentUpdate({
+    required String myUid,
+    required String weekKey,
+    required DuelEntity duel,
+    required LeaderboardEntryEntity opponentEntry,
+  }) async {
+    if (_isDisposed || _listeningUid != myUid) return;
+
+    final latest = state.value;
+    final bundle = latest?.bundle;
+    if (bundle == null || bundle.profile.uid != myUid) return;
+
+    final myWeeklyXp = bundle.profile.weeklyXp;
+    final opponentWeeklyXp = opponentEntry.weeklyXp;
+
+    final repo = ref.read(profileRepositoryProvider);
+    final currentSnapshot = repo.getSocialAlertSnapshot(myUid);
+    final evaluation = SocialAlertDetector.processDuelXpUpdate(
+      current: currentSnapshot,
+      weekKey: weekKey,
+      duel: duel,
+      opponentName: opponentEntry.displayName.isNotEmpty
+          ? opponentEntry.displayName
+          : duel.opponentNameFor(myUid),
+      myWeeklyXp: myWeeklyXp,
+      opponentWeeklyXp: opponentWeeklyXp,
+    );
+    await repo.saveSocialAlertSnapshot(myUid, evaluation.nextSnapshot);
+    if (_isDisposed || _listeningUid != myUid) return;
+
+    // Keep displayed duel XP fresh without full profile reload.
+    final latestState = state.value;
+    final latestBundle = latestState?.bundle;
+    if (latestBundle != null) {
+      final updatedDuels = [
+        for (final view in latestBundle.duels)
+          if (view.duel.id == duel.id)
+            DuelViewEntity(
+              duel: view.duel,
+              me: view.me,
+              opponent: opponentEntry,
+            )
+          else
+            view,
+      ];
+      state = AsyncData(
+        latestState!.copyWith(
+          bundle: latestBundle.copyWith(duels: updatedDuels),
+        ),
+      );
+    }
+
+    if (evaluation.alerts.isNotEmpty) {
+      _dispatchSocialAlerts(evaluation.alerts);
+    }
+  }
+
+  void _dispatchSocialAlerts(List<SocialAlertEvent> alerts) {
+    if (_isDisposed || alerts.isEmpty) return;
+
+    // Surface latest alert in-app via floating banner.
+    final latestState = state.value;
+    if (latestState != null) {
+      state = AsyncData(latestState.copyWith(pendingSocialAlert: alerts.last));
+    }
+
+    // Show OS notification for each new alert localized to app language.
+    final notificationService = AppInitializer.notificationService;
+    if (notificationService == null) return;
+
+    for (final alert in alerts) {
+      final content = _localizedNotificationContent(alert);
+      if (content == null) continue;
+      unawaited(
+        notificationService.showSocialNotification(
+          dedupKey: alert.dedupKey,
+          title: content.title,
+          body: content.body,
+          payloadData: content.payload,
+        ),
+      );
+    }
+  }
+
+  ({String title, String body, Map<String, dynamic> payload})?
+  _localizedNotificationContent(SocialAlertEvent alert) {
+    try {
+      final l10n = S.current;
+      switch (alert.kind) {
+        case SocialAlertKind.friendRequestIncoming:
+          return (
+            title: l10n.friendRequestNotifTitle,
+            body: l10n.friendRequestNotifBody(alert.peerName),
+            payload: {
+              'type': 'friend_request',
+              'requestId': alert.entityId,
+            },
+          );
+        case SocialAlertKind.duelInviteIncoming:
+          return (
+            title: l10n.duelInviteNotifTitle,
+            body: l10n.duelInviteNotifBody(alert.peerName),
+            payload: {'type': 'duel', 'duelId': alert.entityId},
+          );
+        case SocialAlertKind.duelAccepted:
+          return (
+            title: l10n.duelAcceptedNotifTitle,
+            body: l10n.duelAcceptedNotifBody(alert.peerName),
+            payload: {'type': 'duel', 'duelId': alert.entityId},
+          );
+        case SocialAlertKind.duelDeclined:
+          return (
+            title: l10n.duelDeclinedNotifTitle,
+            body: l10n.duelDeclinedNotifBody(alert.peerName),
+            payload: {'type': 'duel', 'duelId': alert.entityId},
+          );
+        case SocialAlertKind.duelOvertaken:
+          return (
+            title: l10n.duelOvertakenNotifTitle(alert.peerName),
+            body: l10n.duelOvertakenNotifBody(alert.xpGap ?? 0),
+            payload: {'type': 'duel', 'duelId': alert.entityId},
+          );
+      }
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Localization unavailable for social notification: $e',
+        tag: 'ProfileNotifier',
+        error: e,
+        stackTrace: stack,
+      );
+      return null;
+    }
   }
 
   Future<bool> updateDisplayName(String displayName) {

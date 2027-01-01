@@ -168,6 +168,24 @@ class _HangingProfileRemoteDataSource implements ProfileRemoteDataSource {
   }
 
   @override
+  Stream<List<FriendRequestModel>> watchIncomingFriendRequests({
+    required String uid,
+  }) => const Stream.empty();
+
+  @override
+  Stream<List<DuelModel>> watchDuelsForUser({
+    required String uid,
+    required String weekKey,
+  }) => const Stream.empty();
+
+  @override
+  Stream<LeaderboardEntryModel?> watchPublicProfile({
+    required String uid,
+    required String weekKey,
+    String? currentUid,
+  }) => const Stream.empty();
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

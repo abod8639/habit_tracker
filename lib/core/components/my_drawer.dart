@@ -14,7 +14,14 @@ import 'my_drawer_list_tile.dart';
 /// Main application navigation drawer styled with Neumorphic surfaces,
 /// unified badge icons, grouped sections, and active-route highlighting.
 class MyDrawer extends StatelessWidget {
-  const MyDrawer({super.key});
+  final int pendingFriendRequestsCount;
+  final int pendingDuelsCount;
+
+  const MyDrawer({
+    super.key,
+    this.pendingFriendRequestsCount = 0,
+    this.pendingDuelsCount = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -32,13 +39,25 @@ class MyDrawer extends StatelessWidget {
       width: drawerWidth,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: RoundedRectangleBorder(borderRadius: outerBorderRadius),
-      child: const SafeArea(child: DrawerList()),
+      child: SafeArea(
+        child: DrawerList(
+          pendingFriendRequestsCount: pendingFriendRequestsCount,
+          pendingDuelsCount: pendingDuelsCount,
+        ),
+      ),
     );
   }
 }
 
 class DrawerList extends StatefulWidget {
-  const DrawerList({super.key});
+  final int pendingFriendRequestsCount;
+  final int pendingDuelsCount;
+
+  const DrawerList({
+    super.key,
+    this.pendingFriendRequestsCount = 0,
+    this.pendingDuelsCount = 0,
+  });
 
   @override
   State<DrawerList> createState() => _DrawerListState();
@@ -114,6 +133,10 @@ class _DrawerListState extends State<DrawerList> {
         svgPath: 'assets/svg/home/nav_leaderboard_badge.svg',
         title: strings.drawerTopTenRank,
         accentColor: const Color(0xFFF59E0B),
+        primaryBadgeCount: widget.pendingFriendRequestsCount,
+        primaryBadgeColor: colors.danger,
+        secondaryBadgeCount: widget.pendingDuelsCount,
+        secondaryBadgeColor: AppColors.duelPink,
       ),
     ];
 
@@ -218,7 +241,29 @@ class _DrawerListState extends State<DrawerList> {
       accentColor: item.accentColor,
       trailing: item.isAiFeature
           ? _AiPillBadge(color: item.accentColor)
-          : null,
+          : ((item.primaryBadgeCount > 0 || item.secondaryBadgeCount > 0)
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (item.primaryBadgeCount > 0)
+                        _DrawerCountBadge(
+                          key: const ValueKey('drawer_badge_friend_requests'),
+                          count: item.primaryBadgeCount,
+                          color:
+                              item.primaryBadgeColor ?? context.appColors.danger,
+                        ),
+                      if (item.primaryBadgeCount > 0 &&
+                          item.secondaryBadgeCount > 0)
+                        const SizedBox(width: 4),
+                      if (item.secondaryBadgeCount > 0)
+                        _DrawerCountBadge(
+                          key: const ValueKey('drawer_badge_duels'),
+                          count: item.secondaryBadgeCount,
+                          color: item.secondaryBadgeColor ?? AppColors.duelPink,
+                        ),
+                    ],
+                  )
+                : null),
       onTap: () => _navigateTo(
         item.route,
         guardWithAi: item.guardWithAi,
@@ -234,6 +279,10 @@ class _DrawerItemConfig {
   final Color accentColor;
   final bool guardWithAi;
   final bool isAiFeature;
+  final int primaryBadgeCount;
+  final Color? primaryBadgeColor;
+  final int secondaryBadgeCount;
+  final Color? secondaryBadgeColor;
 
   const _DrawerItemConfig({
     required this.route,
@@ -242,6 +291,10 @@ class _DrawerItemConfig {
     required this.accentColor,
     this.guardWithAi = false,
     this.isAiFeature = false,
+    this.primaryBadgeCount = 0,
+    this.primaryBadgeColor,
+    this.secondaryBadgeCount = 0,
+    this.secondaryBadgeColor,
   });
 }
 
@@ -420,6 +473,40 @@ class _AiPillBadge extends StatelessWidget {
           fontWeight: FontWeight.w800,
           letterSpacing: 0.4,
           color: color,
+        ),
+      ),
+    );
+  }
+}
+
+class _DrawerCountBadge extends StatelessWidget {
+  final int count;
+  final Color color;
+
+  const _DrawerCountBadge({
+    super.key,
+    required this.count,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final label = count > 9 ? '9+' : '$count';
+    return Container(
+      constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 10.5,
+          height: 1.0,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
         ),
       ),
     );

@@ -177,10 +177,27 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.leaderboard,
           name: AppRoutes.leaderboard,
-          pageBuilder: (context, state) => _buildPageWithTransition(
-            state: state,
-            child: const LeaderboardPage(),
-          ),
+          pageBuilder: (context, state) {
+            final tabParam = state.uri.queryParameters['tab'];
+            final int? initialTab =
+                tabParam == 'rivals' ? 3 : int.tryParse(tabParam ?? '');
+            final openRequests =
+                state.uri.queryParameters['openRequests'] == '1' ||
+                state.uri.queryParameters['openRequests'] == 'true';
+            final scrollToDuels =
+                state.uri.queryParameters['scrollTo'] == 'duels';
+            final highlightDuelId = state.uri.queryParameters['duelId'];
+
+            return _buildPageWithTransition(
+              state: state,
+              child: LeaderboardPage(
+                initialTab: initialTab,
+                openFriendRequestsOnStart: openRequests,
+                scrollToDuelsOnStart: scrollToDuels,
+                highlightDuelId: highlightDuelId,
+              ),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.streak,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,16 +20,30 @@ import '../../domain/entities/rival_duel_entity.dart';
 import '../../domain/entities/user_profile_entity.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/duels_section_card.dart';
+import '../widgets/friend_requests_sheet.dart';
 import '../widgets/leaderboard/arena_hero_card.dart';
 import '../widgets/leaderboard/arena_motivators_card.dart';
 import '../widgets/leaderboard_section_card.dart';
 import '../widgets/league_progress_card.dart';
+import '../widgets/dialogs/add_rival_dialog.dart';
 import '../widgets/profile_celebration_helper.dart';
 import '../widgets/profile_customization_sheet.dart';
 import '../widgets/share_profile_card_dialog.dart';
+import '../widgets/social_alert_helper.dart';
 
 class LeaderboardPage extends ConsumerStatefulWidget {
-  const LeaderboardPage({super.key});
+  final int? initialTab;
+  final bool openFriendRequestsOnStart;
+  final bool scrollToDuelsOnStart;
+  final String? highlightDuelId;
+
+  const LeaderboardPage({
+    super.key,
+    this.initialTab,
+    this.openFriendRequestsOnStart = false,
+    this.scrollToDuelsOnStart = false,
+    this.highlightDuelId,
+  });
 
   @override
   ConsumerState<LeaderboardPage> createState() => _LeaderboardPageState();
@@ -39,7 +54,11 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
   late final AnimationController _animationController;
   final FocusNode _focusNode = FocusNode();
   final ClickThrottler _actionThrottler = ClickThrottler();
+  final GlobalKey _duelsSectionKey = GlobalKey();
   bool _hasPlayedEntrance = false;
+  bool _didHandleInitialAction = false;
+  String? _activeHighlightedDuelId;
+  Timer? _highlightClearTimer;
 
   @override
   void initState() {
@@ -52,10 +71,90 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
 
   @override
   void dispose() {
+    _highlightClearTimer?.cancel();
     _actionThrottler.dispose();
     _animationController.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _handleInitialActionIfNeeded(ProfileBundleEntity bundle) {
+    if (_didHandleInitialAction) return;
+    final hasAction =
+        widget.initialTab != null ||
+        widget.openFriendRequestsOnStart ||
+        widget.scrollToDuelsOnStart;
+    if (!hasAction) {
+      _didHandleInitialAction = true;
+      return;
+    }
+    _didHandleInitialAction = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final notifier = ref.read(profileNotifierProvider.notifier);
+
+      if (widget.initialTab != null) {
+        notifier.selectLeaderboardTab(widget.initialTab!.clamp(0, 3));
+      }
+
+      if (widget.openFriendRequestsOnStart && !bundle.profile.isGuest) {
+        notifier.selectLeaderboardTab(3);
+        final currentBundle =
+            ref.read(profileNotifierProvider).value?.bundle ?? bundle;
+        final currentFriends = currentBundle.rivalsLeaderboard
+            .where((e) => !e.isCurrentUser)
+            .toList();
+        unawaited(
+          FriendRequestsSheet.show(
+            context,
+            friends: currentFriends,
+            requests: currentBundle.friendRequests,
+            currentUid: currentBundle.profile.uid,
+            initialTab: 1,
+            onRespond: (reqId, accept) => notifier.respondToFriendRequest(
+              requestId: reqId,
+              accept: accept,
+            ),
+            onCancel: (reqId) => notifier.cancelFriendRequest(reqId),
+            onRemoveFriend: (uid) => notifier.removeRival(uid),
+            onAddFriendTap: () {
+              Navigator.of(context).pop();
+              unawaited(
+                AddRivalDialog.show(
+                  context,
+                  onAdd: (code) => notifier.sendFriendRequestWithError(code),
+                ),
+              );
+            },
+          ),
+        );
+      } else if (widget.scrollToDuelsOnStart) {
+        if (widget.highlightDuelId != null &&
+            widget.highlightDuelId!.isNotEmpty) {
+          setState(() => _activeHighlightedDuelId = widget.highlightDuelId);
+          _highlightClearTimer?.cancel();
+          _highlightClearTimer = Timer(const Duration(seconds: 2), () {
+            if (mounted) {
+              setState(() => _activeHighlightedDuelId = null);
+            }
+          });
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final duelsContext = _duelsSectionKey.currentContext;
+          if (duelsContext != null) {
+            unawaited(
+              Scrollable.ensureVisible(
+                duelsContext,
+                duration: const Duration(milliseconds: 420),
+                curve: Curves.easeOutCubic,
+                alignment: 0.15,
+              ),
+            );
+          }
+        });
+      }
+    });
   }
 
   void _triggerEntranceOnce() {
@@ -86,6 +185,7 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
     final l10n = S.of(context);
 
     ProfileCelebrationHelper.attach(ref, context);
+    SocialAlertHelper.attach(ref, context);
 
     ref.listen<Failure?>(
       profileNotifierProvider.select((s) => s.value?.activeFailure),
@@ -132,6 +232,10 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
 
     if (hasBundle) {
       _triggerEntranceOnce();
+      final currentBundle = ref.read(profileNotifierProvider).value?.bundle;
+      if (currentBundle != null) {
+        _handleInitialActionIfNeeded(currentBundle);
+      }
     }
 
     return KeyboardListener(
@@ -197,6 +301,8 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
                           children: [
                             _LeaderboardHeaderSlots(
                               animationController: _animationController,
+                              duelsSectionKey: _duelsSectionKey,
+                              highlightedDuelId: _activeHighlightedDuelId,
                             ),
                             const SizedBox(height: 16),
                             _LeaderboardCardSlot(
@@ -220,8 +326,14 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage>
 
 class _LeaderboardHeaderSlots extends ConsumerWidget {
   final AnimationController animationController;
+  final GlobalKey duelsSectionKey;
+  final String? highlightedDuelId;
 
-  const _LeaderboardHeaderSlots({required this.animationController});
+  const _LeaderboardHeaderSlots({
+    required this.animationController,
+    required this.duelsSectionKey,
+    this.highlightedDuelId,
+  });
 
   Future<void> _openCustomize(
     BuildContext context,
@@ -349,8 +461,10 @@ class _LeaderboardHeaderSlots extends ConsumerWidget {
             animationController: animationController,
             index: 3,
             child: DuelsSectionCard(
+              key: duelsSectionKey,
               duels: duels,
               currentUid: profile.uid,
+              highlightedDuelId: highlightedDuelId,
               onRespondDuel: (duelId, accept) => ref
                   .read(profileNotifierProvider.notifier)
                   .respondToDuel(duelId: duelId, accept: accept),

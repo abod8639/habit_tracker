@@ -3,6 +3,39 @@ import '../../domain/entities/leaderboard_entry_entity.dart';
 import '../../domain/entities/league_tier.dart';
 import '../../domain/entities/profile_bundle_entity.dart';
 
+enum SocialAlertKind {
+  friendRequestIncoming,
+  duelInviteIncoming,
+  duelAccepted,
+  duelDeclined,
+  duelOvertaken,
+}
+
+class SocialAlertEvent {
+  final SocialAlertKind kind;
+  final String entityId;
+  final String peerName;
+  final String? peerCode;
+  final String? peerPhotoUrl;
+  final int? xpGap;
+  final DateTime timestamp;
+
+  const SocialAlertEvent({
+    required this.kind,
+    required this.entityId,
+    required this.peerName,
+    this.peerCode,
+    this.peerPhotoUrl,
+    this.xpGap,
+    required this.timestamp,
+  });
+
+  bool get isFriendRequest => kind == SocialAlertKind.friendRequestIncoming;
+  bool get isDuelEvent => !isFriendRequest;
+
+  String get dedupKey => '${kind.name}_$entityId';
+}
+
 class ProfileCelebrationEvent {
   final int xpGained;
   final int totalXp;
@@ -50,6 +83,7 @@ class ProfileState {
   final bool isMutating;
   final Failure? activeFailure;
   final ProfileCelebrationEvent? pendingCelebration;
+  final SocialAlertEvent? pendingSocialAlert;
 
   const ProfileState({
     this.bundle,
@@ -58,7 +92,26 @@ class ProfileState {
     this.isMutating = false,
     this.activeFailure,
     this.pendingCelebration,
+    this.pendingSocialAlert,
   });
+
+  int get pendingIncomingFriendRequestsCount {
+    final currentBundle = bundle;
+    if (currentBundle == null) return 0;
+    final myUid = currentBundle.profile.uid;
+    return currentBundle.friendRequests
+        .where((r) => r.isIncomingFor(myUid))
+        .length;
+  }
+
+  int get pendingIncomingDuelsCount {
+    final currentBundle = bundle;
+    if (currentBundle == null) return 0;
+    final myUid = currentBundle.profile.uid;
+    return currentBundle.duels
+        .where((d) => d.duel.isIncomingFor(myUid))
+        .length;
+  }
 
   bool get hasError => activeFailure != null;
 
@@ -118,6 +171,8 @@ class ProfileState {
     bool clearFailure = false,
     ProfileCelebrationEvent? pendingCelebration,
     bool clearCelebration = false,
+    SocialAlertEvent? pendingSocialAlert,
+    bool clearSocialAlert = false,
   }) {
     return ProfileState(
       bundle: bundle ?? this.bundle,
@@ -131,6 +186,9 @@ class ProfileState {
       pendingCelebration: clearCelebration
           ? null
           : (pendingCelebration ?? this.pendingCelebration),
+      pendingSocialAlert: clearSocialAlert
+          ? null
+          : (pendingSocialAlert ?? this.pendingSocialAlert),
     );
   }
 }

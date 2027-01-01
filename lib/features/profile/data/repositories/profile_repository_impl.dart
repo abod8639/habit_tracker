@@ -856,4 +856,67 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<Either<Failure, ProfileBundleEntity>> cancelFriendRequest(
     String requestId,
   ) => _socialDelegate.cancelFriendRequest(requestId);
+
+  @override
+  Stream<List<FriendRequestEntity>> watchIncomingFriendRequests(String uid) {
+    return remoteDataSource
+        .watchIncomingFriendRequests(uid: uid)
+        .map((models) => models.map((m) => m.toEntity()).toList());
+  }
+
+  @override
+  Stream<List<DuelEntity>> watchDuelsForUser({
+    required String uid,
+    required String weekKey,
+  }) {
+    return remoteDataSource
+        .watchDuelsForUser(uid: uid, weekKey: weekKey)
+        .map((models) => models.map((m) => m.toEntity()).toList());
+  }
+
+  @override
+  Stream<LeaderboardEntryEntity?> watchPublicProfile({
+    required String uid,
+    required String weekKey,
+    String? currentUid,
+  }) {
+    return remoteDataSource
+        .watchPublicProfile(
+          uid: uid,
+          weekKey: weekKey,
+          currentUid: currentUid,
+        )
+        .map((model) => model?.toEntity());
+  }
+
+  @override
+  SocialAlertSnapshot getSocialAlertSnapshot(String uid) {
+    final data = localDataSource.getSocialAlertState(uid);
+    return SocialAlertSnapshot(
+      friendRequestsInitialized: data.friendRequestsInitialized,
+      duelsInitialized: data.duelsInitialized,
+      weekKey: data.weekKey,
+      seenFriendRequestIds: data.seenFriendRequestIds,
+      seenDuelStatuses: data.seenDuelStatuses,
+      duelOpponentLeadingState: data.duelOpponentLeadingState,
+    );
+  }
+
+  @override
+  Future<void> saveSocialAlertSnapshot(
+    String uid,
+    SocialAlertSnapshot snapshot,
+  ) {
+    return localDataSource.saveSocialAlertState(
+      uid,
+      SocialAlertStateData(
+        friendRequestsInitialized: snapshot.friendRequestsInitialized,
+        duelsInitialized: snapshot.duelsInitialized,
+        weekKey: snapshot.weekKey,
+        seenFriendRequestIds: snapshot.seenFriendRequestIds,
+        seenDuelStatuses: snapshot.seenDuelStatuses,
+        duelOpponentLeadingState: snapshot.duelOpponentLeadingState,
+      ),
+    );
+  }
 }

@@ -164,6 +164,18 @@ class NotificationService {
           playSound: true,
         ),
       );
+
+      await androidPlugin.createNotificationChannel(
+        const fln.AndroidNotificationChannel(
+          'social_channel',
+          'Social & Challenges',
+          description:
+              'Notifications for friend requests and 1v1 duel updates',
+          importance: fln.Importance.max,
+          enableVibration: true,
+          playSound: true,
+        ),
+      );
     }
 
     _isInitialized = true;
@@ -361,6 +373,25 @@ class NotificationService {
     );
   }
 
+  /// Displays a localized social notification (friend request or 1v1 duel event)
+  /// on the dedicated `social_channel` using a stable, non-colliding ID.
+  Future<void> showSocialNotification({
+    required String dedupKey,
+    required String title,
+    required String body,
+    required Map<String, dynamic> payloadData,
+  }) async {
+    final int notificationId = 100000 + (dedupKey.hashCode & 0x7fffffff) % 100000;
+    await showNotification(
+      id: notificationId,
+      title: title,
+      body: body,
+      channelId: 'social_channel',
+      channelName: 'Social & Challenges',
+      payload: jsonEncode(payloadData),
+    );
+  }
+
   Future<void> _ensureTimezoneInitialized() async {
     if (tz.local.name == 'UTC' || tz.local.name == 'Etc/UTC') {
       try {
@@ -499,6 +530,17 @@ class NotificationService {
           return explicitRoute;
         }
         final type = decoded['type']?.toString();
+        if (type == 'friend_request') {
+          return '${AppRoutes.leaderboard}?tab=rivals&openRequests=1';
+        }
+        if (type == 'duel') {
+          final duelId = decoded['duelId']?.toString();
+          if (duelId != null && duelId.trim().isNotEmpty) {
+            final encoded = Uri.encodeQueryComponent(duelId.trim());
+            return '${AppRoutes.leaderboard}?scrollTo=duels&duelId=$encoded';
+          }
+          return '${AppRoutes.leaderboard}?scrollTo=duels';
+        }
         if (type == 'streak') {
           return AppRoutes.streak;
         }
@@ -516,13 +558,14 @@ class NotificationService {
   }
 
   bool _isSupportedRoute(String route) {
-    return route == AppRoutes.home ||
-        route == AppRoutes.streak ||
-        route == AppRoutes.stats ||
-        route == AppRoutes.settings ||
-        route == AppRoutes.profile ||
-        route == AppRoutes.aiCoach ||
-        route == AppRoutes.leaderboard;
+    final path = Uri.tryParse(route)?.path ?? route;
+    return path == AppRoutes.home ||
+        path == AppRoutes.streak ||
+        path == AppRoutes.stats ||
+        path == AppRoutes.settings ||
+        path == AppRoutes.profile ||
+        path == AppRoutes.aiCoach ||
+        path == AppRoutes.leaderboard;
   }
 
   Future<void> scheduleDailyNotification({

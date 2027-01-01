@@ -111,6 +111,21 @@ abstract class ProfileRemoteDataSource {
   });
 
   Future<void> cancelFriendRequest({required String requestId});
+
+  Stream<List<FriendRequestModel>> watchIncomingFriendRequests({
+    required String uid,
+  });
+
+  Stream<List<DuelModel>> watchDuelsForUser({
+    required String uid,
+    required String weekKey,
+  });
+
+  Stream<LeaderboardEntryModel?> watchPublicProfile({
+    required String uid,
+    required String weekKey,
+    String? currentUid,
+  });
 }
 
 class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
@@ -845,5 +860,90 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         .doc(requestId)
         .delete()
         .timeout(remoteTimeout);
+  }
+
+  @override
+  Stream<List<FriendRequestModel>> watchIncomingFriendRequests({
+    required String uid,
+  }) {
+    if (uid.isEmpty || uid == 'guest') {
+      return const Stream.empty();
+    }
+    return _friendRequestsCollection
+        .where('targetUid', isEqualTo: uid)
+        .where('status', isEqualTo: 'pending')
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => FriendRequestModel.fromMap(doc.data(), docId: doc.id))
+              .toList(),
+        )
+        .handleError((Object e, StackTrace stack) {
+          AppLogger.warning(
+            'Incoming friend requests stream error: $e',
+            tag: 'ProfileRemoteDataSource',
+            error: e,
+            stackTrace: stack,
+          );
+        });
+  }
+
+  @override
+  Stream<List<DuelModel>> watchDuelsForUser({
+    required String uid,
+    required String weekKey,
+  }) {
+    if (uid.isEmpty || uid == 'guest' || weekKey.isEmpty) {
+      return const Stream.empty();
+    }
+    return _duelsCollection
+        .where('participants', arrayContains: uid)
+        .where('weekKey', isEqualTo: weekKey)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => DuelModel.fromMap(doc.data(), docId: doc.id))
+              .toList(),
+        )
+        .handleError((Object e, StackTrace stack) {
+          AppLogger.warning(
+            'Duels stream error: $e',
+            tag: 'ProfileRemoteDataSource',
+            error: e,
+            stackTrace: stack,
+          );
+        });
+  }
+
+  @override
+  Stream<LeaderboardEntryModel?> watchPublicProfile({
+    required String uid,
+    required String weekKey,
+    String? currentUid,
+  }) {
+    if (uid.isEmpty || uid == 'guest') {
+      return const Stream.empty();
+    }
+    return _profilesCollection
+        .doc(uid)
+        .snapshots()
+        .map((doc) {
+          final data = doc.data();
+          if (!doc.exists || data == null) return null;
+          return LeaderboardEntryModel.fromMap(
+            data,
+            docId: doc.id,
+            currentUid: currentUid,
+            currentWeekKey: weekKey,
+          );
+        })
+        .handleError((Object e, StackTrace stack) {
+          AppLogger.warning(
+            'Public profile stream error for $uid: $e',
+            tag: 'ProfileRemoteDataSource',
+            error: e,
+            stackTrace: stack,
+          );
+        });
   }
 }

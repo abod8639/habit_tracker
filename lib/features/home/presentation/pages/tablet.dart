@@ -14,7 +14,9 @@ import 'package:habit_tracker/features/home/presentation/widget/habit_list_skele
 import 'package:habit_tracker/features/home/presentation/widget/monthly_summary.dart';
 import 'package:habit_tracker/features/home/presentation/widget/my_fab.dart';
 import 'package:habit_tracker/features/home/presentation/widget/no_habits_yet.dart';
+import 'package:habit_tracker/features/profile/presentation/providers/profile_providers.dart';
 import 'package:habit_tracker/features/profile/presentation/widgets/profile_celebration_helper.dart';
+import 'package:habit_tracker/features/profile/presentation/widgets/social_alert_helper.dart';
 
 class Tablet extends ConsumerWidget {
   const Tablet({super.key});
@@ -22,6 +24,7 @@ class Tablet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ProfileCelebrationHelper.attach(ref, context);
+    SocialAlertHelper.attach(ref, context);
 
     // Listen for failures and show floating SnackBar with retry
     ref.listen<Failure?>(
@@ -48,10 +51,23 @@ class Tablet extends ConsumerWidget {
       },
     );
 
+    final pendingFriendRequestsCount = ref.watch(
+      profileNotifierProvider.select(
+        (s) => s.value?.pendingIncomingFriendRequestsCount ?? 0,
+      ),
+    );
+    final pendingDuelsCount = ref.watch(
+      profileNotifierProvider.select(
+        (s) => s.value?.pendingIncomingDuelsCount ?? 0,
+      ),
+    );
     final asyncHabit = ref.watch(asyncHabitProvider);
 
     return Scaffold(
-      drawer: const MyDrawer(),
+      drawer: MyDrawer(
+        pendingFriendRequestsCount: pendingFriendRequestsCount,
+        pendingDuelsCount: pendingDuelsCount,
+      ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: Hero(
