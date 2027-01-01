@@ -5422,6 +5422,116 @@ class S {
       args: [steps],
     );
   }
+
+  /// `New Friend Request`
+  String get friendRequestNotifTitle {
+    return Intl.message(
+      'New Friend Request',
+      name: 'friendRequestNotifTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{name} sent you a friend request`
+  String friendRequestNotifBody(String name) {
+    return Intl.message(
+      '$name sent you a friend request',
+      name: 'friendRequestNotifBody',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `View`
+  String get friendRequestNotifViewAction {
+    return Intl.message(
+      'View',
+      name: 'friendRequestNotifViewAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New 1v1 Duel!`
+  String get duelInviteNotifTitle {
+    return Intl.message(
+      'New 1v1 Duel!',
+      name: 'duelInviteNotifTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{name} challenged you to a weekly duel`
+  String duelInviteNotifBody(String name) {
+    return Intl.message(
+      '$name challenged you to a weekly duel',
+      name: 'duelInviteNotifBody',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Duel Accepted!`
+  String get duelAcceptedNotifTitle {
+    return Intl.message(
+      'Duel Accepted!',
+      name: 'duelAcceptedNotifTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{name} accepted your weekly duel!`
+  String duelAcceptedNotifBody(String name) {
+    return Intl.message(
+      '$name accepted your weekly duel!',
+      name: 'duelAcceptedNotifBody',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Duel Declined`
+  String get duelDeclinedNotifTitle {
+    return Intl.message(
+      'Duel Declined',
+      name: 'duelDeclinedNotifTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{name} declined your weekly duel`
+  String duelDeclinedNotifBody(String name) {
+    return Intl.message(
+      '$name declined your weekly duel',
+      name: 'duelDeclinedNotifBody',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `{name} Took the Lead!`
+  String duelOvertakenNotifTitle(String name) {
+    return Intl.message(
+      '$name Took the Lead!',
+      name: 'duelOvertakenNotifTitle',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Ahead by {xp} XP — reclaim your lead!`
+  String duelOvertakenNotifBody(int xp) {
+    return Intl.message(
+      'Ahead by $xp XP — reclaim your lead!',
+      name: 'duelOvertakenNotifBody',
+      desc: '',
+      args: [xp],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

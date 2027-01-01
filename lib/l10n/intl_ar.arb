@@ -1008,5 +1008,58 @@
         "type": "int"
       }
     }
+  },
+  "friendRequestNotifTitle": "طلب صداقة جديد",
+  "friendRequestNotifBody": "أرسل لك {name} طلب صداقة",
+  "@friendRequestNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendRequestNotifViewAction": "عرض",
+  "duelInviteNotifTitle": "تحدي 1v1 جديد!",
+  "duelInviteNotifBody": "تحداك {name} في مبارزة أسبوعية",
+  "@duelInviteNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duelAcceptedNotifTitle": "تم قبول التحدي!",
+  "duelAcceptedNotifBody": "قبل {name} تحديك الأسبوعي، ابدأ الآن!",
+  "@duelAcceptedNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duelDeclinedNotifTitle": "تم رفض التحدي",
+  "duelDeclinedNotifBody": "رفض {name} تحديك الأسبوعي",
+  "@duelDeclinedNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duelOvertakenNotifTitle": "تجاوزك {name} في التحدي!",
+  "@duelOvertakenNotifTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duelOvertakenNotifBody": "يتقدم عليك بفارق {xp} XP — استعد الصدارة!",
+  "@duelOvertakenNotifBody": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -57,70 +57,82 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m16(count) =>
       "هل أنت متأكد من حذف ${count} عادة؟ لا يمكن التراجع عن هذا الإجراء.";
 
-  static String m17(xp) => "متقدم بفارق ${xp} XP";
+  static String m17(name) => "قبل ${name} تحديك الأسبوعي، ابدأ الآن!";
 
-  static String m18(xp) => "متأخر بفارق ${xp} XP";
+  static String m18(name) => "رفض ${name} تحديك الأسبوعي";
 
-  static String m19(message) => "فشل مسح البيانات: ${message}";
+  static String m19(name) => "تحداك ${name} في مبارزة أسبوعية";
 
-  static String m20(count) => "تم توليد ${count} عادات مخصصة لك";
+  static String m20(xp) => "متقدم بفارق ${xp} XP";
 
-  static String m21(hours) => "منذ ${hours} ساعة";
+  static String m21(xp) => "يتقدم عليك بفارق ${xp} XP — استعد الصدارة!";
 
-  static String m22(time) => "وقت الجهاز: ${time}";
+  static String m22(name) => "تجاوزك ${name} في التحدي!";
 
-  static String m23(count) => "${count} محدد";
+  static String m23(xp) => "متأخر بفارق ${xp} XP";
 
-  static String m24(level, percent) => "المستوى ${level} • ${percent}%";
+  static String m24(message) => "فشل مسح البيانات: ${message}";
 
-  static String m25(percent) => "${percent}% من المتصدر";
+  static String m25(name) => "أرسل لك ${name} طلب صداقة";
 
-  static String m26(time) => "ينتهي خلال ${time}";
+  static String m26(count) => "تم توليد ${count} عادات مخصصة لك";
 
-  static String m27(xp, name, rank) =>
+  static String m27(hours) => "منذ ${hours} ساعة";
+
+  static String m28(time) => "وقت الجهاز: ${time}";
+
+  static String m29(count) => "${count} محدد";
+
+  static String m30(level, percent) => "المستوى ${level} • ${percent}%";
+
+  static String m31(percent) => "${percent}% من المتصدر";
+
+  static String m32(time) => "ينتهي خلال ${time}";
+
+  static String m33(xp, name, rank) =>
       "تحتاج ${xp} XP لتجاوز ${name} والوصول للمركز #${rank}";
 
-  static String m28(xp, league) => "تبقى ${xp} XP للوصول إلى ${league}";
+  static String m34(xp, league) => "تبقى ${xp} XP للوصول إلى ${league}";
 
-  static String m29(minutes) => "منذ ${minutes} دقيقة";
+  static String m35(minutes) => "منذ ${minutes} دقيقة";
 
-  static String m30(count) => "+${count} عادات أخرى...";
+  static String m36(count) => "+${count} عادات أخرى...";
 
-  static String m31(count) => "تمت إضافة ${count} عادات إلى متتبعك بنجاح.";
+  static String m37(count) => "تمت إضافة ${count} عادات إلى متتبعك بنجاح.";
 
-  static String m32(badge) => "تم فتح وسام جديد: ${badge}";
+  static String m38(badge) => "تم فتح وسام جديد: ${badge}";
 
-  static String m33(unlocked, total) => "مفتوح ${unlocked} / ${total}";
+  static String m39(unlocked, total) => "مفتوح ${unlocked} / ${total}";
 
-  static String m34(badge) => "وسام: ${badge}";
+  static String m40(badge) => "وسام: ${badge}";
 
-  static String m35(level) => "م ${level}";
+  static String m41(level) => "م ${level}";
 
-  static String m36(count) => "أكمل ${count} مهام أسبوعية";
+  static String m42(count) => "أكمل ${count} مهام أسبوعية";
 
-  static String m37(frame) => "حصلت على إطار ${frame} — اضغط للتخصيص!";
+  static String m43(frame) => "حصلت على إطار ${frame} — اضغط للتخصيص!";
 
-  static String m38(code) => "الكود: ${code}";
+  static String m44(code) => "الكود: ${code}";
 
-  static String m39(league) => "أداؤك الأسبوعي صعد بك إلى ${league}";
+  static String m45(league) => "أداؤك الأسبوعي صعد بك إلى ${league}";
 
-  static String m40(league) => "ترقية إلى ${league}!";
+  static String m46(league) => "ترقية إلى ${league}!";
 
-  static String m41(level) => "المستوى ${level}";
+  static String m47(level) => "المستوى ${level}";
 
-  static String m42(level) => "ترقية مستوى! وصلت إلى المستوى ${level}";
+  static String m48(level) => "ترقية مستوى! وصلت إلى المستوى ${level}";
 
-  static String m43(requirement) => "شرط الفتح: ${requirement}";
+  static String m49(requirement) => "شرط الفتح: ${requirement}";
 
-  static String m44(days) => "رقم قياسي جديد: ${days} يوم!";
+  static String m50(days) => "رقم قياسي جديد: ${days} يوم!";
 
-  static String m45(count) => "الأوسمة المثبتة (${count}/3)";
+  static String m51(count) => "الأوسمة المثبتة (${count}/3)";
 
-  static String m46(rank) => "تقدمت للمركز #${rank}!";
+  static String m52(rank) => "تقدمت للمركز #${rank}!";
 
-  static String m47(code) => "\n🤝 كود الصديق للمنافسة: ${code}";
+  static String m53(code) => "\n🤝 كود الصديق للمنافسة: ${code}";
 
-  static String m48(
+  static String m54(
     name,
     title,
     league,
@@ -132,37 +144,37 @@ class MessageLookup extends MessageLookupByLibrary {
   ) =>
       "🏆 ${name} — ${title}\n🎖️ ${league} • ${level}\n⚡ ${weeklyXp} XP أسبوعياً | ${totalXp} XP إجمالي\n🔥 السلسلة الحالية: ${currentStreak} يوم (الأفضل: ${bestStreak})";
 
-  static String m49(xp) => "+${xp} XP";
+  static String m55(xp) => "+${xp} XP";
 
-  static String m50(current, target) => "${current} / ${target} نقطة";
+  static String m56(current, target) => "${current} / ${target} نقطة";
 
-  static String m51(level, total) => "المستوى ${level} • ${total} نقطة";
+  static String m57(level, total) => "المستوى ${level} • ${total} نقطة";
 
-  static String m52(xp) => "+${xp} XP";
+  static String m58(xp) => "+${xp} XP";
 
-  static String m53(time) => "تم ضبط التذكير في ${time}";
+  static String m59(time) => "تم ضبط التذكير في ${time}";
 
-  static String m54(current, total) => "خطوة ${current} من ${total}";
+  static String m60(current, total) => "خطوة ${current} من ${total}";
 
-  static String m55(streak) => "يوم ${streak}";
+  static String m61(streak) => "يوم ${streak}";
 
-  static String m56(days) => "${days}ي";
+  static String m62(days) => "${days}ي";
 
-  static String m57(current, target) => "${current}/${target} يوم";
+  static String m63(current, target) => "${current}/${target} يوم";
 
-  static String m58(unlocked, total) => "مفتوح ${unlocked} من ${total}";
+  static String m64(unlocked, total) => "مفتوح ${unlocked} من ${total}";
 
-  static String m59(count) =>
+  static String m65(count) =>
       "${Intl.plural(count, one: 'لا تزال لديك عادة واحدة متبقية اليوم، أنجزها الآن لتحافظ على سلسلتك.', two: 'لا تزال لديك عادتان متبقيتان اليوم، أنجزهما الآن لتحافظ على سلسلتك.', few: 'لا تزال لديك ${count} عادات متبقية اليوم، أنجزها الآن لتحافظ على سلسلتك.', many: 'لا تزال لديك ${count} عادة متبقية اليوم، أنجزها الآن لتحافظ على سلسلتك.', other: 'لا تزال لديك ${count} عادة متبقية اليوم، أنجزها الآن لتحافظ على سلسلتك.')}";
 
-  static String m60(name) =>
+  static String m66(name) =>
       "هل أنت متأكد من إلغاء الصداقة مع ${name}؟ لن تتمكن من رؤية تقدمه إذا كان حسابه خاصاً.";
 
-  static String m61(done, total) => "أنجزت ${done} / ${total}";
+  static String m67(done, total) => "أنجزت ${done} / ${total}";
 
-  static String m62(mult) => "مضاعف الاستمرارية (${mult}x)";
+  static String m68(mult) => "مضاعف الاستمرارية (${mult}x)";
 
-  static String m63(category) => "خطتك في ${category}";
+  static String m69(category) => "خطتك في ${category}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -603,12 +615,26 @@ class MessageLookup extends MessageLookupByLibrary {
       "ساحة المنافسة والترتيب",
     ),
     "duelAccept": MessageLookupByLibrary.simpleMessage("قبول"),
+    "duelAcceptedNotifBody": m17,
+    "duelAcceptedNotifTitle": MessageLookupByLibrary.simpleMessage(
+      "تم قبول التحدي!",
+    ),
     "duelChallengeButton": MessageLookupByLibrary.simpleMessage("تحدي 1v1"),
     "duelDecline": MessageLookupByLibrary.simpleMessage("رفض"),
+    "duelDeclinedNotifBody": m18,
+    "duelDeclinedNotifTitle": MessageLookupByLibrary.simpleMessage(
+      "تم رفض التحدي",
+    ),
     "duelIncomingInvite": MessageLookupByLibrary.simpleMessage(
       "تحداك في مبارزة أسبوعية!",
     ),
-    "duelLeadingStatus": m17,
+    "duelInviteNotifBody": m19,
+    "duelInviteNotifTitle": MessageLookupByLibrary.simpleMessage(
+      "تحدي 1v1 جديد!",
+    ),
+    "duelLeadingStatus": m20,
+    "duelOvertakenNotifBody": m21,
+    "duelOvertakenNotifTitle": m22,
     "duelSentSuccess": MessageLookupByLibrary.simpleMessage(
       "تم إرسال تحدي 1 ضد 1 الأسبوعي!",
     ),
@@ -616,7 +642,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "duelStatusDeclined": MessageLookupByLibrary.simpleMessage("مرفوض"),
     "duelStatusPending": MessageLookupByLibrary.simpleMessage("قيد الانتظار"),
     "duelTiedStatus": MessageLookupByLibrary.simpleMessage("تعادل!"),
-    "duelTrailingStatus": m18,
+    "duelTrailingStatus": m23,
     "duelsSectionTitle": MessageLookupByLibrary.simpleMessage(
       "تحديات 1 ضد 1 الأسبوعية",
     ),
@@ -632,7 +658,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "exportYourHabitData": MessageLookupByLibrary.simpleMessage(
       "تصدير بيانات العادات",
     ),
-    "failedToClearData": m19,
+    "failedToClearData": m24,
     "fastestModel": MessageLookupByLibrary.simpleMessage("الأسرع • الافتراضي"),
     "forgotPassword": MessageLookupByLibrary.simpleMessage("نسيت كلمة المرور؟"),
     "frameApexHorizon": MessageLookupByLibrary.simpleMessage("أفق التفوق"),
@@ -668,6 +694,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "friendRequestDeclinedSuccess": MessageLookupByLibrary.simpleMessage(
       "تم رفض دعوة الصداقة",
     ),
+    "friendRequestNotifBody": m25,
+    "friendRequestNotifTitle": MessageLookupByLibrary.simpleMessage(
+      "طلب صداقة جديد",
+    ),
+    "friendRequestNotifViewAction": MessageLookupByLibrary.simpleMessage("عرض"),
     "friendRequestPendingBadge": MessageLookupByLibrary.simpleMessage("معلق"),
     "friendRequestSend": MessageLookupByLibrary.simpleMessage(
       "إرسال طلب صداقة",
@@ -724,9 +755,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "habitNameTooLong": MessageLookupByLibrary.simpleMessage(
       "لا يمكن أن يتجاوز اسم العادة 100 حرف",
     ),
-    "habitsGeneratedCount": m20,
+    "habitsGeneratedCount": m26,
     "hambitstate": MessageLookupByLibrary.simpleMessage("حالة العادة"),
-    "hoursAgo": m21,
+    "hoursAgo": m27,
     "importPreviouslyExportedData": MessageLookupByLibrary.simpleMessage(
       "استيراد بيانات محفوظة مسبقاً",
     ),
@@ -740,26 +771,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidTimeDesc": MessageLookupByLibrary.simpleMessage(
       "تم اكتشاف عدم تطابق أو تلاعب في تاريخ أو وقت جهازك. لضمان دقة العادات والإحصائيات، يرجى تفعيل ضبط التاريخ والوقت تلقائياً من إعدادات الهاتف ثم إعادة المحاولة.",
     ),
-    "invalidTimeDeviceTime": m22,
+    "invalidTimeDeviceTime": m28,
     "invalidTimeStillIncorrect": MessageLookupByLibrary.simpleMessage(
       "التاريخ والوقت لا يزالان غير متطابقين، يرجى ضبطهما من الإعدادات.",
     ),
     "invalidTimeTitle": MessageLookupByLibrary.simpleMessage("الوقت غير صحيح"),
     "isEmpty": MessageLookupByLibrary.simpleMessage("لا توجد عادات مسجلة بعد"),
-    "itemsSelected": m23,
+    "itemsSelected": m29,
     "joinUs": MessageLookupByLibrary.simpleMessage("انضم إلينا"),
     "justAMoment": MessageLookupByLibrary.simpleMessage("لحظة واحدة"),
     "justNow": MessageLookupByLibrary.simpleMessage("الآن"),
     "lan": MessageLookupByLibrary.simpleMessage("اللغة"),
     "lastSync": MessageLookupByLibrary.simpleMessage("آخر مزامنة"),
-    "leaderboardLevelProgress": m24,
+    "leaderboardLevelProgress": m30,
     "leaderboardPageTitle": MessageLookupByLibrary.simpleMessage(
       "ساحة المنافسة والترتيب",
     ),
     "leaderboardPromotionZone": MessageLookupByLibrary.simpleMessage(
       "منطقة الترقية",
     ),
-    "leaderboardScoreProgress": m25,
+    "leaderboardScoreProgress": m31,
     "leaderboardTopTenBadge": MessageLookupByLibrary.simpleMessage("أفضل 10"),
     "leaderboardTopTenTitle": MessageLookupByLibrary.simpleMessage(
       "أفضل 10 مشاركين",
@@ -773,7 +804,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "leagueBronze": MessageLookupByLibrary.simpleMessage("الدوري البرونزي"),
     "leagueDiamond": MessageLookupByLibrary.simpleMessage("الدوري الماسي"),
-    "leagueEndsIn": m26,
+    "leagueEndsIn": m32,
     "leagueGold": MessageLookupByLibrary.simpleMessage("الدوري الذهبي"),
     "leagueLeadingFirst": MessageLookupByLibrary.simpleMessage(
       "أنت المتصدر #1! حافظ على الصدارة",
@@ -781,13 +812,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "leagueMaxReached": MessageLookupByLibrary.simpleMessage(
       "وصلت إلى أعلى دوري!",
     ),
-    "leagueNextRivalGap": m27,
+    "leagueNextRivalGap": m33,
     "leaguePlatinum": MessageLookupByLibrary.simpleMessage("الدوري البلاتيني"),
     "leagueSilver": MessageLookupByLibrary.simpleMessage("الدوري الفضي"),
     "leagueViewLeaderboardHint": MessageLookupByLibrary.simpleMessage(
       "الترتيب",
     ),
-    "leagueXpToNext": m28,
+    "leagueXpToNext": m34,
     "loadingHabits": MessageLookupByLibrary.simpleMessage(
       "جاري تحميل عاداتك...",
     ),
@@ -807,7 +838,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "logoutFromAccount": MessageLookupByLibrary.simpleMessage(
       "الخروج من حسابك",
     ),
-    "minutesAgo": m29,
+    "minutesAgo": m35,
     "modelResetSuccess": MessageLookupByLibrary.simpleMessage(
       "تمت استعادة الموديل الافتراضي",
     ),
@@ -815,7 +846,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "تم تحديث موديل الذكاء الاصطناعي بنجاح",
     ),
     "monthly": MessageLookupByLibrary.simpleMessage("تقدم الشهري"),
-    "moreHabitsCount": m30,
+    "moreHabitsCount": m36,
     "name": MessageLookupByLibrary.simpleMessage("الاسم"),
     "nameRequired": MessageLookupByLibrary.simpleMessage("يرجى إدخال الاسم"),
     "noHabitsDetected": MessageLookupByLibrary.simpleMessage(
@@ -854,7 +885,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pieChartIsEmpty": MessageLookupByLibrary.simpleMessage(
       "لا توجد عادات لعرضها",
     ),
-    "planActivatedDesc": m31,
+    "planActivatedDesc": m37,
     "planActivatedTitle": MessageLookupByLibrary.simpleMessage(
       "🎉 تم تفعيل الخطة!",
     ),
@@ -865,12 +896,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "يرجى الإجابة عن هذا السؤال للمتابعة.",
     ),
     "profileActiveDays": MessageLookupByLibrary.simpleMessage("أيام النشاط"),
-    "profileBadgeUnlockedBanner": m32,
+    "profileBadgeUnlockedBanner": m38,
     "profileBadges": MessageLookupByLibrary.simpleMessage("الأوسمة"),
     "profileBadgesTitle": MessageLookupByLibrary.simpleMessage(
       "الإنجازات والأوسمة",
     ),
-    "profileBadgesUnlockedCount": m33,
+    "profileBadgesUnlockedCount": m39,
     "profileBestStreak": MessageLookupByLibrary.simpleMessage("أفضل سلسلة"),
     "profileBioHint": MessageLookupByLibrary.simpleMessage(
       "اكتب شعارك التحفيزي (حتى 80 حرفاً)",
@@ -902,10 +933,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileFrameAutoLabel": MessageLookupByLibrary.simpleMessage(
       "تلقائي (الأعلى)",
     ),
-    "profileFrameRequiredBadge": m34,
-    "profileFrameRequiredLevel": m35,
-    "profileFrameRequiredQuests": m36,
-    "profileFrameUnlockedBanner": m37,
+    "profileFrameRequiredBadge": m40,
+    "profileFrameRequiredLevel": m41,
+    "profileFrameRequiredQuests": m42,
+    "profileFrameUnlockedBanner": m43,
     "profileFrameUnlockedTitle": MessageLookupByLibrary.simpleMessage(
       "تم فتح إطار جديد!",
     ),
@@ -922,7 +953,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileFriendCodeCopied": MessageLookupByLibrary.simpleMessage(
       "تم نسخ كود الصديق!",
     ),
-    "profileFriendCodeLabel": m38,
+    "profileFriendCodeLabel": m44,
     "profileGuestBannerDesc": MessageLookupByLibrary.simpleMessage(
       "سجل الدخول لمزامنة نقاطك والدخول في الترتيب التنافسي مع الآخرين.",
     ),
@@ -939,12 +970,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileLeaderboardTitle": MessageLookupByLibrary.simpleMessage(
       "لوحة المتصدرين",
     ),
-    "profileLeaguePromotedBanner": m39,
-    "profileLeaguePromotedTitle": m40,
-    "profileLevelLabel": m41,
-    "profileLevelUpBanner": m42,
+    "profileLeaguePromotedBanner": m45,
+    "profileLeaguePromotedTitle": m46,
+    "profileLevelLabel": m47,
+    "profileLevelUpBanner": m48,
     "profileLocalOnly": MessageLookupByLibrary.simpleMessage("وضع محلي"),
-    "profileLockedItemHint": m43,
+    "profileLockedItemHint": m49,
     "profileNameTooLong": MessageLookupByLibrary.simpleMessage(
       "يجب ألا يتجاوز الاسم 80 حرفاً",
     ),
@@ -954,14 +985,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileNewBestStreakBanner": MessageLookupByLibrary.simpleMessage(
       "حطمت رقمك القياسي — واصل الاشتعال",
     ),
-    "profileNewBestStreakTitle": m44,
+    "profileNewBestStreakTitle": m50,
     "profileOverviewTab": MessageLookupByLibrary.simpleMessage("نظرة عامة"),
     "profilePageTitle": MessageLookupByLibrary.simpleMessage("الملف الشخصي"),
     "profilePerfectDays": MessageLookupByLibrary.simpleMessage("أيام مثالية"),
     "profilePinBadgeHint": MessageLookupByLibrary.simpleMessage(
       "ثبّت حتى 3 أوسمة مفتوحة",
     ),
-    "profilePinnedBadgesTitle": m45,
+    "profilePinnedBadgesTitle": m51,
     "profilePrivacyPrivate": MessageLookupByLibrary.simpleMessage("حساب خاص"),
     "profilePrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "خصوصية الحساب",
@@ -982,7 +1013,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileRankImprovedBanner": MessageLookupByLibrary.simpleMessage(
       "تتقدم بثبات في الترتيب الأسبوعي",
     ),
-    "profileRankImprovedTitle": m46,
+    "profileRankImprovedTitle": m52,
     "profileShareCardTitle": MessageLookupByLibrary.simpleMessage(
       "بطاقة الإنجاز",
     ),
@@ -995,8 +1026,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileShareCopySummary": MessageLookupByLibrary.simpleMessage(
       "نسخ الملخص",
     ),
-    "profileShareSummaryFriendLine": m47,
-    "profileShareSummaryText": m48,
+    "profileShareSummaryFriendLine": m53,
+    "profileShareSummaryText": m54,
     "profileTabAllTime": MessageLookupByLibrary.simpleMessage("الإجمالي"),
     "profileTabMyLeague": MessageLookupByLibrary.simpleMessage("دوريي"),
     "profileTabRivals": MessageLookupByLibrary.simpleMessage("المنافسون"),
@@ -1007,11 +1038,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTotalXp": MessageLookupByLibrary.simpleMessage("إجمالي النقاط"),
     "profileViewButton": MessageLookupByLibrary.simpleMessage("عرض"),
     "profileWeeklyXp": MessageLookupByLibrary.simpleMessage("نقاط الأسبوع"),
-    "profileXpGainedTitle": m49,
-    "profileXpProgress": m50,
-    "profileXpTotalHint": m51,
+    "profileXpGainedTitle": m55,
+    "profileXpProgress": m56,
+    "profileXpTotalHint": m57,
     "profileYouLabel": MessageLookupByLibrary.simpleMessage("أنت"),
-    "questRewardXpLabel": m52,
+    "questRewardXpLabel": m58,
     "questWeeklyActiveDesc": MessageLookupByLibrary.simpleMessage(
       "أنجز عاداتك في 5 أيام هذا الأسبوع",
     ),
@@ -1058,7 +1089,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "reliableAlarmsActive": MessageLookupByLibrary.simpleMessage(
       "التنبيهات الدقيقة مفعلة بنجاح",
     ),
-    "reminderSetFor": m53,
+    "reminderSetFor": m59,
     "remindersEnabledBody": MessageLookupByLibrary.simpleMessage(
       "ستصلك إشعارات متابعة عاداتك اليومية.",
     ),
@@ -1165,7 +1196,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "إعادة الترتيب بالضغط المطول",
     ),
     "showcaseSkip": MessageLookupByLibrary.simpleMessage("تخطي"),
-    "showcaseStepIndicator": m54,
+    "showcaseStepIndicator": m60,
     "showcaseTutorial": MessageLookupByLibrary.simpleMessage(
       "دليل استخدام التطبيق",
     ),
@@ -1180,9 +1211,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "smartestModel": MessageLookupByLibrary.simpleMessage("ذكاء متقدم"),
     "somethingWentWrong": MessageLookupByLibrary.simpleMessage("حدث خطأ ما"),
     "streak": MessageLookupByLibrary.simpleMessage("الاستمرارية"),
-    "streakDay": m55,
-    "streakDayShort": m56,
-    "streakDaysProgress": m57,
+    "streakDay": m61,
+    "streakDayShort": m62,
+    "streakDaysProgress": m63,
     "streakMysteryDesc": MessageLookupByLibrary.simpleMessage(
       "حافظ على اشتعال شعلتك لتكشف سر هذا الشعار الكوني.",
     ),
@@ -1198,7 +1229,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "streakSectionTitle": MessageLookupByLibrary.simpleMessage(
       "سلسلة الالتزام",
     ),
-    "streakUnlockedCount": m58,
+    "streakUnlockedCount": m64,
     "streakViewAll": MessageLookupByLibrary.simpleMessage("عرض الكل"),
     "streakWarning10PmBody": MessageLookupByLibrary.simpleMessage(
       "تبقى ساعتان فقط على انتهاء اليوم! أنجز ما تبقى من عاداتك الآن ولا تدع سلسلتك تنقطع.",
@@ -1206,7 +1237,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "streakWarning10PmTitle": MessageLookupByLibrary.simpleMessage(
       "الفرصة الأخيرة قبل منتصف الليل",
     ),
-    "streakWarning9PmBody": m59,
+    "streakWarning9PmBody": m65,
     "streakWarning9PmDefaultBody": MessageLookupByLibrary.simpleMessage(
       "تفقد عاداتك المتبقية قبل نهاية اليوم للحفاظ على سلسلتك.",
     ),
@@ -1300,7 +1331,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "حدث خطأ غير متوقع.",
     ),
     "unfriendButton": MessageLookupByLibrary.simpleMessage("إلغاء الصداقة"),
-    "unfriendConfirmMessage": m60,
+    "unfriendConfirmMessage": m66,
     "unfriendConfirmTitle": MessageLookupByLibrary.simpleMessage(
       "تأكيد إلغاء الصداقة",
     ),
@@ -1312,7 +1343,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "weeklyQuestsAllRewardHint": MessageLookupByLibrary.simpleMessage(
       "أكمل المهام الست جميعها لفتح إطار انضباط الساعة!",
     ),
-    "weeklyQuestsProgress": m61,
+    "weeklyQuestsProgress": m67,
     "weeklyQuestsTitle": MessageLookupByLibrary.simpleMessage(
       "المهام الأسبوعية",
     ),
@@ -1325,10 +1356,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "xpBreakdownPerfect": MessageLookupByLibrary.simpleMessage(
       "بونص الأيام المثالية",
     ),
-    "xpBreakdownStreak": m62,
+    "xpBreakdownStreak": m68,
     "xpBreakdownTitle": MessageLookupByLibrary.simpleMessage(
       "تفصيل مصدر النقاط",
     ),
-    "yourPlanTitle": m63,
+    "yourPlanTitle": m69,
   };
 }

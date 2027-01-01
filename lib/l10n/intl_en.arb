@@ -1092,5 +1092,58 @@
         "type": "int"
       }
     }
+  },
+  "friendRequestNotifTitle": "New Friend Request",
+  "friendRequestNotifBody": "{name} sent you a friend request",
+  "@friendRequestNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendRequestNotifViewAction": "View",
+  "duelInviteNotifTitle": "New 1v1 Duel!",
+  "duelInviteNotifBody": "{name} challenged you to a weekly duel",
+  "@duelInviteNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duelAcceptedNotifTitle": "Duel Accepted!",
+  "duelAcceptedNotifBody": "{name} accepted your weekly duel!",
+  "@duelAcceptedNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duelDeclinedNotifTitle": "Duel Declined",
+  "duelDeclinedNotifBody": "{name} declined your weekly duel",
+  "@duelDeclinedNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duelOvertakenNotifTitle": "{name} Took the Lead!",
+  "@duelOvertakenNotifTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duelOvertakenNotifBody": "Ahead by {xp} XP — reclaim your lead!",
+  "@duelOvertakenNotifBody": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
   }
 }
