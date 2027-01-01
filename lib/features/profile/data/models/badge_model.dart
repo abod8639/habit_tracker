@@ -98,11 +98,21 @@ class BadgeModel {
   }
 
   Map<String, dynamic> toFirestoreUnlockMap() {
+    final unlockTime = unlockedAt;
+    if (unlockTime == null) {
+      throw StateError(
+        'Cannot serialize badge "$id" to Firestore without unlockedAt timestamp.',
+      );
+    }
+    final normalized = DateTime.fromMillisecondsSinceEpoch(
+      unlockTime.millisecondsSinceEpoch,
+      isUtc: unlockTime.isUtc,
+    );
     return {
       'id': id,
       'category': category.name,
       'rarity': rarity.name,
-      'unlockedAt': Timestamp.fromDate(unlockedAt ?? DateTime.now()),
+      'unlockedAt': Timestamp.fromDate(normalized),
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }

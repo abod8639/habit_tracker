@@ -21,9 +21,15 @@ abstract class IHabitLocalDataSource {
   Future<void> saveAllHabitStrengths(Map<String, String> strengths);
   Future<Map<DateTime, int>> getHeatmapData();
   Future<Map<String, String>> getAllHabitStrengths();
+  Future<void> init();
   List<String> getLocalTombstones();
   void addLocalTombstones(List<String> ids);
+  void removeLocalTombstones(List<String> acknowledgedIds);
   void clearLocalTombstones();
+  Future<void> markHabitsClean(Map<String, int> syncedUpdatedAtMs);
+  Set<String> getDirtyHistoryDates();
+  void markHistoryDateDirty(String dateStr);
+  void removeDirtyHistoryDates(Set<String> acknowledgedDates);
   Future<DateTime?> getLastResetDate();
   Future<void> saveLastResetDate(DateTime date);
   Future<void> incrementDayCount([int amount = 1]);
@@ -39,6 +45,7 @@ abstract class IHabitLocalDataSource {
   Future<void> saveAllHabitCompletions(
     Map<String, Map<String, bool>> completions,
   );
+  bool hasPersistedStartDate();
   String getStartDate();
   void updateStartDate(String date);
   Future<void> clearAllData({

@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:habit_tracker/core/config/app_config.dart';
 import 'package:habit_tracker/core/error/exceptions.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
+import 'package:habit_tracker/features/home/data/models/habit_ordering_utils.dart';
 import 'package:habit_tracker/features/home/domain/utils/habit_date_utils.dart';
 import '../utils/app_logger.dart';
 
@@ -11,16 +13,37 @@ class HabitHistoryCloudBundle {
   final Map<String, String> rates; // dateStr -> completionRate
   final Map<String, Map<String, bool>>
   completions; // dateStr -> {habitId: isCompleted}
+  final Set<String> acknowledgedDates;
 
   const HabitHistoryCloudBundle({
     this.rates = const {},
     this.completions = const {},
+    this.acknowledgedDates = const {},
+  });
+}
+
+class HabitSyncResult {
+  final List<HabitModel> mergedHabits;
+  final List<String> acknowledgedTombstones;
+  final Map<String, int> syncedHabitUpdatedAtMs;
+  final String? resolvedStartDay;
+  final bool didUploadChanges;
+
+  const HabitSyncResult({
+    required this.mergedHabits,
+    this.acknowledgedTombstones = const [],
+    this.syncedHabitUpdatedAtMs = const {},
+    this.resolvedStartDay,
+    this.didUploadChanges = false,
   });
 }
 
 class FirestoreService {
+  static const int _maxBatchOps = 400;
+
   final FirebaseFirestore? _firestoreInstance;
   final FirebaseAuth? _authInstance;
+  final Map<String, DateTime> _cloudCreatedAtCache = {};
 
   FirestoreService({
     FirebaseFirestore? firestore,
@@ -144,9 +167,15 @@ class FirestoreService {
           .get();
 
       if (expiredSnapshot.docs.isNotEmpty) {
+        // Delete any matching orphan habit document in the same batch so an
+        // expired tombstone can never resurrect a deleted habit.
         final batch = _firestore.batch();
-        for (var doc in expiredSnapshot.docs) {
+        for (final doc in expiredSnapshot.docs) {
+          if (_habitsCollection != null) {
+            batch.delete(_habitsCollection!.doc(doc.id));
+          }
           batch.delete(doc.reference);
+          _cloudCreatedAtCache.remove(doc.id);
         }
         await batch.commit();
       }
@@ -160,38 +189,98 @@ class FirestoreService {
     }
   }
 
-  // Upload habits and metadata to Firestore
-  Future<void> uploadHabits(List<HabitModel> habits, {String? startDay}) async {
+  // Upload habits and metadata to Firestore (chunked to respect 500-op batch limit)
+  Future<void> uploadHabits(
+    List<HabitModel> habits, {
+    String? startDay,
+    Map<String, DateTime>? createdAtOverrides,
+    bool hasExistingUserDoc = true,
+    bool forceUpdateDisplayName = false,
+  }) async {
     if (!isUserLoggedIn) return;
 
     try {
-      final batch = _firestore.batch();
       final timestamp = FieldValue.serverTimestamp();
 
-      // 1. Update User Profile Metadata
-      final userData = {
-        'email': _auth.currentUser?.email,
-        'displayName': _auth.currentUser?.displayName,
+      // Build user metadata without clobbering a custom Firestore displayName
+      final userData = <String, dynamic>{
         'lastSync': timestamp,
         'metadata': {
           'platform': 'flutter',
-          'lastAppVersion': '1.0.0',
+          'lastAppVersion': AppConfig.appVersion,
         },
       };
 
-      if (startDay != null) {
+      final email = _auth.currentUser?.email;
+      if (email != null && (!hasExistingUserDoc || email.isNotEmpty)) {
+        userData['email'] = email;
+      }
+
+      if (!hasExistingUserDoc || forceUpdateDisplayName) {
+        final displayName = _auth.currentUser?.displayName;
+        if (displayName != null && displayName.trim().isNotEmpty) {
+          userData['displayName'] = displayName.trim();
+        }
+      }
+
+      if (startDay != null && HabitOrderingUtils.isValidDateKey(startDay)) {
         userData['startDay'] = startDay;
       }
 
-      batch.set(_userDoc!, userData, SetOptions(merge: true));
+      // First batch includes userDoc (1 op) + up to (_maxBatchOps - 1) habits
+      final firstChunkSize = _maxBatchOps - 1;
+      final totalHabits = habits.length;
 
-      // 2. Upload Habits using canonical schema (replaces legacy fields stripped by rules)
-      for (var habit in habits) {
-        final habitDoc = _habitsCollection!.doc(habit.id);
-        batch.set(habitDoc, habit.toFirestore());
+      if (totalHabits == 0) {
+        final batch = _firestore.batch();
+        batch.set(_userDoc!, userData, SetOptions(merge: true));
+        await batch.commit();
+        return;
       }
 
-      await batch.commit();
+      int offset = 0;
+      bool wroteUserDoc = false;
+
+      while (offset < totalHabits) {
+        final chunkCap = wroteUserDoc ? _maxBatchOps : firstChunkSize;
+        final end = (offset + chunkCap) > totalHabits
+            ? totalHabits
+            : offset + chunkCap;
+        final chunk = habits.sublist(offset, end);
+
+        final batch = _firestore.batch();
+        if (!wroteUserDoc) {
+          batch.set(_userDoc!, userData, SetOptions(merge: true));
+          wroteUserDoc = true;
+        }
+
+        for (final habit in chunk) {
+          final habitDoc = _habitsCollection!.doc(habit.id);
+          final overrideCreatedAt =
+              createdAtOverrides?[habit.id] ?? _cloudCreatedAtCache[habit.id];
+
+          if (overrideCreatedAt != null) {
+            batch.set(
+              habitDoc,
+              habit.toFirestore(createdAtOverride: overrideCreatedAt),
+            );
+          } else if (habit.hasExactCreatedAt) {
+            batch.set(habitDoc, habit.toFirestore());
+          } else {
+            // Legacy local row without exact createdAtMs and no cached cloud
+            // timestamp: use merge update omitting createdAt so Firestore keeps
+            // the existing immutable createdAt untouched.
+            batch.set(
+              habitDoc,
+              habit.toFirestore(includeCreatedAt: false),
+              SetOptions(merge: true),
+            );
+          }
+        }
+
+        await batch.commit();
+        offset = end;
+      }
     } catch (e, stack) {
       AppLogger.error(
         'Failed to upload habits to Firestore: $e',
@@ -206,7 +295,7 @@ class FirestoreService {
     }
   }
 
-  // Download habits from Firestore
+  // Download habits from Firestore and populate exact createdAt cache
   Future<List<HabitModel>> downloadHabits() async {
     if (!isUserLoggedIn) return [];
 
@@ -215,6 +304,9 @@ class FirestoreService {
       final now = DateTime.now();
       final habits = snapshot.docs.map((doc) {
         final habit = HabitModel.fromFirestore(doc);
+        if (habit.hasExactCreatedAt) {
+          _cloudCreatedAtCache[habit.id] = habit.createdAt;
+        }
         if (habit.isCompleted) {
           final wasCompletedToday = (habit.completedAt != null &&
                   HabitDateUtils.isSameDay(habit.completedAt!, now)) ||
@@ -222,23 +314,17 @@ class FirestoreService {
                   habit.updatedAt != null &&
                   HabitDateUtils.isSameDay(habit.updatedAt!, now));
           if (!wasCompletedToday) {
-            return HabitModel(
-              id: habit.id,
-              name: habit.name,
+            return habit.copyWith(
               isCompleted: false,
-              createdAt: habit.createdAt,
-              completedAt: null,
-              colorValue: habit.colorValue,
-              index: habit.index,
-              updatedAt: habit.updatedAt,
+              clearCompletedAt: true,
+              isDirty: false,
             );
           }
         }
         return habit;
       }).toList();
 
-      habits.sort((a, b) => (a.index ?? 0).compareTo(b.index ?? 0));
-      return habits;
+      return HabitOrderingUtils.sortDeterministically(habits);
     } catch (e, stack) {
       AppLogger.error(
         'Failed to download habits from Firestore: $e',
@@ -253,48 +339,93 @@ class FirestoreService {
     }
   }
 
-  // Sync habits (smart merge)
+  // Backward-compatible wrapper returning merged habits
   Future<List<HabitModel>> syncHabits(
     List<HabitModel> localHabits, {
     List<String> localTombstones = const [],
     String? localStartDay,
   }) async {
-    if (!isUserLoggedIn) return localHabits;
+    final result = await syncHabitsWithResult(
+      localHabits,
+      localTombstones: localTombstones,
+      localStartDay: localStartDay,
+    );
+    return result.mergedHabits;
+  }
+
+  /// Performs a full delta-aware habit sync with Firestore.
+  ///
+  /// - Preserves exact cloud `createdAt` millis for existing documents.
+  /// - Deterministically sorts and re-indexes habits `0..n-1`.
+  /// - Uploads ONLY new or actually modified habits (preserving LWW `updatedAt`).
+  /// - Resolves `startDay` to the earliest valid date across cloud, persisted
+  ///   local start day, and habit creation dates.
+  /// - Propagates [ServerException] on failure so callers never show false success.
+  Future<HabitSyncResult> syncHabitsWithResult(
+    List<HabitModel> localHabits, {
+    List<String> localTombstones = const [],
+    String? localStartDay,
+  }) async {
+    if (!isUserLoggedIn) {
+      return HabitSyncResult(
+        mergedHabits: HabitOrderingUtils.sortDeterministically(localHabits),
+        resolvedStartDay: localStartDay,
+      );
+    }
 
     try {
-      final userDoc = await _userDoc!.get();
-      final userData = userDoc.data() as Map<String, dynamic>?;
-      final cloudStartDay = userData?['startDay'] as String?;
-      final String? finalStartDay = cloudStartDay ?? localStartDay;
-
+      final acknowledgedTombstones = <String>[];
       if (localTombstones.isNotEmpty) {
-        await deleteHabits(localTombstones);
+        final tombstoneSnapshot = List<String>.from(localTombstones.toSet());
+        await deleteHabits(tombstoneSnapshot, rethrowOnError: true);
+        acknowledgedTombstones.addAll(tombstoneSnapshot);
       }
 
       final results = await Future.wait([
+        _userDoc!.get(),
         downloadHabits(),
         _fetchActiveTombstones(),
       ]);
 
-      final List<HabitModel> cloudHabits = results[0] as List<HabitModel>;
-      final QuerySnapshot? deletedSnapshot = results[1] as QuerySnapshot?;
+      final userDoc = results[0] as DocumentSnapshot;
+      final userData = userDoc.data() as Map<String, dynamic>?;
+      final cloudStartDay = userData?['startDay'] as String?;
+      final existingCloudDisplayName = userData?['displayName'] as String?;
+      final hasCloudDisplayName = existingCloudDisplayName != null &&
+          existingCloudDisplayName.trim().isNotEmpty;
+
+      final List<HabitModel> cloudHabits = results[1] as List<HabitModel>;
+      final QuerySnapshot? deletedSnapshot = results[2] as QuerySnapshot?;
 
       final deletedHabitsMap = {
         if (deletedSnapshot != null)
           for (var doc in deletedSnapshot.docs) doc.id: true,
+        for (var id in acknowledgedTombstones) id: true,
       };
       final localMap = {for (var h in localHabits) h.id: h};
       final cloudMap = {for (var h in cloudHabits) h.id: h};
+      final createdAtOverrides = <String, DateTime>{};
 
-      final mergedHabits = <HabitModel>[];
+      final mergedUnordered = <HabitModel>[];
+      final orphanCloudHabitIds = <String>[];
       final allIds = {...localMap.keys, ...cloudMap.keys};
       final now = DateTime.now();
 
-      for (var id in allIds) {
-        if (deletedHabitsMap.containsKey(id)) continue;
+      for (final id in allIds) {
+        if (deletedHabitsMap.containsKey(id)) {
+          if (cloudMap.containsKey(id)) {
+            orphanCloudHabitIds.add(id);
+          }
+          continue;
+        }
 
         final local = localMap[id];
         final cloud = cloudMap[id];
+
+        if (cloud != null && cloud.hasExactCreatedAt) {
+          createdAtOverrides[id] = cloud.createdAt;
+          _cloudCreatedAtCache[id] = cloud.createdAt;
+        }
 
         HabitModel selected;
         if (local == null) {
@@ -307,7 +438,17 @@ class FirestoreService {
           final cloudTime =
               cloud.updatedAt ?? cloud.completedAt ?? cloud.createdAt;
 
-          selected = localTime.isAfter(cloudTime) ? local : cloud;
+          final localWins = localTime.isAfter(cloudTime) ||
+              (localTime.isAtSameMomentAs(cloudTime) && local.isDirty);
+          selected = (localWins ? local : cloud).copyWith(
+            // Always preserve exact cloud createdAt to honor immutability rules.
+            createdAt: cloud.hasExactCreatedAt
+                ? cloud.createdAt
+                : local.createdAt,
+            hasExactCreatedAt:
+                cloud.hasExactCreatedAt || local.hasExactCreatedAt,
+            isDirty: localWins && local.isDirty,
+          );
         }
 
         if (selected.isCompleted) {
@@ -318,59 +459,129 @@ class FirestoreService {
                   HabitDateUtils.isSameDay(selected.updatedAt!, now));
 
           if (!wasCompletedToday) {
-            selected = HabitModel(
-              id: selected.id,
-              name: selected.name,
+            selected = selected.copyWith(
               isCompleted: false,
-              createdAt: selected.createdAt,
-              completedAt: null,
-              colorValue: selected.colorValue,
-              index: selected.index,
-              updatedAt: selected.updatedAt,
+              clearCompletedAt: true,
             );
           }
         }
 
-        mergedHabits.add(selected);
+        mergedUnordered.add(selected);
       }
 
-      try {
-        await uploadHabits(mergedHabits, startDay: finalStartDay);
-      } catch (uploadError, uploadStack) {
-        AppLogger.warning(
-          'Merged cloud habits downloaded, but failed to upload merged state back to Firestore: $uploadError',
-          tag: 'FirestoreService',
-          error: uploadError,
-          stackTrace: uploadStack,
+      // Deterministic sort + sequential 0..n-1 index normalization
+      final sorted = HabitOrderingUtils.sortDeterministically(mergedUnordered);
+      final normalizedResult = HabitOrderingUtils.normalizeIndices(sorted);
+      final mergedHabits = normalizedResult.habits;
+
+      // Determine ONLY the habits that actually need to be written to Firestore
+      final habitsToUpload = <HabitModel>[];
+      final syncedHabitUpdatedAtMs = <String, int>{};
+
+      for (final habit in mergedHabits) {
+        final cloud = cloudMap[habit.id];
+        final needsUpload = cloud == null || !habit.hasSameCloudContent(cloud);
+        if (needsUpload) {
+          habitsToUpload.add(habit);
+        }
+        if (habit.isDirty && habit.updatedAt != null) {
+          syncedHabitUpdatedAtMs[habit.id] =
+              habit.updatedAt!.millisecondsSinceEpoch;
+        }
+      }
+
+      // Resolve canonical earliest startDay
+      final resolvedStartDay = HabitOrderingUtils.resolveEarliestStartDay(
+        dateKeys: [cloudStartDay, localStartDay],
+        habits: mergedHabits,
+      );
+
+      final shouldWriteUserStartDay = resolvedStartDay != null &&
+          resolvedStartDay != cloudStartDay;
+
+      final shouldUpload = habitsToUpload.isNotEmpty ||
+          shouldWriteUserStartDay ||
+          !userDoc.exists;
+
+      if (orphanCloudHabitIds.isNotEmpty) {
+        for (int i = 0; i < orphanCloudHabitIds.length; i += _maxBatchOps) {
+          final end = (i + _maxBatchOps) > orphanCloudHabitIds.length
+              ? orphanCloudHabitIds.length
+              : i + _maxBatchOps;
+          final batch = _firestore.batch();
+          for (final id in orphanCloudHabitIds.sublist(i, end)) {
+            batch.delete(_habitsCollection!.doc(id));
+            _cloudCreatedAtCache.remove(id);
+          }
+          await batch.commit();
+        }
+      }
+
+      if (shouldUpload) {
+        await uploadHabits(
+          habitsToUpload,
+          startDay: shouldWriteUserStartDay ? resolvedStartDay : null,
+          createdAtOverrides: createdAtOverrides,
+          hasExistingUserDoc: userDoc.exists,
+          forceUpdateDisplayName: !hasCloudDisplayName,
         );
       }
+
+      final cleanMerged = mergedHabits.map((h) => h.copyWith(isDirty: false)).toList();
+
       unawaited(cleanupExpiredTombstones());
 
-      return mergedHabits;
+      return HabitSyncResult(
+        mergedHabits: cleanMerged,
+        acknowledgedTombstones: acknowledgedTombstones,
+        syncedHabitUpdatedAtMs: syncedHabitUpdatedAtMs,
+        resolvedStartDay: resolvedStartDay,
+        didUploadChanges: habitsToUpload.isNotEmpty ||
+            shouldWriteUserStartDay ||
+            orphanCloudHabitIds.isNotEmpty,
+      );
+    } on ServerException {
+      rethrow;
     } catch (e, stack) {
       AppLogger.warning(
-        'Cloud habit sync failed, falling back to local habits: $e',
+        'Cloud habit sync failed: $e',
         tag: 'FirestoreService',
         error: e,
         stackTrace: stack,
       );
-      return localHabits;
+      Error.throwWithStackTrace(
+        ServerException('Failed to sync habits with cloud', cause: e, stackTrace: stack),
+        stack,
+      );
     }
   }
 
-  // Delete multiple habits from Firestore (with Tombstones) in a single batch
-  Future<void> deleteHabits(List<String> habitIds) async {
+  // Delete multiple habits from Firestore (with Tombstones), chunked <= 400 ops/batch
+  Future<void> deleteHabits(
+    List<String> habitIds, {
+    bool rethrowOnError = false,
+  }) async {
     if (!isUserLoggedIn || habitIds.isEmpty) return;
 
     try {
-      final batch = _firestore.batch();
-      for (final habitId in habitIds) {
-        batch.delete(_habitsCollection!.doc(habitId));
-        batch.set(_deletedHabitsCollection!.doc(habitId), {
-          'deletedAt': FieldValue.serverTimestamp(),
-        });
+      // Each habit produces 2 operations (delete + tombstone set)
+      const chunkSize = _maxBatchOps ~/ 2;
+      for (int i = 0; i < habitIds.length; i += chunkSize) {
+        final end = (i + chunkSize) > habitIds.length
+            ? habitIds.length
+            : i + chunkSize;
+        final chunk = habitIds.sublist(i, end);
+
+        final batch = _firestore.batch();
+        for (final habitId in chunk) {
+          batch.delete(_habitsCollection!.doc(habitId));
+          batch.set(_deletedHabitsCollection!.doc(habitId), {
+            'deletedAt': FieldValue.serverTimestamp(),
+          });
+          _cloudCreatedAtCache.remove(habitId);
+        }
+        await batch.commit();
       }
-      await batch.commit();
     } catch (e, stack) {
       AppLogger.warning(
         'Failed to batch delete habits from Firestore: $e',
@@ -378,6 +589,12 @@ class FirestoreService {
         error: e,
         stackTrace: stack,
       );
+      if (rethrowOnError) {
+        Error.throwWithStackTrace(
+          ServerException('Failed to delete habits from cloud', cause: e, stackTrace: stack),
+          stack,
+        );
+      }
     }
   }
 
@@ -392,6 +609,7 @@ class FirestoreService {
     String date,
     bool isCompleted, {
     String? completionRate,
+    bool rethrowOnError = false,
   }) async {
     if (!isUserLoggedIn) return;
 
@@ -415,6 +633,12 @@ class FirestoreService {
         error: e,
         stackTrace: stack,
       );
+      if (rethrowOnError) {
+        Error.throwWithStackTrace(
+          ServerException('Failed to upload habit completion to cloud', cause: e, stackTrace: stack),
+          stack,
+        );
+      }
     }
   }
 
@@ -603,6 +827,7 @@ class FirestoreService {
   Future<HabitHistoryCloudBundle> syncHabitHistoryWithCompletions({
     required Map<String, String> localRates,
     required Map<String, Map<String, bool>> localCompletions,
+    Set<String> dirtyDates = const {},
   }) async {
     if (!isUserLoggedIn) {
       return HabitHistoryCloudBundle(
@@ -614,38 +839,46 @@ class FirestoreService {
     try {
       final cloudBundle = await downloadHabitHistoryBundle();
 
-      // Merge daily completion rates
-      final mergedRates = Map<String, String>.from(localRates);
-      for (var entry in cloudBundle.rates.entries) {
-        if (!mergedRates.containsKey(entry.key)) {
+      // Merge daily completion rates: local wins for dirty dates or missing cloud keys
+      final mergedRates = Map<String, String>.from(cloudBundle.rates);
+      for (final entry in localRates.entries) {
+        if (dirtyDates.contains(entry.key) ||
+            !mergedRates.containsKey(entry.key)) {
           mergedRates[entry.key] = entry.value;
         }
       }
 
-      // Merge per-habit completions
+      // Merge per-habit completions: local wins on dirty dates (preserving
+      // offline untoggles true -> false); cloud fills gaps otherwise.
       final mergedCompletions = <String, Map<String, bool>>{};
-      for (var dateEntry in cloudBundle.completions.entries) {
+      for (final dateEntry in cloudBundle.completions.entries) {
         mergedCompletions[dateEntry.key] = Map<String, bool>.from(
           dateEntry.value,
         );
       }
-      for (var dateEntry in localCompletions.entries) {
+      for (final dateEntry in localCompletions.entries) {
         final date = dateEntry.key;
         final localMap = dateEntry.value;
+        final isDirtyDate = dirtyDates.contains(date);
         if (!mergedCompletions.containsKey(date)) {
           mergedCompletions[date] = Map<String, bool>.from(localMap);
         } else {
           final targetMap = mergedCompletions[date]!;
-          for (var habitEntry in localMap.entries) {
-            targetMap.putIfAbsent(habitEntry.key, () => habitEntry.value);
+          for (final habitEntry in localMap.entries) {
+            if (isDirtyDate) {
+              targetMap[habitEntry.key] = habitEntry.value;
+            } else {
+              targetMap.putIfAbsent(habitEntry.key, () => habitEntry.value);
+            }
           }
         }
       }
 
       final allDates = {...mergedRates.keys, ...mergedCompletions.keys};
       final List<Map<String, dynamic>> updates = [];
+      final acknowledgedDates = <String>{};
 
-      for (var date in allDates) {
+      for (final date in allDates) {
         final cloudRate = cloudBundle.rates[date];
         final mergedRate = mergedRates[date];
         final cloudComps = cloudBundle.completions[date] ?? {};
@@ -656,7 +889,7 @@ class FirestoreService {
           needsUpload = true;
         }
         if (mergedComps.isNotEmpty) {
-          for (var entry in mergedComps.entries) {
+          for (final entry in mergedComps.entries) {
             if (cloudComps[entry.key] != entry.value) {
               needsUpload = true;
               break;
@@ -670,20 +903,21 @@ class FirestoreService {
             'completionRate': ?mergedRate,
             if (mergedComps.isNotEmpty) 'completions': mergedComps,
           });
+        } else if (dirtyDates.contains(date)) {
+          acknowledgedDates.add(date);
         }
       }
 
       if (updates.isNotEmpty) {
-        for (var i = 0; i < updates.length; i += 400) {
-          final chunk = updates.sublist(
-            i,
-            i + 400 > updates.length ? updates.length : i + 400,
-          );
+        for (int i = 0; i < updates.length; i += _maxBatchOps) {
+          final end = (i + _maxBatchOps) > updates.length
+              ? updates.length
+              : i + _maxBatchOps;
+          final chunk = updates.sublist(i, end);
           final batch = _firestore.batch();
-          for (var update in chunk) {
-            final docRef = _userDoc!
-                .collection('habitHistory')
-                .doc(update['date'] as String);
+          for (final update in chunk) {
+            final dateKey = update['date'] as String;
+            final docRef = _userDoc!.collection('habitHistory').doc(dateKey);
             batch.set(
               docRef,
               {
@@ -694,13 +928,22 @@ class FirestoreService {
             );
           }
           await batch.commit();
+          for (final update in chunk) {
+            final dateKey = update['date'] as String;
+            if (dirtyDates.contains(dateKey)) {
+              acknowledgedDates.add(dateKey);
+            }
+          }
         }
       }
 
       return HabitHistoryCloudBundle(
         rates: mergedRates,
         completions: mergedCompletions,
+        acknowledgedDates: acknowledgedDates,
       );
+    } on ServerException {
+      rethrow;
     } catch (e, stack) {
       AppLogger.warning(
         'Error syncing full habit history: $e',
@@ -708,9 +951,9 @@ class FirestoreService {
         error: e,
         stackTrace: stack,
       );
-      return HabitHistoryCloudBundle(
-        rates: localRates,
-        completions: localCompletions,
+      Error.throwWithStackTrace(
+        ServerException('Failed to sync habit history with cloud', cause: e, stackTrace: stack),
+        stack,
       );
     }
   }
@@ -764,67 +1007,40 @@ class FirestoreService {
     });
   }
 
+  Future<void> _deleteCollectionInChunks(CollectionReference collection) async {
+    final snapshot = await collection.get();
+    final docs = snapshot.docs;
+    for (int i = 0; i < docs.length; i += _maxBatchOps) {
+      final end = (i + _maxBatchOps) > docs.length
+          ? docs.length
+          : i + _maxBatchOps;
+      final batch = _firestore.batch();
+      for (final doc in docs.sublist(i, end)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+  }
+
   Future<void> deleteAllUserData() async {
     if (!isUserLoggedIn) return;
 
     try {
-      // 1. Delete habits in batch
-      final habitsSnapshot = await _habitsCollection!.get();
-      if (habitsSnapshot.docs.isNotEmpty) {
-        final batch = _firestore.batch();
-        for (var doc in habitsSnapshot.docs) {
-          batch.delete(doc.reference);
-        }
-        await batch.commit();
-      }
-
-      // 2. Delete habitHistory in batch
-      final historySnapshot = await _userDoc!.collection('habitHistory').get();
-      if (historySnapshot.docs.isNotEmpty) {
-        final batch = _firestore.batch();
-        for (var doc in historySnapshot.docs) {
-          batch.delete(doc.reference);
-        }
-        await batch.commit();
-      }
-
-      // 3. Delete deleted_habits (tombstones) in batch
+      await _deleteCollectionInChunks(_habitsCollection!);
+      await _deleteCollectionInChunks(_userDoc!.collection('habitHistory'));
       if (_deletedHabitsCollection != null) {
-        final tombstonesSnapshot = await _deletedHabitsCollection!.get();
-        if (tombstonesSnapshot.docs.isNotEmpty) {
-          final batch = _firestore.batch();
-          for (var doc in tombstonesSnapshot.docs) {
-            batch.delete(doc.reference);
-          }
-          await batch.commit();
-        }
+        await _deleteCollectionInChunks(_deletedHabitsCollection!);
       }
+      await _deleteCollectionInChunks(_userDoc!.collection('settings'));
+      await _deleteCollectionInChunks(_userDoc!.collection('badges'));
+      await _deleteCollectionInChunks(_userDoc!.collection('rivals'));
 
-      // 4. Delete settings in batch
-      final settingsSnapshot = await _userDoc!.collection('settings').get();
-      if (settingsSnapshot.docs.isNotEmpty) {
-        final batch = _firestore.batch();
-        for (var doc in settingsSnapshot.docs) {
-          batch.delete(doc.reference);
-        }
-        await batch.commit();
-      }
-
-      // 5. Delete unlocked badge dates in batch
-      final badgesSnapshot = await _userDoc!.collection('badges').get();
-      if (badgesSnapshot.docs.isNotEmpty) {
-        final batch = _firestore.batch();
-        for (var doc in badgesSnapshot.docs) {
-          batch.delete(doc.reference);
-        }
-        await batch.commit();
-      }
-
-      // 6. Delete public profile if present
+      // Delete public profile if present
       await _firestore.collection('public_profiles').doc(_userId).delete();
 
-      // 7. Delete root user document
+      // Delete root user document
       await _userDoc!.delete();
+      _cloudCreatedAtCache.clear();
     } catch (e, stack) {
       AppLogger.error(
         'Error deleting all user data from Firestore: $e',

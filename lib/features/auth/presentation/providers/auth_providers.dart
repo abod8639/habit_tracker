@@ -200,6 +200,8 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
     try {
       if (_isDisposed) return;
+      await ref.read(habitLocalDataSourceProvider).init();
+      if (_isDisposed) return;
       final syncNotifier = ref.read(syncNotifierProvider.notifier);
       final themeNotifier = ref.read(themeNotifierProvider.notifier);
       await Future.wait([

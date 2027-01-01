@@ -14,9 +14,14 @@ abstract class HabitRepository {
   Future<Either<Failure, Map<DateTime, int>>> getHeatmapData();
   void invalidateHeatmapCache();
   Future<Either<Failure, void>> updateHabitColor(String id, int colorValue);
+  Future<Either<Failure, void>> updateMultipleHabitsColor(
+    List<String> ids,
+    int colorValue,
+  );
   Future<Either<Failure, void>> updateHabitOrder(List<String> ids);
   bool isUserLoggedIn();
   List<String> getLocalTombstones();
+  void removeLocalTombstones(List<String> acknowledgedIds);
   void clearLocalTombstones();
 
   // Date and Reset logic

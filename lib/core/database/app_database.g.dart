@@ -97,6 +97,54 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, HabitRecord> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMsMeta = const VerificationMeta(
+    'completedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> completedAtMs = GeneratedColumn<int>(
+    'completed_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isDirtyMeta = const VerificationMeta(
+    'isDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> isDirty = GeneratedColumn<bool>(
+    'is_dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -107,6 +155,10 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, HabitRecord> {
     colorValue,
     sortOrder,
     updatedAt,
+    createdAtMs,
+    updatedAtMs,
+    completedAtMs,
+    isDirty,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -177,6 +229,39 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, HabitRecord> {
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_at_ms')) {
+      context.handle(
+        _completedAtMsMeta,
+        completedAtMs.isAcceptableOrUnknown(
+          data['completed_at_ms']!,
+          _completedAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_dirty')) {
+      context.handle(
+        _isDirtyMeta,
+        isDirty.isAcceptableOrUnknown(data['is_dirty']!, _isDirtyMeta),
+      );
+    }
     return context;
   }
 
@@ -218,6 +303,22 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, HabitRecord> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      ),
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      ),
+      completedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completed_at_ms'],
+      ),
+      isDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_dirty'],
+      )!,
     );
   }
 
@@ -236,6 +337,10 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
   final int? colorValue;
   final int sortOrder;
   final DateTime? updatedAt;
+  final int? createdAtMs;
+  final int? updatedAtMs;
+  final int? completedAtMs;
+  final bool isDirty;
   const HabitRecord({
     required this.id,
     required this.name,
@@ -245,6 +350,10 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
     this.colorValue,
     required this.sortOrder,
     this.updatedAt,
+    this.createdAtMs,
+    this.updatedAtMs,
+    this.completedAtMs,
+    required this.isDirty,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -263,6 +372,16 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
+    if (!nullToAbsent || createdAtMs != null) {
+      map['created_at_ms'] = Variable<int>(createdAtMs);
+    }
+    if (!nullToAbsent || updatedAtMs != null) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    }
+    if (!nullToAbsent || completedAtMs != null) {
+      map['completed_at_ms'] = Variable<int>(completedAtMs);
+    }
+    map['is_dirty'] = Variable<bool>(isDirty);
     return map;
   }
 
@@ -282,6 +401,16 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
+      createdAtMs: createdAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAtMs),
+      updatedAtMs: updatedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAtMs),
+      completedAtMs: completedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAtMs),
+      isDirty: Value(isDirty),
     );
   }
 
@@ -299,6 +428,10 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
       colorValue: serializer.fromJson<int?>(json['colorValue']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      createdAtMs: serializer.fromJson<int?>(json['createdAtMs']),
+      updatedAtMs: serializer.fromJson<int?>(json['updatedAtMs']),
+      completedAtMs: serializer.fromJson<int?>(json['completedAtMs']),
+      isDirty: serializer.fromJson<bool>(json['isDirty']),
     );
   }
   @override
@@ -313,6 +446,10 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
       'colorValue': serializer.toJson<int?>(colorValue),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'createdAtMs': serializer.toJson<int?>(createdAtMs),
+      'updatedAtMs': serializer.toJson<int?>(updatedAtMs),
+      'completedAtMs': serializer.toJson<int?>(completedAtMs),
+      'isDirty': serializer.toJson<bool>(isDirty),
     };
   }
 
@@ -325,6 +462,10 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
     Value<int?> colorValue = const Value.absent(),
     int? sortOrder,
     Value<DateTime?> updatedAt = const Value.absent(),
+    Value<int?> createdAtMs = const Value.absent(),
+    Value<int?> updatedAtMs = const Value.absent(),
+    Value<int?> completedAtMs = const Value.absent(),
+    bool? isDirty,
   }) => HabitRecord(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -334,6 +475,12 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
     colorValue: colorValue.present ? colorValue.value : this.colorValue,
     sortOrder: sortOrder ?? this.sortOrder,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    createdAtMs: createdAtMs.present ? createdAtMs.value : this.createdAtMs,
+    updatedAtMs: updatedAtMs.present ? updatedAtMs.value : this.updatedAtMs,
+    completedAtMs: completedAtMs.present
+        ? completedAtMs.value
+        : this.completedAtMs,
+    isDirty: isDirty ?? this.isDirty,
   );
   HabitRecord copyWithCompanion(HabitsCompanion data) {
     return HabitRecord(
@@ -351,6 +498,16 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
           : this.colorValue,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+      completedAtMs: data.completedAtMs.present
+          ? data.completedAtMs.value
+          : this.completedAtMs,
+      isDirty: data.isDirty.present ? data.isDirty.value : this.isDirty,
     );
   }
 
@@ -364,7 +521,11 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
           ..write('completedAt: $completedAt, ')
           ..write('colorValue: $colorValue, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('completedAtMs: $completedAtMs, ')
+          ..write('isDirty: $isDirty')
           ..write(')'))
         .toString();
   }
@@ -379,6 +540,10 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
     colorValue,
     sortOrder,
     updatedAt,
+    createdAtMs,
+    updatedAtMs,
+    completedAtMs,
+    isDirty,
   );
   @override
   bool operator ==(Object other) =>
@@ -391,7 +556,11 @@ class HabitRecord extends DataClass implements Insertable<HabitRecord> {
           other.completedAt == this.completedAt &&
           other.colorValue == this.colorValue &&
           other.sortOrder == this.sortOrder &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs &&
+          other.completedAtMs == this.completedAtMs &&
+          other.isDirty == this.isDirty);
 }
 
 class HabitsCompanion extends UpdateCompanion<HabitRecord> {
@@ -403,6 +572,10 @@ class HabitsCompanion extends UpdateCompanion<HabitRecord> {
   final Value<int?> colorValue;
   final Value<int> sortOrder;
   final Value<DateTime?> updatedAt;
+  final Value<int?> createdAtMs;
+  final Value<int?> updatedAtMs;
+  final Value<int?> completedAtMs;
+  final Value<bool> isDirty;
   final Value<int> rowid;
   const HabitsCompanion({
     this.id = const Value.absent(),
@@ -413,6 +586,10 @@ class HabitsCompanion extends UpdateCompanion<HabitRecord> {
     this.colorValue = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.completedAtMs = const Value.absent(),
+    this.isDirty = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   HabitsCompanion.insert({
@@ -424,6 +601,10 @@ class HabitsCompanion extends UpdateCompanion<HabitRecord> {
     this.colorValue = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.completedAtMs = const Value.absent(),
+    this.isDirty = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -437,6 +618,10 @@ class HabitsCompanion extends UpdateCompanion<HabitRecord> {
     Expression<int>? colorValue,
     Expression<int>? sortOrder,
     Expression<DateTime>? updatedAt,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? completedAtMs,
+    Expression<bool>? isDirty,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -448,6 +633,10 @@ class HabitsCompanion extends UpdateCompanion<HabitRecord> {
       if (colorValue != null) 'color_value': colorValue,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (completedAtMs != null) 'completed_at_ms': completedAtMs,
+      if (isDirty != null) 'is_dirty': isDirty,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -461,6 +650,10 @@ class HabitsCompanion extends UpdateCompanion<HabitRecord> {
     Value<int?>? colorValue,
     Value<int>? sortOrder,
     Value<DateTime?>? updatedAt,
+    Value<int?>? createdAtMs,
+    Value<int?>? updatedAtMs,
+    Value<int?>? completedAtMs,
+    Value<bool>? isDirty,
     Value<int>? rowid,
   }) {
     return HabitsCompanion(
@@ -472,6 +665,10 @@ class HabitsCompanion extends UpdateCompanion<HabitRecord> {
       colorValue: colorValue ?? this.colorValue,
       sortOrder: sortOrder ?? this.sortOrder,
       updatedAt: updatedAt ?? this.updatedAt,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      completedAtMs: completedAtMs ?? this.completedAtMs,
+      isDirty: isDirty ?? this.isDirty,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -503,6 +700,18 @@ class HabitsCompanion extends UpdateCompanion<HabitRecord> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (completedAtMs.present) {
+      map['completed_at_ms'] = Variable<int>(completedAtMs.value);
+    }
+    if (isDirty.present) {
+      map['is_dirty'] = Variable<bool>(isDirty.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -520,6 +729,10 @@ class HabitsCompanion extends UpdateCompanion<HabitRecord> {
           ..write('colorValue: $colorValue, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('completedAtMs: $completedAtMs, ')
+          ..write('isDirty: $isDirty, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2244,6 +2457,10 @@ typedef $$HabitsTableCreateCompanionBuilder =
       Value<int?> colorValue,
       Value<int> sortOrder,
       Value<DateTime?> updatedAt,
+      Value<int?> createdAtMs,
+      Value<int?> updatedAtMs,
+      Value<int?> completedAtMs,
+      Value<bool> isDirty,
       Value<int> rowid,
     });
 typedef $$HabitsTableUpdateCompanionBuilder =
@@ -2256,6 +2473,10 @@ typedef $$HabitsTableUpdateCompanionBuilder =
       Value<int?> colorValue,
       Value<int> sortOrder,
       Value<DateTime?> updatedAt,
+      Value<int?> createdAtMs,
+      Value<int?> updatedAtMs,
+      Value<int?> completedAtMs,
+      Value<bool> isDirty,
       Value<int> rowid,
     });
 
@@ -2305,6 +2526,26 @@ class $$HabitsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get completedAtMs => $composableBuilder(
+    column: $table.completedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2357,6 +2598,26 @@ class $$HabitsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get completedAtMs => $composableBuilder(
+    column: $table.completedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$HabitsTableAnnotationComposer
@@ -2397,6 +2658,24 @@ class $$HabitsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get completedAtMs => $composableBuilder(
+    column: $table.completedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDirty =>
+      $composableBuilder(column: $table.isDirty, builder: (column) => column);
 }
 
 class $$HabitsTableTableManager
@@ -2438,6 +2717,10 @@ class $$HabitsTableTableManager
                 Value<int?> colorValue = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int?> createdAtMs = const Value.absent(),
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int?> completedAtMs = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabitsCompanion(
                 id: id,
@@ -2448,6 +2731,10 @@ class $$HabitsTableTableManager
                 colorValue: colorValue,
                 sortOrder: sortOrder,
                 updatedAt: updatedAt,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                completedAtMs: completedAtMs,
+                isDirty: isDirty,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2460,6 +2747,10 @@ class $$HabitsTableTableManager
                 Value<int?> colorValue = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int?> createdAtMs = const Value.absent(),
+                Value<int?> updatedAtMs = const Value.absent(),
+                Value<int?> completedAtMs = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabitsCompanion.insert(
                 id: id,
@@ -2470,6 +2761,10 @@ class $$HabitsTableTableManager
                 colorValue: colorValue,
                 sortOrder: sortOrder,
                 updatedAt: updatedAt,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                completedAtMs: completedAtMs,
+                isDirty: isDirty,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3098,10 +3393,11 @@ class $$ChatSessionsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (chatMessagesRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       ChatSessionRecord,
                       $ChatSessionsTable,
-                      ChatMessageRecord
+                      ChatMessageRecord,
+                      $ChatMessagesTable
                     >(
                       currentTable: table,
                       referencedTable: $$ChatSessionsTableReferences
@@ -3112,8 +3408,8 @@ class $$ChatSessionsTableTableManager
                             table,
                             p0,
                           ).chatMessagesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.sessionId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'session_id',
                       typedResults: items,
                     ),
                 ];

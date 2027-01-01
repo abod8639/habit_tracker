@@ -10,6 +10,8 @@ class HabitModel {
   final int? colorValue;
   final int? index;
   final DateTime? updatedAt;
+  final bool isDirty;
+  final bool hasExactCreatedAt;
 
   const HabitModel({
     required this.id,
@@ -20,7 +22,25 @@ class HabitModel {
     this.colorValue,
     this.index,
     this.updatedAt,
+    this.isDirty = false,
+    this.hasExactCreatedAt = true,
   });
+
+  /// Normalizes a [DateTime] to whole milliseconds so local SQLite values and
+  /// Firestore `Timestamp.toMillis()` match bit-for-bit.
+  static DateTime normalizeTimestamp(DateTime dt) {
+    return DateTime.fromMillisecondsSinceEpoch(
+      dt.millisecondsSinceEpoch,
+      isUtc: dt.isUtc,
+    );
+  }
+
+  /// Ensures color integers satisfy Firestore rules (`0..4294967295`).
+  static int? normalizeColorValue(int? value) {
+    if (value == null) return null;
+    if (value >= 0 && value <= 0xFFFFFFFF) return value;
+    return value & 0xFFFFFFFF;
+  }
 
   static String _parseString(dynamic value, {required String fallback}) {
     if (value == null) return fallback;
@@ -51,19 +71,59 @@ class HabitModel {
   }
 
   static DateTime _parseDate(dynamic dateData, {DateTime? fallback}) {
-    if (dateData == null) return fallback ?? DateTime.now();
-    if (dateData is Timestamp) return dateData.toDate();
-    if (dateData is DateTime) return dateData;
+    if (dateData == null) return normalizeTimestamp(fallback ?? DateTime.now());
+    if (dateData is Timestamp) return normalizeTimestamp(dateData.toDate());
+    if (dateData is DateTime) return normalizeTimestamp(dateData);
     if (dateData is String) {
       final parsed = DateTime.tryParse(dateData);
-      if (parsed != null) return parsed;
+      if (parsed != null) return normalizeTimestamp(parsed);
     }
-    return fallback ?? DateTime.now();
+    return normalizeTimestamp(fallback ?? DateTime.now());
+  }
+
+  HabitModel copyWith({
+    String? id,
+    String? name,
+    bool? isCompleted,
+    DateTime? createdAt,
+    DateTime? completedAt,
+    bool clearCompletedAt = false,
+    int? colorValue,
+    bool clearColorValue = false,
+    int? index,
+    DateTime? updatedAt,
+    bool? isDirty,
+    bool? hasExactCreatedAt,
+  }) {
+    return HabitModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      isCompleted: isCompleted ?? this.isCompleted,
+      createdAt: createdAt ?? this.createdAt,
+      completedAt: clearCompletedAt ? null : (completedAt ?? this.completedAt),
+      colorValue: clearColorValue ? null : (colorValue ?? this.colorValue),
+      index: index ?? this.index,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDirty: isDirty ?? this.isDirty,
+      hasExactCreatedAt: hasExactCreatedAt ?? this.hasExactCreatedAt,
+    );
+  }
+
+  /// Compares the cloud-persisted content fields (ignoring `updatedAt` and
+  /// local sync flags) to determine whether a Firestore write is necessary.
+  bool hasSameCloudContent(HabitModel other) {
+    return name == other.name &&
+        isCompleted == other.isCompleted &&
+        completedAt?.millisecondsSinceEpoch ==
+            other.completedAt?.millisecondsSinceEpoch &&
+        normalizeColorValue(colorValue) ==
+            normalizeColorValue(other.colorValue) &&
+        index == other.index;
   }
 
   factory HabitModel.fromMap(Map<dynamic, dynamic>? map) {
     if (map == null) {
-      final now = DateTime.now();
+      final now = normalizeTimestamp(DateTime.now());
       return HabitModel(
         id: '',
         name: 'Unnamed Habit',
@@ -83,11 +143,18 @@ class HabitModel {
       completedAt: (map['completedAt'] != null || map['completed_at'] != null)
           ? _parseDate(map['completedAt'] ?? map['completed_at'])
           : null,
-      colorValue: _parseInt(map['colorValue'] ?? map['color_value']),
+      colorValue: normalizeColorValue(
+        _parseInt(map['colorValue'] ?? map['color_value']),
+      ),
       index: _parseInt(map['index'], fallback: 0) ?? 0,
       updatedAt: (map['updatedAt'] != null || map['updated_at'] != null)
           ? _parseDate(map['updatedAt'] ?? map['updated_at'])
           : null,
+      isDirty: _parseBool(map['isDirty'], fallback: false),
+      hasExactCreatedAt: _parseBool(
+        map['hasExactCreatedAt'],
+        fallback: true,
+      ),
     );
   }
 
@@ -108,11 +175,13 @@ class HabitModel {
       ),
       createdAt: _parseDate(rawCreatedAt),
       completedAt: rawCompletedAt != null ? _parseDate(rawCompletedAt) : null,
-      colorValue: _parseInt(rawColorValue),
+      colorValue: normalizeColorValue(_parseInt(rawColorValue)),
       index: _parseInt(map['index'], fallback: 0) ?? 0,
       updatedAt: (map['updatedAt'] ?? map['updated_at']) != null
           ? _parseDate(map['updatedAt'] ?? map['updated_at'])
           : null,
+      isDirty: false,
+      hasExactCreatedAt: rawCreatedAt != null,
     );
   }
 
@@ -121,24 +190,36 @@ class HabitModel {
       'id': id,
       'name': name,
       'isCompleted': isCompleted,
-      'createdAt': createdAt.toIso8601String(),
-      'completedAt': completedAt?.toIso8601String(),
-      'colorValue': colorValue,
+      'createdAt': normalizeTimestamp(createdAt).toIso8601String(),
+      'completedAt': completedAt != null
+          ? normalizeTimestamp(completedAt!).toIso8601String()
+          : null,
+      'colorValue': normalizeColorValue(colorValue),
       'index': index,
-      'updatedAt': updatedAt?.toIso8601String(),
+      'updatedAt': updatedAt != null
+          ? normalizeTimestamp(updatedAt!).toIso8601String()
+          : null,
+      'isDirty': isDirty,
+      'hasExactCreatedAt': hasExactCreatedAt,
     };
   }
 
-  // Professional Firestore map conversion
-  Map<String, dynamic> toFirestore() {
+  // Canonical Firestore payload conforming strictly to firestore.rules.
+  Map<String, dynamic> toFirestore({
+    DateTime? createdAtOverride,
+    bool includeCreatedAt = true,
+  }) {
+    final effectiveCreatedAt = normalizeTimestamp(
+      createdAtOverride ?? createdAt,
+    );
     return {
       'name': name,
       'isCompleted': isCompleted,
-      'createdAt': Timestamp.fromDate(createdAt),
+      if (includeCreatedAt) 'createdAt': Timestamp.fromDate(effectiveCreatedAt),
       'completedAt': completedAt != null
-          ? Timestamp.fromDate(completedAt!)
+          ? Timestamp.fromDate(normalizeTimestamp(completedAt!))
           : null,
-      'colorValue': colorValue,
+      'colorValue': normalizeColorValue(colorValue),
       'index': index,
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -178,12 +259,13 @@ class HabitModel {
     final isCompleted = data.length > 1
         ? _parseBool(data[1], fallback: false)
         : false;
+    final now = normalizeTimestamp(DateTime.now());
 
     return HabitModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: now.millisecondsSinceEpoch.toString(),
       name: name,
       isCompleted: isCompleted,
-      createdAt: DateTime.now(),
+      createdAt: now,
     );
   }
 }

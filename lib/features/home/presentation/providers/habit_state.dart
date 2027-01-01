@@ -118,11 +118,24 @@ class HabitState {
   int get bestStreak => calculateBestStreak();
 
   String getStartDay(String storedStartDay) {
+    final candidates = <DateTime>[];
+
     final combinedHeatmap = heatmapDateSet;
     if (combinedHeatmap.isNotEmpty) {
-      DateTime minDate = combinedHeatmap.keys.reduce(
-        (a, b) => a.isBefore(b) ? a : b,
+      candidates.addAll(combinedHeatmap.keys);
+    }
+    for (final habit in habits) {
+      candidates.add(
+        DateTime(
+          habit.createdAt.year,
+          habit.createdAt.month,
+          habit.createdAt.day,
+        ),
       );
+    }
+
+    if (candidates.isNotEmpty) {
+      DateTime minDate = candidates.reduce((a, b) => a.isBefore(b) ? a : b);
       String minDateStr = convertDateTimeToString(minDate);
 
       if (storedStartDay.isEmpty) return minDateStr;

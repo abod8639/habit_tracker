@@ -25,6 +25,7 @@ class SettingRepositoryImpl implements SettingRepository {
 
   static const Duration _remoteTimeout = Duration(seconds: 15);
   static const Duration _localTimeout = Duration(seconds: 5);
+  Future<Either<Failure, List<HabitModel>>>? _inFlightSync;
 
   @override
   Future<Either<Failure, String>> getLanguage() {
@@ -76,16 +77,63 @@ class SettingRepositoryImpl implements SettingRepository {
     List<String>? localTombstones,
     String? localStartDay,
   }) {
+    // Single-flight guard: concurrent callers (AuthNotifier, manual sync,
+    // autoSync) share the active run instead of racing Firestore writes.
+    final active = _inFlightSync;
+    if (active != null) {
+      return active;
+    }
+
+    final future = _performSyncHabits(
+      localHabits,
+      localTombstones: localTombstones,
+      localStartDay: localStartDay,
+    );
+    _inFlightSync = future;
+    future.whenComplete(() {
+      if (identical(_inFlightSync, future)) {
+        _inFlightSync = null;
+      }
+    });
+    return future;
+  }
+
+  Future<Either<Failure, List<HabitModel>>> _performSyncHabits(
+    List<HabitModel> localHabits, {
+    List<String>? localTombstones,
+    String? localStartDay,
+  }) {
     return NetworkErrorHandler.guard(() async {
-      // 1. Determine local start date (use parameter if provided, else get from local DS)
-      final effectiveStartDay =
-          localStartDay ?? habitLocalDataSource.getStartDate();
+      // 1. Ensure local DB metadata (startDay, tombstones, dirty dates) is loaded.
+      await habitLocalDataSource.init().timeout(_localTimeout);
+
+      // Re-read authoritative local habits from SQLite so dirty/hasExactCreatedAt
+      // flags are never lost via HabitEntity round-trips.
+      final freshLocalHabits = await habitLocalDataSource
+          .fetchHabitsFromDb()
+          .timeout(_localTimeout);
+      final effectiveLocalHabits = freshLocalHabits.isNotEmpty
+          ? freshLocalHabits
+          : localHabits;
+
+      final tombstoneSnapshot = List<String>.from(
+        (localTombstones ?? habitLocalDataSource.getLocalTombstones()).toSet(),
+      );
+      final dirtyHistorySnapshot = Set<String>.from(
+        habitLocalDataSource.getDirtyHistoryDates(),
+      );
+
+      // Only pass localStartDay when persisted locally or explicitly older than today.
+      final String? effectiveStartDay = localStartDay ??
+          (habitLocalDataSource.hasPersistedStartDate()
+              ? habitLocalDataSource.getStartDate()
+              : null);
 
       // 2. Sync habits via remote with timeout
-      final mergedHabits = await remoteDataSource
-          .syncHabits(
-            localHabits,
-            localTombstones: localTombstones,
+      final syncResult = await remoteDataSource
+          .syncHabitsWithResult(
+            effectiveLocalHabits,
+            localTombstones: tombstoneSnapshot,
             localStartDay: effectiveStartDay,
           )
           .timeout(
@@ -95,27 +143,65 @@ class SettingRepositoryImpl implements SettingRepository {
             },
           );
 
-      // 3. Persist habits to local database
+      // 3. Acknowledge ONLY the tombstones and dirty timestamps that actually synced.
+      if (syncResult.acknowledgedTombstones.isNotEmpty) {
+        habitLocalDataSource.removeLocalTombstones(
+          syncResult.acknowledgedTombstones,
+        );
+      }
+
+      // Preserve any habits added or deleted locally while sync was in flight
+      final currentDbHabits = await habitLocalDataSource
+          .fetchHabitsFromDb()
+          .timeout(_localTimeout);
+      final currentTombstones = habitLocalDataSource.getLocalTombstones().toSet();
+      final currentDirtyMap = {
+        for (final h in currentDbHabits)
+          if (h.isDirty) h.id: h,
+      };
+
+      final mergedToSave = <HabitModel>[];
+      final seenIds = <String>{};
+      for (final synced in syncResult.mergedHabits) {
+        if (currentTombstones.contains(synced.id)) continue;
+        final syncedTs = syncResult.syncedHabitUpdatedAtMs[synced.id];
+        final currentDirty = currentDirtyMap[synced.id];
+        if (currentDirty != null &&
+            currentDirty.updatedAt?.millisecondsSinceEpoch != syncedTs) {
+          // Local edit happened while sync was in flight; keep newer local copy.
+          mergedToSave.add(currentDirty);
+        } else {
+          mergedToSave.add(synced);
+        }
+        seenIds.add(synced.id);
+      }
+      // Keep brand-new local habits added while sync was in flight
+      for (final h in currentDbHabits) {
+        if (!seenIds.contains(h.id) &&
+            h.isDirty &&
+            !currentTombstones.contains(h.id)) {
+          mergedToSave.add(h);
+        }
+      }
+
       await habitLocalDataSource
-          .saveHabits(mergedHabits)
+          .saveHabits(mergedToSave)
           .timeout(_localTimeout);
 
-      // 4. Sync and persist history (Heatmap data)
-      if (remoteDataSource.isUserLoggedIn) {
-        // Find if there's a cloud start day to update locally
-        final cloudStartDay = await remoteDataSource.getUserStartDay().timeout(
-          _remoteTimeout,
-          onTimeout: () {
-            throw const TimeoutAppException(
-              'Fetching user cloud metadata timed out',
-            );
-          },
-        );
-
-        if (cloudStartDay != null && cloudStartDay != effectiveStartDay) {
-          habitLocalDataSource.updateStartDate(cloudStartDay);
+      // 4. Persist earliest valid startDay locally
+      final resolvedStartDay = syncResult.resolvedStartDay;
+      if (resolvedStartDay != null && resolvedStartDay.length == 8) {
+        final localCurrent = habitLocalDataSource.hasPersistedStartDate()
+            ? habitLocalDataSource.getStartDate()
+            : null;
+        if (localCurrent == null ||
+            resolvedStartDay.compareTo(localCurrent) < 0) {
+          habitLocalDataSource.updateStartDate(resolvedStartDay);
         }
+      }
 
+      // 5. Sync and persist history (Heatmap + per-habit completions)
+      if (remoteDataSource.isUserLoggedIn) {
         final localHistory = await habitLocalDataSource.getAllHabitStrengths();
         final localCompletions = await habitLocalDataSource
             .getAllHabitCompletions();
@@ -124,6 +210,7 @@ class SettingRepositoryImpl implements SettingRepository {
             .syncHabitHistoryWithCompletions(
               localRates: localHistory,
               localCompletions: localCompletions,
+              dirtyDates: dirtyHistorySnapshot,
             )
             .timeout(
               _remoteTimeout,
@@ -142,7 +229,13 @@ class SettingRepositoryImpl implements SettingRepository {
             .saveAllHabitCompletions(historyBundle.completions)
             .timeout(_localTimeout);
 
-        // 5. Sync AI API key (non-fatal if settings write/read fails)
+        if (historyBundle.acknowledgedDates.isNotEmpty) {
+          habitLocalDataSource.removeDirtyHistoryDates(
+            historyBundle.acknowledgedDates,
+          );
+        }
+
+        // 6. Sync AI API key (non-fatal if settings write/read fails)
         try {
           final localKey = localDataSource.getCustomGeminiApiKey();
           final remoteKey = await remoteDataSource
@@ -173,7 +266,7 @@ class SettingRepositoryImpl implements SettingRepository {
         }
       }
 
-      return mergedHabits;
+      return mergedToSave;
     });
   }
 

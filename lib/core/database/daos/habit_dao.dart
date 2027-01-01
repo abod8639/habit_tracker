@@ -13,17 +13,23 @@ class HabitDao extends DatabaseAccessor<AppDatabase> with _$HabitDaoMixin {
   static const Duration _batchTimeout = Duration(seconds: 10);
 
   Future<List<HabitRecord>> getAllHabits() {
-    return (select(
-      habits,
-    )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).get().timeout(
-      _defaultTimeout,
-    );
+    return (select(habits)..orderBy([
+          (t) => OrderingTerm(expression: t.sortOrder),
+          (t) => OrderingTerm(expression: t.createdAtMs),
+          (t) => OrderingTerm(expression: t.createdAt),
+          (t) => OrderingTerm(expression: t.id),
+        ]))
+        .get()
+        .timeout(_defaultTimeout);
   }
 
   Stream<List<HabitRecord>> watchAllHabits() {
-    return (select(
-          habits,
-        )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
+    return (select(habits)..orderBy([
+          (t) => OrderingTerm(expression: t.sortOrder),
+          (t) => OrderingTerm(expression: t.createdAtMs),
+          (t) => OrderingTerm(expression: t.createdAt),
+          (t) => OrderingTerm(expression: t.id),
+        ]))
         .watch()
         .handleError((error, stackTrace) {
           // Prevent stream crash by emitting safe empty list and logging
@@ -35,6 +41,29 @@ class HabitDao extends DatabaseAccessor<AppDatabase> with _$HabitDaoMixin {
     return (select(habits)..where((t) => t.id.equals(id)))
         .getSingleOrNull()
         .timeout(_defaultTimeout);
+  }
+
+  Future<List<HabitRecord>> getDirtyHabits() {
+    return (select(habits)..where((t) => t.isDirty.equals(true)))
+        .get()
+        .timeout(_defaultTimeout);
+  }
+
+  /// Clears [isDirty] only for habits whose [updatedAtMs] still matches the
+  /// synced snapshot, preventing edits made while sync was in flight from
+  /// losing their pending status.
+  Future<void> markHabitsClean(Map<String, int> syncedUpdatedAtMs) async {
+    if (syncedUpdatedAtMs.isEmpty) return;
+    await transaction(() async {
+      for (final entry in syncedUpdatedAtMs.entries) {
+        await (update(habits)..where(
+              (t) =>
+                  t.id.equals(entry.key) &
+                  t.updatedAtMs.equals(entry.value),
+            ))
+            .write(const HabitsCompanion(isDirty: Value(false)));
+      }
+    }).timeout(_batchTimeout);
   }
 
   Future<void> upsertHabit(HabitsCompanion habit) {
@@ -55,9 +84,8 @@ class HabitDao extends DatabaseAccessor<AppDatabase> with _$HabitDaoMixin {
         return;
       }
       await (delete(habits)..where((t) => t.id.isNotIn(activeIds))).go();
-      await (delete(
-        habitCompletions,
-      )..where((t) => t.habitId.isNotIn(activeIds))).go();
+      // Intentionally preserve habitCompletions for removed habits so historical
+      // streaks and heatmap entries remain accurate and consistent with Firestore.
       await batch((b) {
         b.insertAllOnConflictUpdate(habits, habitList);
       });
@@ -73,27 +101,29 @@ class HabitDao extends DatabaseAccessor<AppDatabase> with _$HabitDaoMixin {
   }
 
   Future<void> deleteHabitById(String id) async {
-    await transaction(() async {
-      await (delete(habits)..where((t) => t.id.equals(id))).go();
-      await (delete(habitCompletions)..where((t) => t.habitId.equals(id))).go();
-    }).timeout(_defaultTimeout);
+    await (delete(habits)..where((t) => t.id.equals(id)))
+        .go()
+        .timeout(_defaultTimeout);
   }
 
   Future<void> deleteMultipleHabits(List<String> ids) async {
     if (ids.isEmpty) return;
-    await transaction(() async {
-      await (delete(habits)..where((t) => t.id.isIn(ids))).go();
-      await (delete(habitCompletions)..where((t) => t.habitId.isIn(ids))).go();
-    }).timeout(_defaultTimeout);
+    await (delete(habits)..where((t) => t.id.isIn(ids)))
+        .go()
+        .timeout(_defaultTimeout);
   }
 
   Future<void> updateHabitOrder(List<String> ids) async {
+    final now = DateTime.now();
+    final nowMs = now.millisecondsSinceEpoch;
     await transaction(() async {
       for (int i = 0; i < ids.length; i++) {
         await (update(habits)..where((t) => t.id.equals(ids[i]))).write(
           HabitsCompanion(
             sortOrder: Value(i),
-            updatedAt: Value(DateTime.now()),
+            updatedAt: Value(now),
+            updatedAtMs: Value(nowMs),
+            isDirty: const Value(true),
           ),
         );
       }
@@ -105,27 +135,40 @@ class HabitDao extends DatabaseAccessor<AppDatabase> with _$HabitDaoMixin {
     bool isCompleted,
     DateTime? completedAt,
   ) {
+    final now = DateTime.now();
     return (update(habits)..where((t) => t.id.equals(id)))
         .write(
           HabitsCompanion(
             isCompleted: Value(isCompleted),
             completedAt: Value(completedAt),
-            updatedAt: Value(DateTime.now()),
+            completedAtMs: Value(completedAt?.millisecondsSinceEpoch),
+            updatedAt: Value(now),
+            updatedAtMs: Value(now.millisecondsSinceEpoch),
+            isDirty: const Value(true),
           ),
         )
         .timeout(_defaultTimeout);
   }
 
   Future<void> resetAllHabitsCompletion() {
+    final now = DateTime.now();
     return (update(habits))
         .write(
           HabitsCompanion(
             isCompleted: const Value(false),
             completedAt: const Value(null),
-            updatedAt: Value(DateTime.now()),
+            completedAtMs: const Value(null),
+            updatedAt: Value(now),
+            updatedAtMs: Value(now.millisecondsSinceEpoch),
+            isDirty: const Value(true),
           ),
         )
         .timeout(_defaultTimeout);
+  }
+
+  /// Removes all rows from [habits] while keeping historical [habitCompletions] intact.
+  Future<void> clearHabitsOnly() async {
+    await delete(habits).go().timeout(_defaultTimeout);
   }
 
   Future<void> clearAllHabits() async {

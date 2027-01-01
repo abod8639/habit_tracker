@@ -13,12 +13,15 @@ import 'package:habit_tracker/features/home/domain/utils/habit_date_utils.dart';
 
 class HabitSqlLocalDataSource implements IHabitLocalDataSource {
   static const String _persistentTombstonesKey = 'PERSISTENT_HABIT_TOMBSTONES';
+  static const String _dirtyHistoryDatesKey = 'DIRTY_HISTORY_DATES';
   final AppDatabase db;
   @override
   final HabitOfflineVaultDataSource? vaultDataSource;
   final List<String> _tombstones = [];
+  final Set<String> _dirtyHistoryDates = {};
   String? _lastUserId;
   String _cachedStartDate = todaysDateFormatted();
+  bool _hasPersistedStartDate = false;
 
   HabitSqlLocalDataSource(this.db, {this.vaultDataSource}) {
     // Initial async warm-up of memory cache
@@ -29,6 +32,7 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
   Future<void>? _initFuture;
   List<HabitModel> _cachedHabits = [];
 
+  @override
   Future<void> init() async {
     if (_isInitialized) return;
     return _initFuture ??= _doInit();
@@ -39,8 +43,9 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
     final startDay = await db.habitHistoryDao.getMetadata(
       HabitStorage.startDayKey,
     );
-    if (startDay != null) {
+    if (startDay != null && startDay.length == 8) {
       _cachedStartDate = startDay;
+      _hasPersistedStartDate = true;
     }
 
     try {
@@ -50,13 +55,31 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
       if (storedTombstones != null && storedTombstones.isNotEmpty) {
         final decoded = jsonDecode(storedTombstones);
         if (decoded is List) {
-          _tombstones.clear();
-          _tombstones.addAll(decoded.map((e) => e.toString()));
+          _tombstones
+            ..clear()
+            ..addAll(decoded.map((e) => e.toString()).toSet());
         }
       }
     } catch (e, stack) {
       AppLogger.warning('Failed to load persistent tombstones from database', tag: 'HabitSqlLocalDataSource', error: e, stackTrace: stack);
     }
+
+    try {
+      final storedDirtyDates = await db.habitHistoryDao.getMetadata(
+        _dirtyHistoryDatesKey,
+      );
+      if (storedDirtyDates != null && storedDirtyDates.isNotEmpty) {
+        final decoded = jsonDecode(storedDirtyDates);
+        if (decoded is List) {
+          _dirtyHistoryDates
+            ..clear()
+            ..addAll(decoded.map((e) => e.toString()));
+        }
+      }
+    } catch (e, stack) {
+      AppLogger.warning('Failed to load dirty history dates from database', tag: 'HabitSqlLocalDataSource', error: e, stackTrace: stack);
+    }
+
     _isInitialized = true;
   }
 
@@ -68,15 +91,27 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
     final List<String> staleHabitIdsToFix = [];
 
     for (final r in records) {
+      final createdAt = r.createdAtMs != null
+          ? DateTime.fromMillisecondsSinceEpoch(r.createdAtMs!)
+          : HabitModel.normalizeTimestamp(r.createdAt);
+      final updatedAt = r.updatedAtMs != null
+          ? DateTime.fromMillisecondsSinceEpoch(r.updatedAtMs!)
+          : (r.updatedAt != null
+                ? HabitModel.normalizeTimestamp(r.updatedAt!)
+                : null);
       bool isCompleted = r.isCompleted;
-      DateTime? completedAt = r.completedAt;
+      DateTime? completedAt = r.completedAtMs != null
+          ? DateTime.fromMillisecondsSinceEpoch(r.completedAtMs!)
+          : (r.completedAt != null
+                ? HabitModel.normalizeTimestamp(r.completedAt!)
+                : null);
 
       if (isCompleted) {
         final wasCompletedToday = (completedAt != null &&
                 HabitDateUtils.isSameDay(completedAt, now)) ||
             (completedAt == null &&
-                r.updatedAt != null &&
-                HabitDateUtils.isSameDay(r.updatedAt!, now));
+                updatedAt != null &&
+                HabitDateUtils.isSameDay(updatedAt, now));
         if (!wasCompletedToday) {
           isCompleted = false;
           completedAt = null;
@@ -89,17 +124,18 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
           id: r.id,
           name: r.name,
           isCompleted: isCompleted,
-          createdAt: r.createdAt,
+          createdAt: createdAt,
           completedAt: completedAt,
-          colorValue: r.colorValue,
+          colorValue: HabitModel.normalizeColorValue(r.colorValue),
           index: r.sortOrder,
-          updatedAt: r.updatedAt,
+          updatedAt: updatedAt,
+          isDirty: r.isDirty,
+          hasExactCreatedAt: r.createdAtMs != null,
         ),
       );
     }
 
     _cachedHabits = models;
-    _isInitialized = true;
 
     // Background self-healing of SQLite database rows for stale completions
     if (staleHabitIdsToFix.isNotEmpty) {
@@ -118,6 +154,7 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
             const HabitsCompanion(
               isCompleted: Value(false),
               completedAt: Value(null),
+              completedAtMs: Value(null),
             ),
             where: (t) => t.id.equals(id),
           );
@@ -134,22 +171,38 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
   }
 
   HabitsCompanion _modelToCompanion(HabitModel m, int sortOrder) {
+    final normalizedCreatedAt = HabitModel.normalizeTimestamp(m.createdAt);
+    final normalizedUpdatedAt = HabitModel.normalizeTimestamp(
+      m.updatedAt ?? DateTime.now(),
+    );
+    final normalizedCompletedAt = m.completedAt != null
+        ? HabitModel.normalizeTimestamp(m.completedAt!)
+        : null;
+
     return HabitsCompanion(
       id: Value(m.id),
       name: Value(m.name),
       isCompleted: Value(m.isCompleted),
-      createdAt: Value(m.createdAt),
-      completedAt: Value(m.completedAt),
-      colorValue: Value(m.colorValue),
+      createdAt: Value(normalizedCreatedAt),
+      createdAtMs: Value(
+        m.hasExactCreatedAt ? normalizedCreatedAt.millisecondsSinceEpoch : null,
+      ),
+      completedAt: Value(normalizedCompletedAt),
+      completedAtMs: Value(normalizedCompletedAt?.millisecondsSinceEpoch),
+      colorValue: Value(HabitModel.normalizeColorValue(m.colorValue)),
       sortOrder: Value(m.index ?? sortOrder),
-      updatedAt: Value(m.updatedAt ?? DateTime.now()),
+      updatedAt: Value(normalizedUpdatedAt),
+      updatedAtMs: Value(normalizedUpdatedAt.millisecondsSinceEpoch),
+      isDirty: Value(m.isDirty),
     );
   }
 
   @override
   Future<void> saveHabits(List<HabitModel> habits) async {
     if (habits.isEmpty) {
-      await db.habitDao.clearAllHabits();
+      // Preserve historical habitCompletions so deleted habits do not corrupt
+      // heatmap/streak history.
+      await db.habitDao.clearHabitsOnly();
       _cachedHabits = [];
       return;
     }
@@ -163,6 +216,20 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
   }
 
   @override
+  Future<void> markHabitsClean(Map<String, int> syncedUpdatedAtMs) async {
+    if (syncedUpdatedAtMs.isEmpty) return;
+    await db.habitDao.markHabitsClean(syncedUpdatedAtMs);
+    for (int i = 0; i < _cachedHabits.length; i++) {
+      final h = _cachedHabits[i];
+      final syncedTs = syncedUpdatedAtMs[h.id];
+      if (syncedTs != null &&
+          h.updatedAt?.millisecondsSinceEpoch == syncedTs) {
+        _cachedHabits[i] = h.copyWith(isDirty: false);
+      }
+    }
+  }
+
+  @override
   Future<void> saveHabitCompletionHistory(
     String habitId,
     bool isCompleted, {
@@ -170,6 +237,7 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
   }) async {
     final String today = todaysDateFormatted();
     await db.habitHistoryDao.recordCompletion(habitId, today, isCompleted);
+    markHistoryDateDirty(today);
   }
 
   @override
@@ -180,11 +248,14 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
   ) async {
     final habit = await db.habitDao.getHabitById(habitId);
     if (habit != null) {
+      final now = HabitModel.normalizeTimestamp(DateTime.now());
       await db.habitDao.updateHabit(
         HabitsCompanion(
           id: Value(habitId),
           name: Value(newName),
-          updatedAt: Value(DateTime.now()),
+          updatedAt: Value(now),
+          updatedAtMs: Value(now.millisecondsSinceEpoch),
+          isDirty: const Value(true),
         ),
       );
       await fetchHabitsFromDb();
@@ -282,9 +353,14 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
 
   @override
   void updateStartDate(String date) {
+    if (date.length != 8) return;
     _cachedStartDate = date;
+    _hasPersistedStartDate = true;
     db.habitHistoryDao.setMetadata(HabitStorage.startDayKey, date);
   }
+
+  @override
+  bool hasPersistedStartDate() => _hasPersistedStartDate;
 
   @override
   Future<void> saveAllHabitStrengths(Map<String, String> strengths) async {
@@ -331,6 +407,7 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
       dateStr,
       isCompleted,
     );
+    markHistoryDateDirty(dateStr);
   }
 
   @override
@@ -338,8 +415,28 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
 
   @override
   void addLocalTombstones(List<String> ids) {
-    _tombstones.addAll(ids);
-    _persistTombstones();
+    final existing = _tombstones.toSet();
+    bool changed = false;
+    for (final id in ids) {
+      if (existing.add(id)) {
+        _tombstones.add(id);
+        changed = true;
+      }
+    }
+    if (changed) {
+      _persistTombstones();
+    }
+  }
+
+  @override
+  void removeLocalTombstones(List<String> acknowledgedIds) {
+    if (acknowledgedIds.isEmpty) return;
+    final ackSet = acknowledgedIds.toSet();
+    final before = _tombstones.length;
+    _tombstones.removeWhere(ackSet.contains);
+    if (_tombstones.length != before) {
+      _persistTombstones();
+    }
   }
 
   @override
@@ -356,6 +453,38 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
       );
     } catch (e, stack) {
       AppLogger.warning('Failed to persist tombstones to database', tag: 'HabitSqlLocalDataSource', error: e, stackTrace: stack);
+    }
+  }
+
+  @override
+  Set<String> getDirtyHistoryDates() => Set.unmodifiable(_dirtyHistoryDates);
+
+  @override
+  void markHistoryDateDirty(String dateStr) {
+    if (dateStr.length != 8) return;
+    if (_dirtyHistoryDates.add(dateStr)) {
+      _persistDirtyHistoryDates();
+    }
+  }
+
+  @override
+  void removeDirtyHistoryDates(Set<String> acknowledgedDates) {
+    if (acknowledgedDates.isEmpty) return;
+    final before = _dirtyHistoryDates.length;
+    _dirtyHistoryDates.removeAll(acknowledgedDates);
+    if (_dirtyHistoryDates.length != before) {
+      _persistDirtyHistoryDates();
+    }
+  }
+
+  Future<void> _persistDirtyHistoryDates() async {
+    try {
+      await db.habitHistoryDao.setMetadata(
+        _dirtyHistoryDatesKey,
+        jsonEncode(_dirtyHistoryDates.toList()),
+      );
+    } catch (e, stack) {
+      AppLogger.warning('Failed to persist dirty history dates to database', tag: 'HabitSqlLocalDataSource', error: e, stackTrace: stack);
     }
   }
 
@@ -381,7 +510,12 @@ class HabitSqlLocalDataSource implements IHabitLocalDataSource {
     }
     await db.habitDao.clearAllHabits();
     await db.habitHistoryDao.clearAllHistory();
+    await db.habitHistoryDao.setMetadata(HabitStorage.startDayKey, '');
     _cachedHabits.clear();
+    _dirtyHistoryDates.clear();
+    await _persistDirtyHistoryDates();
+    _cachedStartDate = todaysDateFormatted();
+    _hasPersistedStartDate = false;
     clearLocalTombstones();
   }
 

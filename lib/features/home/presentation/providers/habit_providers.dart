@@ -6,7 +6,6 @@ import 'package:habit_tracker/core/providers/core_providers.dart';
 import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/data/datasources/habit_offline_vault_datasource.dart';
 import 'package:habit_tracker/features/home/data/models/date_time.dart';
-import 'package:habit_tracker/features/home/data/models/habit_model.dart';
 import 'package:habit_tracker/features/home/data/repositories/habit_repository_impl.dart';
 import 'package:habit_tracker/features/home/domain/entities/habit_entity.dart';
 import 'package:habit_tracker/features/home/domain/repositories/habit_repository.dart';
@@ -620,30 +619,20 @@ class HabitNotifier extends Notifier<HabitState> {
     state = state.copyWith(habits: currentHabits);
     clearSelection();
 
-    // 2. Persist in a single operation
-    final localDataSource = ref.read(habitLocalDataSourceProvider);
-    final firestoreService = ref.read(firestoreServiceProvider);
-
-    final models = currentHabits.map((e) => HabitModel.fromEntity(e)).toList();
-    await localDataSource.saveHabits(models);
-
-    if (firestoreService.isUserLoggedIn) {
-      unawaited(
-        firestoreService
-            .uploadHabits(models)
-            .timeout(const Duration(seconds: 15))
-            .catchError((Object e, StackTrace stack) {
-              AppLogger.warning(
-                'Error uploading updated habit colors',
-                tag: 'HabitNotifier',
-                error: e,
-                stackTrace: stack,
-              );
-            }),
-      );
-    }
-
-    _updateHomeWidget();
+    // 2. Persist through repository (marks only changed rows dirty & delta-uploads)
+    final repo = ref.read(habitRepositoryProvider);
+    final result = await repo.updateMultipleHabitsColor(ids, colorValue);
+    if (!ref.mounted) return;
+    result.fold(
+      (failure) {
+        state = state.copyWith(
+          activeFailure: failure,
+          errorMessage: failure.toMessage(),
+        );
+        refreshData();
+      },
+      (_) => _updateHomeWidget(),
+    );
   }
 
   Future<Map<String, int>> getCompletionStatusForDate(DateTime date) async {

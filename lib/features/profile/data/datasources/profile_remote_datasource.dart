@@ -317,12 +317,39 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
 
     if (deduplicated.isEmpty) return;
 
-    final batch = _firestore.batch();
     final col = _userBadgesCollection(uid);
-    for (final badge in deduplicated.values) {
-      batch.set(col.doc(badge.id), badge.toFirestoreUnlockMap());
+
+    // Fetch existing unlocked badge IDs to avoid re-writing immutable unlockedAt
+    // timestamps (firestore.rules enforces unlockedAt immutability on update).
+    Set<String> existingIds = const {};
+    try {
+      final existingSnap = await col.get().timeout(remoteTimeout);
+      existingIds = existingSnap.docs.map((d) => d.id).toSet();
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Could not fetch existing cloud badges before upsert; proceeding carefully: $e',
+        tag: 'ProfileRemoteDataSource',
+        error: e,
+        stackTrace: stack,
+      );
     }
-    await batch.commit().timeout(remoteTimeout);
+
+    final toWrite = deduplicated.values
+        .where((b) => !existingIds.contains(b.id))
+        .toList();
+    if (toWrite.isEmpty) return;
+
+    const maxBatchOps = 400;
+    for (int i = 0; i < toWrite.length; i += maxBatchOps) {
+      final end = (i + maxBatchOps) > toWrite.length
+          ? toWrite.length
+          : i + maxBatchOps;
+      final batch = _firestore.batch();
+      for (final badge in toWrite.sublist(i, end)) {
+        batch.set(col.doc(badge.id), badge.toFirestoreUnlockMap());
+      }
+      await batch.commit().timeout(remoteTimeout);
+    }
   }
 
   @override

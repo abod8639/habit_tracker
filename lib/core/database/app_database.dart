@@ -32,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -77,6 +77,12 @@ class AppDatabase extends _$AppDatabase {
         if (from < 4) {
           await ensureHabitCompletionsHasNoForeignKey();
         }
+        if (from < 5) {
+          await _safeAddHabitColumn(m, habits.createdAtMs, 'created_at_ms');
+          await _safeAddHabitColumn(m, habits.updatedAtMs, 'updated_at_ms');
+          await _safeAddHabitColumn(m, habits.completedAtMs, 'completed_at_ms');
+          await _safeAddHabitColumn(m, habits.isDirty, 'is_dirty');
+        }
       },
       beforeOpen: (details) async {
         // Enable WAL mode for high performance concurrency
@@ -86,6 +92,28 @@ class AppDatabase extends _$AppDatabase {
         await customStatement('PRAGMA foreign_keys = ON;');
       },
     );
+  }
+
+  Future<void> _safeAddHabitColumn(
+    Migrator m,
+    GeneratedColumn column,
+    String sqlColumnName,
+  ) async {
+    try {
+      final info = await customSelect('PRAGMA table_info(habits);').get();
+      final exists = info.any(
+        (row) => row.data['name']?.toString().toLowerCase() == sqlColumnName,
+      );
+      if (exists) return;
+      await m.addColumn(habits, column);
+    } catch (e, stack) {
+      AppLogger.warning(
+        'Failed to add column $sqlColumnName to habits table during migration: $e',
+        tag: 'AppDatabase',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   /// Removes any legacy foreign key constraint on [habit_completions] referencing [habits].

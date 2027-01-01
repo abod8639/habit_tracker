@@ -7,6 +7,7 @@ import 'package:habit_tracker/core/utils/app_logger.dart';
 import 'package:habit_tracker/features/home/data/datasources/habit_payload_processor.dart';
 import 'package:habit_tracker/features/home/data/datasources/i_habit_local_data_source.dart';
 import 'package:habit_tracker/features/home/data/models/habit_model.dart';
+import 'package:habit_tracker/features/home/data/models/habit_ordering_utils.dart';
 import 'package:habit_tracker/features/home/domain/entities/habit_entity.dart';
 import 'package:habit_tracker/features/home/domain/repositories/habit_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -26,7 +27,7 @@ class HabitRepositoryImpl implements HabitRepository {
   });
 
   static const Duration _cloudTimeout = Duration(seconds: 15);
-  Timer? _uploadHabitsDebounceTimer;
+  final Set<String> _pendingDeletedIds = {};
 
   void _syncInBackground(
     Future<void> Function() task,
@@ -39,7 +40,7 @@ class HabitRepositoryImpl implements HabitRepository {
           await task().timeout(_cloudTimeout);
         } catch (e, stack) {
           AppLogger.warning(
-            'Cloud sync error on $operation (saved locally): $e',
+            'Cloud sync error on $operation (saved locally as dirty): $e',
             tag: 'HabitRepositoryImpl',
             error: e,
             stackTrace: stack,
@@ -49,32 +50,85 @@ class HabitRepositoryImpl implements HabitRepository {
     );
   }
 
-  void _debounceUploadHabits(List<HabitModel> models) {
-    _uploadHabitsDebounceTimer?.cancel();
-    _uploadHabitsDebounceTimer = Timer(
-      const Duration(milliseconds: 1500),
-      () async {
-        if (firestoreService.isUserLoggedIn) {
-          try {
-            await firestoreService.uploadHabits(models).timeout(_cloudTimeout);
-          } catch (e, stack) {
-            AppLogger.warning(
-              'Debounced cloud sync error on toggle',
-              tag: 'HabitRepositoryImpl',
-              error: e,
-              stackTrace: stack,
-            );
-          }
-        }
-      },
+  Future<void> _markClean(List<HabitModel> uploaded) async {
+    final map = <String, int>{};
+    for (final h in uploaded) {
+      final ts = h.updatedAt?.millisecondsSinceEpoch;
+      if (ts != null) {
+        map[h.id] = ts;
+      }
+    }
+    if (map.isNotEmpty) {
+      await localDataSource.markHabitsClean(map);
+    }
+  }
+
+  Future<void> _uploadDelta(List<HabitModel> changed, String operation) async {
+    if (changed.isEmpty) return;
+    // Never resurrect a habit deleted after this background write was scheduled.
+    final filtered = changed
+        .where((h) => !_pendingDeletedIds.contains(h.id))
+        .toList();
+    if (filtered.isEmpty) return;
+    await firestoreService.uploadHabits(filtered);
+    await _markClean(filtered);
+  }
+
+  bool _hasNonSequentialIndices(List<HabitModel> models) {
+    for (int i = 0; i < models.length; i++) {
+      if (models[i].index != i) return true;
+    }
+    return false;
+  }
+
+  /// Detects duplicate or non-sequential indices (e.g. legacy rows both at
+  /// `index: 3`), sorts deterministically, and normalizes them to `0..n-1`.
+  ({List<HabitModel> habits, List<HabitModel> changed}) _healIndicesIfNeeded(
+    List<HabitModel> models, {
+    required DateTime now,
+  }) {
+    if (!_hasNonSequentialIndices(models)) {
+      return (habits: models, changed: const []);
+    }
+    final sorted = HabitOrderingUtils.sortDeterministically(models);
+    return HabitOrderingUtils.normalizeIndices(
+      sorted,
+      updatedAtForChanged: now,
+      markChangedDirty: true,
     );
+  }
+
+  List<HabitModel> _mergeDelta(
+    List<HabitModel> primary,
+    List<HabitModel> extra,
+  ) {
+    final map = <String, HabitModel>{};
+    for (final h in extra) {
+      map[h.id] = h;
+    }
+    for (final h in primary) {
+      map[h.id] = h;
+    }
+    return map.values.toList();
   }
 
   @override
   Future<Either<Failure, List<HabitEntity>>> getHabits() async {
     return NetworkErrorHandler.guard(() async {
+      await localDataSource.init();
       final models = await localDataSource.fetchHabitsFromDb();
-      return await HabitPayloadProcessor.modelsToEntities(models);
+      final healed = _healIndicesIfNeeded(
+        models,
+        now: HabitModel.normalizeTimestamp(DateTime.now()),
+      );
+      if (healed.changed.isNotEmpty) {
+        await localDataSource.saveHabits(healed.habits);
+        _syncInBackground(
+          () => _uploadDelta(healed.changed, 'healIndicesOnLoad'),
+          'healIndicesOnLoad',
+        );
+      }
+      return await HabitPayloadProcessor.modelsToEntities(healed.habits);
     });
   }
 
@@ -86,13 +140,19 @@ class HabitRepositoryImpl implements HabitRepository {
   @override
   Future<Either<Failure, void>> addMultipleHabits(List<String> names) async {
     return NetworkErrorHandler.guard(() async {
-      final models = List<HabitModel>.from(localDataSource.loadHabits());
-      final now = DateTime.now();
+      await localDataSource.init();
+      final now = HabitModel.normalizeTimestamp(DateTime.now());
+      final healedExisting = _healIndicesIfNeeded(
+        List<HabitModel>.from(localDataSource.loadHabits()),
+        now: now,
+      );
+      final models = List<HabitModel>.from(healedExisting.habits);
 
       final existingNames = models
           .map((m) => m.name.trim().toLowerCase())
           .toSet();
-      int addedCount = 0;
+      final addedModels = <HabitModel>[];
+      int nextIdx = HabitOrderingUtils.nextIndex(models);
 
       for (final name in names) {
         final trimmedName = name.trim();
@@ -103,24 +163,27 @@ class HabitRepositoryImpl implements HabitRepository {
         existingNames.add(normalizedName);
 
         final newModel = HabitModel(
-          id: "${now.microsecondsSinceEpoch}_${trimmedName.hashCode}_${models.length}",
+          id: HabitOrderingUtils.generateHabitId(now),
           name: trimmedName,
           isCompleted: false,
           createdAt: now,
           updatedAt: now,
-          index: models.length,
+          index: nextIdx++,
+          isDirty: true,
+          hasExactCreatedAt: true,
         );
         models.add(newModel);
-        addedCount++;
+        addedModels.add(newModel);
       }
 
-      if (addedCount == 0) return;
+      if (addedModels.isEmpty) return;
 
       await localDataSource.saveHabits(models);
       _cachedHeatmapData = null;
 
+      final delta = _mergeDelta(addedModels, healedExisting.changed);
       _syncInBackground(
-        () => firestoreService.uploadHabits(models),
+        () => _uploadDelta(delta, 'addMultipleHabits'),
         'addMultipleHabits',
       );
     });
@@ -129,32 +192,32 @@ class HabitRepositoryImpl implements HabitRepository {
   @override
   Future<Either<Failure, void>> editHabit(String id, String newName) async {
     return NetworkErrorHandler.guard(() async {
+      await localDataSource.init();
       final models = List<HabitModel>.from(localDataSource.loadHabits());
       final index = models.indexWhere((m) => m.id == id);
 
       if (index != -1) {
+        final now = HabitModel.normalizeTimestamp(DateTime.now());
         final m = models[index];
         final oldName = m.name;
-        models[index] = HabitModel(
-          id: m.id,
+        final updated = m.copyWith(
           name: newName,
-          isCompleted: m.isCompleted,
-          createdAt: m.createdAt,
-          completedAt: m.completedAt,
-          colorValue: m.colorValue,
-          index: m.index,
-          updatedAt: DateTime.now(),
+          updatedAt: now,
+          isDirty: true,
         );
+        models[index] = updated;
 
-        await localDataSource.saveHabits(models);
+        final healed = _healIndicesIfNeeded(models, now: now);
+        await localDataSource.saveHabits(healed.habits);
 
         if (oldName != newName) {
           await localDataSource.renameHabitHistory(id, oldName, newName);
           _cachedHeatmapData = null;
         }
 
+        final delta = _mergeDelta(healed.changed, [updated]);
         _syncInBackground(
-          () => firestoreService.uploadHabits(models),
+          () => _uploadDelta(delta, 'editHabit'),
           'editHabit',
         );
       }
@@ -170,19 +233,33 @@ class HabitRepositoryImpl implements HabitRepository {
   Future<Either<Failure, void>> deleteMultipleHabits(List<String> ids) async {
     return NetworkErrorHandler.guard(() async {
       if (ids.isEmpty) return;
+      await localDataSource.init();
 
       final idSet = ids.toSet();
+      _pendingDeletedIds.addAll(idSet);
+
       final models = List<HabitModel>.from(localDataSource.loadHabits());
       models.removeWhere((m) => idSet.contains(m.id));
 
-      await localDataSource.saveHabits(models);
+      final now = HabitModel.normalizeTimestamp(DateTime.now());
+      final reindexed = HabitOrderingUtils.normalizeIndices(
+        models,
+        updatedAtForChanged: now,
+        markChangedDirty: true,
+      );
+
+      await localDataSource.saveHabits(reindexed.habits);
       _cachedHeatmapData = null;
       localDataSource.addLocalTombstones(ids);
 
       _syncInBackground(
         () async {
-          await firestoreService.deleteHabits(ids);
-          await firestoreService.uploadHabits(models);
+          await firestoreService.deleteHabits(ids, rethrowOnError: true);
+          localDataSource.removeLocalTombstones(ids);
+          _pendingDeletedIds.removeAll(idSet);
+          if (reindexed.changed.isNotEmpty) {
+            await _uploadDelta(reindexed.changed, 'deleteMultipleHabits');
+          }
         },
         'deleteMultipleHabits',
       );
@@ -192,23 +269,24 @@ class HabitRepositoryImpl implements HabitRepository {
   @override
   Future<Either<Failure, void>> toggleHabit(String id, bool isCompleted) async {
     return NetworkErrorHandler.guard(() async {
+      await localDataSource.init();
       final models = List<HabitModel>.from(localDataSource.loadHabits());
       final index = models.indexWhere((m) => m.id == id);
 
       if (index != -1) {
         final m = models[index];
-        models[index] = HabitModel(
-          id: m.id,
-          name: m.name,
+        final now = HabitModel.normalizeTimestamp(DateTime.now());
+        final updated = m.copyWith(
           isCompleted: isCompleted,
-          createdAt: m.createdAt,
-          completedAt: isCompleted ? DateTime.now() : null,
-          colorValue: m.colorValue,
-          index: m.index,
-          updatedAt: DateTime.now(),
+          completedAt: isCompleted ? now : null,
+          clearCompletedAt: !isCompleted,
+          updatedAt: now,
+          isDirty: true,
         );
+        models[index] = updated;
 
-        await localDataSource.saveHabits(models);
+        final healed = _healIndicesIfNeeded(models, now: now);
+        await localDataSource.saveHabits(healed.habits);
         _cachedHeatmapData = null;
         await localDataSource.saveHabitCompletionHistory(
           m.id,
@@ -216,27 +294,31 @@ class HabitRepositoryImpl implements HabitRepository {
           habitName: m.name,
         );
 
-        final completedCount = models.where((m) => m.isCompleted).length;
-        final completionRate = models.isEmpty
+        final todayStr = todaysDateFormatted();
+        final completedCount = healed.habits.where((m) => m.isCompleted).length;
+        final completionRate = healed.habits.isEmpty
             ? 0.0
-            : completedCount / models.length;
+            : completedCount / healed.habits.length;
         await localDataSource.saveHabitStrength(
-          todaysDateFormatted(),
+          todayStr,
           completionRate.toString(),
         );
+        localDataSource.markHistoryDateDirty(todayStr);
 
+        final delta = _mergeDelta(healed.changed, [updated]);
         _syncInBackground(
-          () => firestoreService.uploadHabitCompletion(
-            m.id,
-            todaysDateFormatted(),
-            isCompleted,
-            completionRate: completionRate.toString(),
-          ),
+          () async {
+            await firestoreService.uploadHabitCompletion(
+              m.id,
+              todayStr,
+              isCompleted,
+              completionRate: completionRate.toString(),
+              rethrowOnError: true,
+            );
+            await _uploadDelta(delta, 'toggleHabit');
+          },
           'toggleHabit',
         );
-        if (firestoreService.isUserLoggedIn) {
-          _debounceUploadHabits(models);
-        }
       }
     });
   }
@@ -247,6 +329,7 @@ class HabitRepositoryImpl implements HabitRepository {
     int newIndex,
   ) async {
     return NetworkErrorHandler.guard(() async {
+      await localDataSource.init();
       final models = List<HabitModel>.from(localDataSource.loadHabits());
 
       if (newIndex > oldIndex) {
@@ -255,24 +338,17 @@ class HabitRepositoryImpl implements HabitRepository {
       final model = models.removeAt(oldIndex);
       models.insert(newIndex, model);
 
-      for (int i = 0; i < models.length; i++) {
-        final m = models[i];
-        models[i] = HabitModel(
-          id: m.id,
-          name: m.name,
-          isCompleted: m.isCompleted,
-          createdAt: m.createdAt,
-          completedAt: m.completedAt,
-          colorValue: m.colorValue,
-          index: i,
-          updatedAt: DateTime.now(),
-        );
-      }
+      final now = HabitModel.normalizeTimestamp(DateTime.now());
+      final reindexed = HabitOrderingUtils.normalizeIndices(
+        models,
+        updatedAtForChanged: now,
+        markChangedDirty: true,
+      );
 
-      await localDataSource.saveHabits(models);
+      await localDataSource.saveHabits(reindexed.habits);
 
       _syncInBackground(
-        () => firestoreService.uploadHabits(models),
+        () => _uploadDelta(reindexed.changed, 'reorderHabits'),
         'reorderHabits',
       );
     });
@@ -323,32 +399,29 @@ class HabitRepositoryImpl implements HabitRepository {
   @override
   Future<Either<Failure, void>> updateHabitOrder(List<String> ids) async {
     return NetworkErrorHandler.guard(() async {
+      await localDataSource.init();
       final models = localDataSource.loadHabits();
       final Map<String, HabitModel> modelMap = {for (var m in models) m.id: m};
-      final List<HabitModel> reorderedModels = [];
+      final List<HabitModel> orderedModels = [];
 
-      for (int i = 0; i < ids.length; i++) {
-        final m = modelMap[ids[i]];
+      for (final id in ids) {
+        final m = modelMap[id];
         if (m != null) {
-          reorderedModels.add(
-            HabitModel(
-              id: m.id,
-              name: m.name,
-              isCompleted: m.isCompleted,
-              createdAt: m.createdAt,
-              completedAt: m.completedAt,
-              colorValue: m.colorValue,
-              index: i,
-              updatedAt: DateTime.now(),
-            ),
-          );
+          orderedModels.add(m);
         }
       }
 
-      await localDataSource.saveHabits(reorderedModels);
+      final now = HabitModel.normalizeTimestamp(DateTime.now());
+      final reindexed = HabitOrderingUtils.normalizeIndices(
+        orderedModels,
+        updatedAtForChanged: now,
+        markChangedDirty: true,
+      );
+
+      await localDataSource.saveHabits(reindexed.habits);
 
       _syncInBackground(
-        () => firestoreService.uploadHabits(reorderedModels),
+        () => _uploadDelta(reindexed.changed, 'updateHabitOrder'),
         'updateHabitOrder',
       );
     });
@@ -364,28 +437,48 @@ class HabitRepositoryImpl implements HabitRepository {
     String id,
     int colorValue,
   ) async {
+    return updateMultipleHabitsColor([id], colorValue);
+  }
+
+  @override
+  Future<Either<Failure, void>> updateMultipleHabitsColor(
+    List<String> ids,
+    int colorValue,
+  ) async {
     return NetworkErrorHandler.guard(() async {
-      final models = localDataSource.loadHabits();
-      final index = models.indexWhere((h) => h.id == id);
-      if (index == -1) throw const CacheException('Habit not found');
+      if (ids.isEmpty) return;
+      await localDataSource.init();
 
-      final m = models[index];
-      models[index] = HabitModel(
-        id: m.id,
-        name: m.name,
-        isCompleted: m.isCompleted,
-        createdAt: m.createdAt,
-        completedAt: m.completedAt,
-        colorValue: colorValue,
-        index: m.index,
-        updatedAt: DateTime.now(),
-      );
+      final normalizedColor = HabitModel.normalizeColorValue(colorValue);
+      final idSet = ids.toSet();
+      final models = List<HabitModel>.from(localDataSource.loadHabits());
+      final now = HabitModel.normalizeTimestamp(DateTime.now());
+      final updatedModels = <HabitModel>[];
 
-      await localDataSource.saveHabits(models);
+      for (int i = 0; i < models.length; i++) {
+        final m = models[i];
+        if (idSet.contains(m.id)) {
+          final updated = m.copyWith(
+            colorValue: normalizedColor,
+            updatedAt: now,
+            isDirty: true,
+          );
+          models[i] = updated;
+          updatedModels.add(updated);
+        }
+      }
 
+      if (updatedModels.isEmpty) {
+        throw const CacheException('Habit not found');
+      }
+
+      final healed = _healIndicesIfNeeded(models, now: now);
+      await localDataSource.saveHabits(healed.habits);
+
+      final delta = _mergeDelta(healed.changed, updatedModels);
       _syncInBackground(
-        () => firestoreService.uploadHabits(models),
-        'updateHabitColor',
+        () => _uploadDelta(delta, 'updateMultipleHabitsColor'),
+        'updateMultipleHabitsColor',
       );
     });
   }
@@ -393,6 +486,11 @@ class HabitRepositoryImpl implements HabitRepository {
   @override
   List<String> getLocalTombstones() {
     return localDataSource.getLocalTombstones();
+  }
+
+  @override
+  void removeLocalTombstones(List<String> acknowledgedIds) {
+    localDataSource.removeLocalTombstones(acknowledgedIds);
   }
 
   @override
@@ -417,29 +515,33 @@ class HabitRepositoryImpl implements HabitRepository {
   @override
   Future<Either<Failure, void>> resetHabitsCompletion() async {
     return NetworkErrorHandler.guard(() async {
+      await localDataSource.init();
       final habits = await localDataSource.fetchHabitsFromDb();
       if (habits.isEmpty) return;
 
-      final resetHabits = habits
-          .map(
-            (h) => HabitModel(
-              id: h.id,
-              name: h.name,
-              isCompleted: false,
-              createdAt: h.createdAt,
-              completedAt: null,
-              colorValue: h.colorValue,
-              index: h.index,
-              updatedAt: DateTime.now(),
-            ),
-          )
-          .toList();
+      final now = HabitModel.normalizeTimestamp(DateTime.now());
+      final changed = <HabitModel>[];
+      final resetHabits = habits.map((h) {
+        if (!h.isCompleted && h.completedAt == null) {
+          return h;
+        }
+        final updated = h.copyWith(
+          isCompleted: false,
+          clearCompletedAt: true,
+          updatedAt: now,
+          isDirty: true,
+        );
+        changed.add(updated);
+        return updated;
+      }).toList();
+
+      if (changed.isEmpty) return;
 
       await localDataSource.saveHabits(resetHabits);
       _cachedHeatmapData = null;
 
       _syncInBackground(
-        () => firestoreService.uploadHabits(resetHabits),
+        () => _uploadDelta(changed, 'resetHabitsCompletion'),
         'resetHabitsCompletion',
       );
     });
@@ -470,11 +572,15 @@ class HabitRepositoryImpl implements HabitRepository {
       if (firestoreService.isUserLoggedIn) {
         final dateStr = convertDateTimeToString(date);
         _syncInBackground(
-          () => firestoreService.uploadHabitCompletion(
-            habitIdOrName,
-            dateStr,
-            isCompleted,
-          ),
+          () async {
+            await firestoreService.uploadHabitCompletion(
+              habitIdOrName,
+              dateStr,
+              isCompleted,
+              rethrowOnError: true,
+            );
+            localDataSource.removeDirtyHistoryDates({dateStr});
+          },
           'saveHabitCompletionToHistory',
         );
       }

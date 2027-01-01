@@ -152,15 +152,11 @@ class SyncNotifier extends Notifier<SyncState> {
 
       final habitRepo = ref.read(habitRepositoryProvider);
       final localTombstones = habitRepo.getLocalTombstones();
-      final localStartDay = ref
-          .read(habitNotifierProvider.notifier)
-          .getStartDay();
 
       final syncUseCase = ref.read(syncHabitsUseCaseProvider);
       final result = await syncUseCase(
         localHabits,
         localTombstones: localTombstones,
-        localStartDay: localStartDay,
       );
 
       if (_isDisposed) return null;
@@ -177,7 +173,6 @@ class SyncNotifier extends Notifier<SyncState> {
           return null;
         },
         (mergedHabits) {
-          habitRepo.clearLocalTombstones();
           habitRepo.markVaultSynced();
           final now = DateTime.now();
           if (!_isDisposed) {
@@ -214,15 +209,11 @@ class SyncNotifier extends Notifier<SyncState> {
 
       final habitRepo = ref.read(habitRepositoryProvider);
       final localTombstones = habitRepo.getLocalTombstones();
-      final localStartDay = ref
-          .read(habitNotifierProvider.notifier)
-          .getStartDay();
 
       final syncUseCase = ref.read(syncHabitsUseCaseProvider);
       final result = await syncUseCase(
         localHabits,
         localTombstones: localTombstones,
-        localStartDay: localStartDay,
       );
 
       if (_isDisposed) return null;
@@ -239,7 +230,6 @@ class SyncNotifier extends Notifier<SyncState> {
           return null;
         },
         (mergedHabits) {
-          habitRepo.clearLocalTombstones();
           habitRepo.markVaultSynced();
           final now = DateTime.now();
           if (!_isDisposed) {

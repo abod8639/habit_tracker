@@ -44,6 +44,9 @@ class _HangingFirestoreService implements FirestoreService {
   Future<void> uploadHabits(
     List<HabitModel> habits, {
     String? startDay,
+    Map<String, DateTime>? createdAtOverrides,
+    bool hasExistingUserDoc = true,
+    bool forceUpdateDisplayName = false,
   }) async {
     await _neverCompletes.future;
   }
@@ -54,6 +57,7 @@ class _HangingFirestoreService implements FirestoreService {
     String date,
     bool isCompleted, {
     String? completionRate,
+    bool rethrowOnError = false,
   }) async {
     await _neverCompletes.future;
   }

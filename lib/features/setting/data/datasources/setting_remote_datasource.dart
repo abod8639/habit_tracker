@@ -8,6 +8,11 @@ abstract class SettingRemoteDataSource {
     List<String>? localTombstones,
     String? localStartDay,
   });
+  Future<HabitSyncResult> syncHabitsWithResult(
+    List<HabitModel> localHabits, {
+    List<String>? localTombstones,
+    String? localStartDay,
+  });
   Future<DateTime?> getLastSyncTime();
   Future<void> uploadCustomApiKey(String key);
   Future<String?> downloadCustomApiKey();
@@ -17,6 +22,7 @@ abstract class SettingRemoteDataSource {
   Future<HabitHistoryCloudBundle> syncHabitHistoryWithCompletions({
     required Map<String, String> localRates,
     required Map<String, Map<String, bool>> localCompletions,
+    Set<String> dirtyDates = const {},
   });
 }
 
@@ -35,6 +41,19 @@ class SettingRemoteDataSourceImpl implements SettingRemoteDataSource {
     String? localStartDay,
   }) async {
     return await _firestoreService.syncHabits(
+      localHabits,
+      localTombstones: localTombstones ?? [],
+      localStartDay: localStartDay,
+    );
+  }
+
+  @override
+  Future<HabitSyncResult> syncHabitsWithResult(
+    List<HabitModel> localHabits, {
+    List<String>? localTombstones,
+    String? localStartDay,
+  }) async {
+    return await _firestoreService.syncHabitsWithResult(
       localHabits,
       localTombstones: localTombstones ?? [],
       localStartDay: localStartDay,
@@ -75,10 +94,12 @@ class SettingRemoteDataSourceImpl implements SettingRemoteDataSource {
   Future<HabitHistoryCloudBundle> syncHabitHistoryWithCompletions({
     required Map<String, String> localRates,
     required Map<String, Map<String, bool>> localCompletions,
+    Set<String> dirtyDates = const {},
   }) async {
     return await _firestoreService.syncHabitHistoryWithCompletions(
       localRates: localRates,
       localCompletions: localCompletions,
+      dirtyDates: dirtyDates,
     );
   }
 }
