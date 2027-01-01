@@ -182,22 +182,12 @@ class AiSection extends ConsumerWidget {
 
   String _formatModelBadge(String modelId) {
     switch (modelId) {
-      case 'gemini-4-hydrogen':
-        return '4 Hydrogen';
       case 'gemini-3.5-flash-lite':
         return '3.5 Flash Lite';
-      case 'gemini-3.5-flash':
-        return '3.5 Flash';
       case 'gemini-3.8-flash':
         return '3.8 Flash';
-      case 'gemini-3.7-flash':
-        return '3.7 Flash';
-      case 'gemini-3.6-flash':
-        return '3.6 Flash';
-      case 'gemini-flash-lite-latest':
-        return 'Flash Lite';
-      case 'gemini-flash-latest':
-        return 'Flash Latest';
+      case 'gemini-4-hydrogen':
+        return '4 Hydrogen';
       default:
         if (modelId.startsWith('gemini-')) {
           return modelId.replaceFirst('gemini-', '');

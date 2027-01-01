@@ -1165,10 +1165,10 @@ class S {
     );
   }
 
-  /// `Enter model ID (e.g. gemini-3.5-flash)`
+  /// `Enter model ID (e.g. gemini-3.8-flash)`
   String get customModelHint {
     return Intl.message(
-      'Enter model ID (e.g. gemini-3.5-flash)',
+      'Enter model ID (e.g. gemini-3.8-flash)',
       name: 'customModelHint',
       desc: '',
       args: [],

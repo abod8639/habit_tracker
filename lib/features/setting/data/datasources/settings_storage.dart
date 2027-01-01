@@ -131,7 +131,8 @@ class SettingsStorage {
     final model = _storage.getString(_customGeminiModelKey);
     if (model == null) return null;
     final modelStr = model.trim();
-    if (modelStr.contains('2.5') ||
+    if (modelStr == 'gemini-helium' ||
+        modelStr.contains('2.5') ||
         modelStr.contains('2.0') ||
         modelStr.contains('1.5')) {
       _storage.remove(_customGeminiModelKey);

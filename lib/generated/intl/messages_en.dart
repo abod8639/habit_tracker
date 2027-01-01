@@ -559,7 +559,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Specify any other accessible Gemini model ID",
     ),
     "customModelHint": MessageLookupByLibrary.simpleMessage(
-      "Enter model ID (e.g. gemini-3.5-flash)",
+      "Enter model ID (e.g. gemini-3.8-flash)",
     ),
     "dailyReminder": MessageLookupByLibrary.simpleMessage("Daily Reminder"),
     "dailyReminderAllCompleted": MessageLookupByLibrary.simpleMessage(

@@ -27,69 +27,28 @@ class _ModelItem {
 
 const List<_ModelItem> _presetModels = [
   _ModelItem(
-    id:'gemini-helium',
-    title: 'Gemini helium',
-    getSubtitle: _getHydrogenSubtitle,
-    svgPath: 'assets/svg/habitstats/stat_ai_sparkle.svg',
-      ),
-  _ModelItem(
-    id: 'gemini-4-hydrogen',
-    title: 'Gemini 4 Hydrogen',
-    getSubtitle: _getHydrogenSubtitle,
-    svgPath: 'assets/svg/habitstats/stat_ai_sparkle.svg',
-  ),
-  _ModelItem(
     id: 'gemini-3.5-flash-lite',
     title: 'Gemini 3.5 Flash Lite',
     getSubtitle: _getFastestSubtitle,
     svgPath: 'assets/svg/setting/setting_bolt.svg',
   ),
   _ModelItem(
-    id: 'gemini-3.5-flash',
-    title: 'Gemini 3.5 Flash',
+    id: 'gemini-3.8-flash',
+    title: 'Gemini 3.8 Flash',
     getSubtitle: _getBalancedSubtitle,
     svgPath: 'assets/svg/setting/setting_speed.svg',
   ),
   _ModelItem(
-    id: 'gemini-3.8-flash',
-    title: 'Gemini 3.8 Flash',
+    id: 'gemini-4-hydrogen',
+    title: 'Gemini 4 Hydrogen',
     getSubtitle: _getSmartestSubtitle,
     svgPath: 'assets/svg/habitstats/stat_ai_sparkle.svg',
   ),
-  _ModelItem(
-    id: 'gemini-3.7-flash',
-    title: 'Gemini 3.7 Flash',
-    getSubtitle: _getReasoningSubtitle,
-    svgPath: 'assets/svg/setting/setting_brain.svg',
-  ),
-  _ModelItem(
-    id: 'gemini-3.6-flash',
-    title: 'Gemini 3.6 Flash',
-    getSubtitle: _getVersatileSubtitle,
-    svgPath: 'assets/svg/setting/setting_widgets.svg',
-  ),
-  _ModelItem(
-    id: 'gemini-flash-lite-latest',
-    title: 'Gemini Flash Lite (Latest)',
-    getSubtitle: _getLatestLiteSubtitle,
-    svgPath: 'assets/svg/setting/setting_update.svg',
-  ),
-  _ModelItem(
-    id: 'gemini-flash-latest',
-    title: 'Gemini Flash (Latest)',
-    getSubtitle: _getLatestSubtitle,
-    svgPath: 'assets/svg/setting/setting_update.svg',
-  ),
 ];
 
-String _getHydrogenSubtitle(S s) => 'Next-Gen High-Efficiency Model';
 String _getFastestSubtitle(S s) => s.fastestModel;
 String _getBalancedSubtitle(S s) => s.balancedModel;
 String _getSmartestSubtitle(S s) => s.smartestModel;
-String _getReasoningSubtitle(S s) => s.reasoningModel;
-String _getVersatileSubtitle(S s) => 'Versatile Performance';
-String _getLatestLiteSubtitle(S s) => 'Auto-updating Flash Lite';
-String _getLatestSubtitle(S s) => 'Auto-updating Flash';
 
 /// Neumorphic Dialog for choosing the active Gemini AI model.
 /// Reuses core UI components from `lib/core/components/`.

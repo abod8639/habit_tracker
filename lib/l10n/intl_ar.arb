@@ -134,7 +134,7 @@
   "aiModelDialogTitle": "اختيار موديل الذكاء الاصطناعي",
   "aiModelDialogDesc": "اختر موديل Gemini المستخدم للمساعد الذكي، توليد الخطط، ومسح العادات.",
   "customModel": "موديل مخصص",
-  "customModelHint": "أدخل معرّف الموديل (مثل: gemini-3.5-flash)",
+  "customModelHint": "أدخل معرّف الموديل (مثل: gemini-3.8-flash)",
   "customModelDesc": "أدخل أي معرّف موديل Gemini متاح لحسابك",
   "modelSavedSuccess": "تم تحديث موديل الذكاء الاصطناعي بنجاح",
   "modelResetSuccess": "تمت استعادة الموديل الافتراضي",

@@ -85,20 +85,14 @@ class GeminiService {
 
   /// Ordered strictly by response speed (fastest, lowest latency models first)
   static const List<String> supportedCandidateModels = [
-    'gemini-helium',
-    'gemini-4-hydrogen',
     'gemini-3.5-flash-lite',
-    'gemini-flash-lite-latest',
-    'gemini-3-flash-preview',
-    'gemini-3.5-flash',
     'gemini-3.8-flash',
-    'gemini-3.7-flash',
-    'gemini-3.6-flash',
-    'gemini-flash-latest',
+    'gemini-4-hydrogen',
   ];
 
-  /// Models known to be sunset or deprecated for new Gemini accounts
+  /// Models known to be sunset, deprecated, or invalid for Gemini accounts
   static const List<String> deprecatedModels = [
+    'gemini-helium',
     'gemini-2.5-flash-lite',
     'gemini-2.5-flash',
     'gemini-2.5-pro',

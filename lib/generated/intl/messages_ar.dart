@@ -569,7 +569,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "أدخل أي معرّف موديل Gemini متاح لحسابك",
     ),
     "customModelHint": MessageLookupByLibrary.simpleMessage(
-      "أدخل معرّف الموديل (مثل: gemini-3.5-flash)",
+      "أدخل معرّف الموديل (مثل: gemini-3.8-flash)",
     ),
     "dailyReminder": MessageLookupByLibrary.simpleMessage("التذكير اليومي"),
     "dailyReminderAllCompleted": MessageLookupByLibrary.simpleMessage(
