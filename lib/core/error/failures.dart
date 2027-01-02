@@ -93,3 +93,40 @@ class UnknownFailure extends Failure {
     StackTrace? stackTrace,
   ]) : super(cause: cause, stackTrace: stackTrace);
 }
+
+/// Typed failure categories dedicated to the GitHub self-update pipeline.
+/// Kept isolated from [GeminiService] error mappings so AI messages never leak into updates.
+enum AppUpdateErrorType {
+  network,
+  timeout,
+  rateLimited,
+  noReleases,
+  server,
+  parsing,
+  invalidUrl,
+  diskSpace,
+  cancelled,
+  checksumMismatch,
+  invalidApk,
+  packageMismatch,
+  signatureMismatch,
+  fileNotFound,
+  installFailed,
+  unknown,
+}
+
+class AppUpdateFailure extends Failure {
+  final AppUpdateErrorType type;
+  final DateTime? retryAfter;
+
+  const AppUpdateFailure({
+    required this.type,
+    required String message,
+    this.retryAfter,
+    super.cause,
+    super.stackTrace,
+  }) : super(message);
+
+  @override
+  List<Object?> get props => [type, message, retryAfter, cause];
+}
