@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "575224289908-9evatsf65d6scqt7vpjseak9j9hsprhj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.habit_tracker",
+            "certificate_hash": "c3246dc2479c002eb972483a5d8804576637aa79"
+          }
+        },
+        {
           "client_id": "575224289908-h8s7sbtfj2bm6f0hiddld65cvauehk93.apps.googleusercontent.com",
           "client_type": 3
         }
