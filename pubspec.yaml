@@ -48,6 +48,8 @@ dependencies:
 
   material_ui: ^1.14.0
   flutter_markdown: ^0.7.7+1
+  package_info_plus: ^10.2.2
+  crypto: ^3.0.8
 dev_dependencies:
   build_runner: ^2.4.13
   drift_dev: ^2.21.2
