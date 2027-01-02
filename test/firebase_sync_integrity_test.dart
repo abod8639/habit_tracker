@@ -144,9 +144,10 @@ void main() {
 
   group('Firebase Sync Integrity & Long-Term Durability', () {
     test('preserves exact millisecond precision in createdAt/updatedAt/completedAt', () async {
-      final createdAt = DateTime.fromMillisecondsSinceEpoch(1798763564411);
-      final updatedAt = DateTime.fromMillisecondsSinceEpoch(1798763999789);
-      final completedAt = DateTime.fromMillisecondsSinceEpoch(1798763888123);
+      final now = DateTime.now();
+      final createdAt = DateTime(now.year, now.month, now.day, 0, 10, 11, 411);
+      final updatedAt = DateTime(now.year, now.month, now.day, 0, 20, 22, 789);
+      final completedAt = DateTime(now.year, now.month, now.day, 0, 15, 33, 123);
 
       await localDs.saveHabits([
         HabitModel(
@@ -164,9 +165,9 @@ void main() {
 
       final reloaded = await localDs.fetchHabitsFromDb();
       expect(reloaded.length, 1);
-      expect(reloaded.first.createdAt.millisecondsSinceEpoch, 1798763564411);
-      expect(reloaded.first.updatedAt?.millisecondsSinceEpoch, 1798763999789);
-      expect(reloaded.first.completedAt?.millisecondsSinceEpoch, 1798763888123);
+      expect(reloaded.first.createdAt.millisecondsSinceEpoch, createdAt.millisecondsSinceEpoch);
+      expect(reloaded.first.updatedAt?.millisecondsSinceEpoch, updatedAt.millisecondsSinceEpoch);
+      expect(reloaded.first.completedAt?.millisecondsSinceEpoch, completedAt.millisecondsSinceEpoch);
       expect(reloaded.first.isDirty, isTrue);
       expect(reloaded.first.hasExactCreatedAt, isTrue);
     });

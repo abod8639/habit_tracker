@@ -6,7 +6,7 @@ class AppConfig {
   AppConfig._();
 
   /// Current installed application version
-  static const String appVersion = '1.4.0';
+  static const String appVersion = '1.5.0';
 
   /// GitHub repository information
   static const String githubOwner = 'abod8639';
