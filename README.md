@@ -9,7 +9,7 @@ A **beautiful**, **responsive**, and **intuitive** habit tracking app built with
 
 <div align="center">
 
-[![Download Android APK](https://img.shields.io/badge/Download_APK-Android-3DDC84?logo=android&logoColor=white)](https://github.com/abod8639/habit_tracker/releases/latest/download/app-release.apk)
+[![Download Android APK](https://img.shields.io/badge/Download_APK-arm64--v8a_(Android)-3DDC84?logo=android&logoColor=white)](https://github.com/abod8639/habit_tracker/releases/latest/download/app-arm64-v8a-release.apk)
 [![Latest Release](https://img.shields.io/github/v/release/abod8639/habit_tracker?logo=github&color=blue)](https://github.com/abod8639/habit_tracker/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -27,8 +27,8 @@ A **beautiful**, **responsive**, and **intuitive** habit tracking app built with
 </div>
 
 <p align="center">
-  <a href="https://github.com/abod8639/habit_tracker/releases/latest/download/app-release.apk">
-    <img src="https://img.shields.io/badge/Direct_Download-Android_APK-3DDC84?logo=android&logoColor=white" alt="Download APK" height="42" />
+  <a href="https://github.com/abod8639/habit_tracker/releases/latest/download/app-arm64-v8a-release.apk">
+    <img src="https://img.shields.io/badge/Download_APK-arm64--v8a_(Recommended)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download APK (arm64-v8a)" height="42" />
   </a>
 </p>
 
@@ -78,16 +78,31 @@ A **beautiful**, **responsive**, and **intuitive** habit tracking app built with
 You can download and install the app directly on your Android device without building from source:
 
 <p align="center">
-  <a href="https://github.com/abod8639/habit_tracker/releases/latest/download/app-release.apk">
-    <img src="https://img.shields.io/badge/Direct_Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" height="42" />
+  <a href="https://github.com/abod8639/habit_tracker/releases/latest/download/app-arm64-v8a-release.apk">
+    <img src="https://img.shields.io/badge/Download_APK-arm64--v8a_(Recommended)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download APK (arm64-v8a)" height="42" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/abod8639/habit_tracker/releases/latest/download/app-armeabi-v7a-release.apk">
+    <img src="https://img.shields.io/badge/Download_APK-armeabi--v7a_(32--bit)-2E7D32?style=for-the-badge&logo=android&logoColor=white" alt="Download APK (armeabi-v7a)" height="42" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/abod8639/habit_tracker/releases/latest/download/app-x86_64-release.apk">
+    <img src="https://img.shields.io/badge/Download_APK-x86__64-0277BD?style=for-the-badge&logo=android&logoColor=white" alt="Download APK (x86_64)" height="42" />
   </a>
 </p>
 
+| Architecture | Direct Download | Best For |
+| :---: | :---: | :--- |
+| **arm64-v8a** *(Recommended)* | [app-arm64-v8a-release.apk](https://github.com/abod8639/habit_tracker/releases/latest/download/app-arm64-v8a-release.apk) | Almost all modern Android phones |
+| **armeabi-v7a** | [app-armeabi-v7a-release.apk](https://github.com/abod8639/habit_tracker/releases/latest/download/app-armeabi-v7a-release.apk) | Older 32-bit Android devices |
+| **x86_64** | [app-x86_64-release.apk](https://github.com/abod8639/habit_tracker/releases/latest/download/app-x86_64-release.apk) | Emulators & x86_64 tablets |
+| **Checksums** | [SHA256SUMS.txt](https://github.com/abod8639/habit_tracker/releases/latest/download/SHA256SUMS.txt) | Verify APK integrity (SHA-256) |
+
 ### Quick Installation Steps:
-1. Tap the **Download Android APK** button above (or download directly from the [latest GitHub Release](https://github.com/abod8639/habit_tracker/releases/latest)).
-2. Once the download completes, open `app-release.apk` on your Android device.
+1. Tap the **arm64-v8a** button above (or pick your device's ABI from the table / [latest GitHub Release](https://github.com/abod8639/habit_tracker/releases/latest)).
+2. Once the download completes, open the downloaded `.apk` file on your Android device.
 3. If prompted, grant permission to **"Install unknown apps"** in your device settings.
-4. Tap **Install** and launch the app.
+4. Tap **Install** and launch the app. Future updates download and install directly from **Settings → App Update**.
 
 ---
 
@@ -99,7 +114,7 @@ Follow the [Flutter installation guide](https://docs.flutter.dev/get-started/ins
 
 ### 2. Clone the Repository
 ```bash
-git clone https://github.com/abod8639/flutter_habit_tracker.git
+git clone https://github.com/abod8639/habit_tracker.git
 cd habit_tracker
 ```
 
