@@ -1,8 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:habit_tracker/core/components/my_app_bar.dart';
 import 'package:habit_tracker/core/components/page_entrance_transition.dart';
 import 'package:habit_tracker/core/config/app_config.dart';
+import 'package:habit_tracker/core/providers/app_version_provider.dart';
 import 'package:habit_tracker/core/theme/app_radius.dart';
 import 'package:habit_tracker/core/theme/app_shadows.dart';
 import 'package:habit_tracker/core/utils/app_logger.dart';
@@ -10,17 +12,16 @@ import 'package:habit_tracker/core/utils/keyboard_shortcuts.dart';
 import 'package:habit_tracker/generated/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class AboutPage extends StatefulWidget {
+class AboutPage extends ConsumerStatefulWidget {
   const AboutPage({super.key});
 
   @override
-  State<AboutPage> createState() => _AboutPageState();
+  ConsumerState<AboutPage> createState() => _AboutPageState();
 }
 
-class _AboutPageState extends State<AboutPage> {
+class _AboutPageState extends ConsumerState<AboutPage> {
   static const String _githubRepoUrl = AppConfig.githubRepoUrl;
-  static const String _downloadApkUrl = AppConfig.fallbackApkUrl;
-  static const String _appVersion = AppConfig.appVersion;
+  static const String _releasesUrl = AppConfig.githubReleasesUrl;
 
   final FocusNode _focusNode = FocusNode();
 
@@ -47,6 +48,7 @@ class _AboutPageState extends State<AboutPage> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final appVersion = ref.watch(appVersionProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
@@ -133,7 +135,7 @@ class _AboutPageState extends State<AboutPage> {
                               ),
                             ),
                             child: Text(
-                              'v$_appVersion',
+                              'v$appVersion',
                               style: TextStyle(
                                 color: primaryColor,
                                 fontSize: 12,
@@ -394,7 +396,7 @@ class _AboutPageState extends State<AboutPage> {
                           title: isArabic
                               ? 'المستودع البرمجي على GitHub'
                               : 'GitHub Repository',
-                          subtitle: 'github.com/abod8639/flutter_habit_tracker',
+                          subtitle: 'github.com/abod8639/habit_tracker',
                           onTap: () => _openUrl(_githubRepoUrl),
                           primaryColor: primaryColor,
                         ),
@@ -408,7 +410,7 @@ class _AboutPageState extends State<AboutPage> {
                           subtitle: isArabic
                               ? 'أحدث إصدار مباشر'
                               : 'Latest direct release',
-                          onTap: () => _openUrl(_downloadApkUrl),
+                          onTap: () => _openUrl(_releasesUrl),
                           primaryColor: primaryColor,
                         ),
                         const Divider(height: 16),
