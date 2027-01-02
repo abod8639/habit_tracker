@@ -93,6 +93,11 @@ assets/env
 assets/.env
 TODO.md
 
+# Android signing secrets
+android/key.properties
+*.jks
+*.keystore
+
 # Local build artifacts and diagnostics
 APK/
 analysis.txt
