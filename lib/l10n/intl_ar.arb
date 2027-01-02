@@ -298,6 +298,94 @@
   },
   "appUpdateDownloadButton": "تحميل التحديث",
   "appUpdateLaterButton": "لاحقاً",
+  "appUpdateCheckTitle": "تحديث التطبيق",
+  "appUpdateUpToDateSubtitle": "أنت تستخدم أحدث إصدار (v{version})",
+  "@appUpdateUpToDateSubtitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateTapToCheckSubtitle": "الإصدار الحالي v{version} • اضغط للتحقق من GitHub",
+  "@appUpdateTapToCheckSubtitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateCheckingSubtitle": "جاري التحقق من وجود تحديثات...",
+  "appUpdateCheckFailedSubtitle": "تعذّر التحقق • اضغط لإعادة المحاولة",
+  "appUpdateUpToDateSnack": "أنت تستخدم بالفعل أحدث إصدار (v{version})",
+  "@appUpdateUpToDateSnack": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDownloadingTitle": "جاري تحميل التحديث...",
+  "appUpdateDownloadingSubtitle": "تم تنزيل {percent}% • اضغط لعرض التقدّم",
+  "@appUpdateDownloadingSubtitle": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateVerifyingMessage": "جاري التحقق من سلامة الملف (SHA-256)...",
+  "appUpdateInstallingMessage": "تم فتح مثبّت Android لإكمال التحديث...",
+  "appUpdateReadyToInstallTitle": "التحديث جاهز للتثبيت",
+  "appUpdateReadyToInstallSubtitle": "اكتمل التحميل والتحقق • اضغط للتثبيت",
+  "appUpdateInstallNowButton": "تثبيت التحديث الآن",
+  "appUpdateStartNowButton": "التحديث الآن",
+  "appUpdateCancelButton": "إلغاء",
+  "appUpdateRetryButton": "إعادة المحاولة",
+  "appUpdateOpenGithubButton": "فتح صفحة الإصدار على GitHub",
+  "appUpdateReleaseNotesTitle": "ما الجديد في هذا الإصدار",
+  "appUpdateNoReleaseNotes": "لا توجد ملاحظات إصدار مرفقة.",
+  "appUpdateVersionComparison": "الإصدار الحالي v{current} ← الجديد v{latest}",
+  "@appUpdateVersionComparison": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateNoApkAssetNotice": "لا يتوفر ملف APK مباشر مرفق بهذا الإصدار. يمكنك فتح صفحة الإصدار على GitHub.",
+  "appUpdateChecksumMissingTitle": "لا تتوفر بصمة تحقق (SHA-256)",
+  "appUpdateChecksumMissingMessage": "تم تنزيل ملف APK بنجاح من GitHub، لكن هذا الإصدار لا يحتوي على بصمة SHA-256 للتحقق الإضافي. هل ترغب بالمتابعة إلى المثبّت؟",
+  "appUpdateProceedInstallButton": "المتابعة والتثبيت",
+  "appUpdateChecksumMismatchError": "فشل التحقق الأمني من بصمة SHA-256. تم حذف الملف لحماية جهازك.",
+  "appUpdatePermissionTitle": "مطلوب إذن تثبيت التطبيقات",
+  "appUpdatePermissionMessage": "اسمح لهذا التطبيق بتثبيت التحديثات من إعدادات النظام، ثم ارجع لإكمال التثبيت تلقائياً.",
+  "appUpdatePermissionStillDenied": "لم يتم تفعيل إذن تثبيت التطبيقات بعد. يمكنك المحاولة مرة أخرى.",
+  "appUpdateOpenSettingsButton": "فتح إعدادات الصلاحية",
+  "appUpdateFileMissingError": "تم حذف ملف التحديث المؤقت من ذاكرة الجهاز. أعد التنزيل للمتابعة.",
+  "appUpdateSignatureMismatchError": "مفتاح توقيع التحديث لا يطابق النسخة المثبّتة حالياً (قد يكون بسبب الانتقال من نسخة التطوير إلى نسخة رسمية). افتح صفحة الإصدار وثبّت النسخة الجديدة بعد حذف النسخة القديمة.",
+  "appUpdatePackageMismatchError": "ملف التحديث لا ينتمي لنفس التطبيق وتم إيقاف التثبيت لحمايتك.",
+  "appUpdateInvalidApkError": "ملف APK تالف أو غير صالح. يرجى إعادة التنزيل.",
+  "appUpdateDiskSpaceError": "لا توجد مساحة تخزين كافية لتنزيل التحديث.",
+  "appUpdateRateLimitedError": "تم الوصول مؤقتاً إلى حد طلبات GitHub. حاول مجدداً بعد قليل.",
+  "appUpdateRateLimitedRetryAt": "تم الوصول لحد طلبات GitHub. يرجى المحاولة بعد {time}.",
+  "@appUpdateRateLimitedRetryAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateNoReleasesError": "لم يتم العثور على إصدارات منشورة على GitHub بعد.",
+  "appUpdateNetworkError": "تعذّر الاتصال بالإنترنت. تحقق من اتصالك وأعد المحاولة.",
+  "appUpdateTimeoutError": "انتهت مهلة الاتصال. يرجى إعادة المحاولة.",
+  "appUpdateServerError": "حدث خطأ أثناء التواصل مع خادم GitHub.",
+  "appUpdateCheckDebounceMessage": "انتظر بضع ثوانٍ قبل التحقق مرة أخرى.",
+  "appUpdateNonAndroidNotice": "التثبيت المباشر متاح على Android فقط. يمكنك فتح صفحة الإصدار على GitHub.",
+  "appUpdateCloseWarning": "هل تريد إلغاء التنزيل الجاري وإغلاق النافذة؟",
   "showcaseTutorial": "دليل استخدام التطبيق",
   "showcaseStepIndicator": "خطوة {current} من {total}",
   "@showcaseStepIndicator": {

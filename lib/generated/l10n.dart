@@ -2285,6 +2285,436 @@ class S {
     );
   }
 
+  /// `App Update`
+  String get appUpdateCheckTitle {
+    return Intl.message(
+      'App Update',
+      name: 'appUpdateCheckTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You're up to date (v{version})`
+  String appUpdateUpToDateSubtitle(String version) {
+    return Intl.message(
+      'You\'re up to date (v$version)',
+      name: 'appUpdateUpToDateSubtitle',
+      desc: '',
+      args: [version],
+    );
+  }
+
+  /// `Current v{version} • Tap to check GitHub`
+  String appUpdateTapToCheckSubtitle(String version) {
+    return Intl.message(
+      'Current v$version • Tap to check GitHub',
+      name: 'appUpdateTapToCheckSubtitle',
+      desc: '',
+      args: [version],
+    );
+  }
+
+  /// `Checking for updates...`
+  String get appUpdateCheckingSubtitle {
+    return Intl.message(
+      'Checking for updates...',
+      name: 'appUpdateCheckingSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check failed • Tap to retry`
+  String get appUpdateCheckFailedSubtitle {
+    return Intl.message(
+      'Check failed • Tap to retry',
+      name: 'appUpdateCheckFailedSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You're already on the latest version (v{version})`
+  String appUpdateUpToDateSnack(String version) {
+    return Intl.message(
+      'You\'re already on the latest version (v$version)',
+      name: 'appUpdateUpToDateSnack',
+      desc: '',
+      args: [version],
+    );
+  }
+
+  /// `Downloading update...`
+  String get appUpdateDownloadingTitle {
+    return Intl.message(
+      'Downloading update...',
+      name: 'appUpdateDownloadingTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Downloaded {percent}% • Tap to view progress`
+  String appUpdateDownloadingSubtitle(int percent) {
+    return Intl.message(
+      'Downloaded $percent% • Tap to view progress',
+      name: 'appUpdateDownloadingSubtitle',
+      desc: '',
+      args: [percent],
+    );
+  }
+
+  /// `Verifying file integrity (SHA-256)...`
+  String get appUpdateVerifyingMessage {
+    return Intl.message(
+      'Verifying file integrity (SHA-256)...',
+      name: 'appUpdateVerifyingMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Opened Android installer to complete the update...`
+  String get appUpdateInstallingMessage {
+    return Intl.message(
+      'Opened Android installer to complete the update...',
+      name: 'appUpdateInstallingMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update Ready to Install`
+  String get appUpdateReadyToInstallTitle {
+    return Intl.message(
+      'Update Ready to Install',
+      name: 'appUpdateReadyToInstallTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verified • Tap to install`
+  String get appUpdateReadyToInstallSubtitle {
+    return Intl.message(
+      'Verified • Tap to install',
+      name: 'appUpdateReadyToInstallSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Install Update Now`
+  String get appUpdateInstallNowButton {
+    return Intl.message(
+      'Install Update Now',
+      name: 'appUpdateInstallNowButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update Now`
+  String get appUpdateStartNowButton {
+    return Intl.message(
+      'Update Now',
+      name: 'appUpdateStartNowButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel`
+  String get appUpdateCancelButton {
+    return Intl.message(
+      'Cancel',
+      name: 'appUpdateCancelButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retry`
+  String get appUpdateRetryButton {
+    return Intl.message(
+      'Retry',
+      name: 'appUpdateRetryButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open Release on GitHub`
+  String get appUpdateOpenGithubButton {
+    return Intl.message(
+      'Open Release on GitHub',
+      name: 'appUpdateOpenGithubButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `What's new in this release`
+  String get appUpdateReleaseNotesTitle {
+    return Intl.message(
+      'What\'s new in this release',
+      name: 'appUpdateReleaseNotesTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No release notes provided.`
+  String get appUpdateNoReleaseNotes {
+    return Intl.message(
+      'No release notes provided.',
+      name: 'appUpdateNoReleaseNotes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current v{current} → New v{latest}`
+  String appUpdateVersionComparison(String current, String latest) {
+    return Intl.message(
+      'Current v$current → New v$latest',
+      name: 'appUpdateVersionComparison',
+      desc: '',
+      args: [current, latest],
+    );
+  }
+
+  /// `No direct APK file is attached to this release. You can open the release page on GitHub.`
+  String get appUpdateNoApkAssetNotice {
+    return Intl.message(
+      'No direct APK file is attached to this release. You can open the release page on GitHub.',
+      name: 'appUpdateNoApkAssetNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No SHA-256 checksum available`
+  String get appUpdateChecksumMissingTitle {
+    return Intl.message(
+      'No SHA-256 checksum available',
+      name: 'appUpdateChecksumMissingTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The APK was downloaded from GitHub, but this release does not include a SHA-256 checksum for extra verification. Do you want to continue to the installer?`
+  String get appUpdateChecksumMissingMessage {
+    return Intl.message(
+      'The APK was downloaded from GitHub, but this release does not include a SHA-256 checksum for extra verification. Do you want to continue to the installer?',
+      name: 'appUpdateChecksumMissingMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Continue & Install`
+  String get appUpdateProceedInstallButton {
+    return Intl.message(
+      'Continue & Install',
+      name: 'appUpdateProceedInstallButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `SHA-256 verification failed. The downloaded file was deleted for your safety.`
+  String get appUpdateChecksumMismatchError {
+    return Intl.message(
+      'SHA-256 verification failed. The downloaded file was deleted for your safety.',
+      name: 'appUpdateChecksumMismatchError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Install Permission Required`
+  String get appUpdatePermissionTitle {
+    return Intl.message(
+      'Install Permission Required',
+      name: 'appUpdatePermissionTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Allow this app to install updates in system settings, then return to continue automatically.`
+  String get appUpdatePermissionMessage {
+    return Intl.message(
+      'Allow this app to install updates in system settings, then return to continue automatically.',
+      name: 'appUpdatePermissionMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Install permission is still disabled. You can try again.`
+  String get appUpdatePermissionStillDenied {
+    return Intl.message(
+      'Install permission is still disabled. You can try again.',
+      name: 'appUpdatePermissionStillDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open Permission Settings`
+  String get appUpdateOpenSettingsButton {
+    return Intl.message(
+      'Open Permission Settings',
+      name: 'appUpdateOpenSettingsButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The cached update file was removed by the system. Please download it again.`
+  String get appUpdateFileMissingError {
+    return Intl.message(
+      'The cached update file was removed by the system. Please download it again.',
+      name: 'appUpdateFileMissingError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The update signing key does not match the installed app (for example, migrating from a debug build to an official release). Open the release page and reinstall after uninstalling the old build.`
+  String get appUpdateSignatureMismatchError {
+    return Intl.message(
+      'The update signing key does not match the installed app (for example, migrating from a debug build to an official release). Open the release page and reinstall after uninstalling the old build.',
+      name: 'appUpdateSignatureMismatchError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The downloaded package belongs to a different app and installation was blocked.`
+  String get appUpdatePackageMismatchError {
+    return Intl.message(
+      'The downloaded package belongs to a different app and installation was blocked.',
+      name: 'appUpdatePackageMismatchError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The downloaded APK is corrupted or invalid. Please download it again.`
+  String get appUpdateInvalidApkError {
+    return Intl.message(
+      'The downloaded APK is corrupted or invalid. Please download it again.',
+      name: 'appUpdateInvalidApkError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not enough storage space to download the update.`
+  String get appUpdateDiskSpaceError {
+    return Intl.message(
+      'Not enough storage space to download the update.',
+      name: 'appUpdateDiskSpaceError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `GitHub API rate limit reached temporarily. Please try again shortly.`
+  String get appUpdateRateLimitedError {
+    return Intl.message(
+      'GitHub API rate limit reached temporarily. Please try again shortly.',
+      name: 'appUpdateRateLimitedError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `GitHub rate limit reached. Try again after {time}.`
+  String appUpdateRateLimitedRetryAt(String time) {
+    return Intl.message(
+      'GitHub rate limit reached. Try again after $time.',
+      name: 'appUpdateRateLimitedRetryAt',
+      desc: '',
+      args: [time],
+    );
+  }
+
+  /// `No published releases found on GitHub yet.`
+  String get appUpdateNoReleasesError {
+    return Intl.message(
+      'No published releases found on GitHub yet.',
+      name: 'appUpdateNoReleasesError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unable to connect. Check your internet connection and try again.`
+  String get appUpdateNetworkError {
+    return Intl.message(
+      'Unable to connect. Check your internet connection and try again.',
+      name: 'appUpdateNetworkError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connection timed out. Please try again.`
+  String get appUpdateTimeoutError {
+    return Intl.message(
+      'Connection timed out. Please try again.',
+      name: 'appUpdateTimeoutError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `GitHub server returned an error.`
+  String get appUpdateServerError {
+    return Intl.message(
+      'GitHub server returned an error.',
+      name: 'appUpdateServerError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please wait a few seconds before checking again.`
+  String get appUpdateCheckDebounceMessage {
+    return Intl.message(
+      'Please wait a few seconds before checking again.',
+      name: 'appUpdateCheckDebounceMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Direct APK installation is only available on Android. You can open the release page on GitHub.`
+  String get appUpdateNonAndroidNotice {
+    return Intl.message(
+      'Direct APK installation is only available on Android. You can open the release page on GitHub.',
+      name: 'appUpdateNonAndroidNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel the active download and close this sheet?`
+  String get appUpdateCloseWarning {
+    return Intl.message(
+      'Cancel the active download and close this sheet?',
+      name: 'appUpdateCloseWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `App Tour`
   String get showcaseTutorial {
     return Intl.message(

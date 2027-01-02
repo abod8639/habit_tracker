@@ -382,6 +382,94 @@
   },
   "appUpdateDownloadButton": "Download Update",
   "appUpdateLaterButton": "Later",
+  "appUpdateCheckTitle": "App Update",
+  "appUpdateUpToDateSubtitle": "You're up to date (v{version})",
+  "@appUpdateUpToDateSubtitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateTapToCheckSubtitle": "Current v{version} • Tap to check GitHub",
+  "@appUpdateTapToCheckSubtitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateCheckingSubtitle": "Checking for updates...",
+  "appUpdateCheckFailedSubtitle": "Check failed • Tap to retry",
+  "appUpdateUpToDateSnack": "You're already on the latest version (v{version})",
+  "@appUpdateUpToDateSnack": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDownloadingTitle": "Downloading update...",
+  "appUpdateDownloadingSubtitle": "Downloaded {percent}% • Tap to view progress",
+  "@appUpdateDownloadingSubtitle": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateVerifyingMessage": "Verifying file integrity (SHA-256)...",
+  "appUpdateInstallingMessage": "Opened Android installer to complete the update...",
+  "appUpdateReadyToInstallTitle": "Update Ready to Install",
+  "appUpdateReadyToInstallSubtitle": "Verified • Tap to install",
+  "appUpdateInstallNowButton": "Install Update Now",
+  "appUpdateStartNowButton": "Update Now",
+  "appUpdateCancelButton": "Cancel",
+  "appUpdateRetryButton": "Retry",
+  "appUpdateOpenGithubButton": "Open Release on GitHub",
+  "appUpdateReleaseNotesTitle": "What's new in this release",
+  "appUpdateNoReleaseNotes": "No release notes provided.",
+  "appUpdateVersionComparison": "Current v{current} → New v{latest}",
+  "@appUpdateVersionComparison": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateNoApkAssetNotice": "No direct APK file is attached to this release. You can open the release page on GitHub.",
+  "appUpdateChecksumMissingTitle": "No SHA-256 checksum available",
+  "appUpdateChecksumMissingMessage": "The APK was downloaded from GitHub, but this release does not include a SHA-256 checksum for extra verification. Do you want to continue to the installer?",
+  "appUpdateProceedInstallButton": "Continue & Install",
+  "appUpdateChecksumMismatchError": "SHA-256 verification failed. The downloaded file was deleted for your safety.",
+  "appUpdatePermissionTitle": "Install Permission Required",
+  "appUpdatePermissionMessage": "Allow this app to install updates in system settings, then return to continue automatically.",
+  "appUpdatePermissionStillDenied": "Install permission is still disabled. You can try again.",
+  "appUpdateOpenSettingsButton": "Open Permission Settings",
+  "appUpdateFileMissingError": "The cached update file was removed by the system. Please download it again.",
+  "appUpdateSignatureMismatchError": "The update signing key does not match the installed app (for example, migrating from a debug build to an official release). Open the release page and reinstall after uninstalling the old build.",
+  "appUpdatePackageMismatchError": "The downloaded package belongs to a different app and installation was blocked.",
+  "appUpdateInvalidApkError": "The downloaded APK is corrupted or invalid. Please download it again.",
+  "appUpdateDiskSpaceError": "Not enough storage space to download the update.",
+  "appUpdateRateLimitedError": "GitHub API rate limit reached temporarily. Please try again shortly.",
+  "appUpdateRateLimitedRetryAt": "GitHub rate limit reached. Try again after {time}.",
+  "@appUpdateRateLimitedRetryAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateNoReleasesError": "No published releases found on GitHub yet.",
+  "appUpdateNetworkError": "Unable to connect. Check your internet connection and try again.",
+  "appUpdateTimeoutError": "Connection timed out. Please try again.",
+  "appUpdateServerError": "GitHub server returned an error.",
+  "appUpdateCheckDebounceMessage": "Please wait a few seconds before checking again.",
+  "appUpdateNonAndroidNotice": "Direct APK installation is only available on Android. You can open the release page on GitHub.",
+  "appUpdateCloseWarning": "Cancel the active download and close this sheet?",
   "showcaseTutorial": "App Tour",
   "showcaseStepIndicator": "Step {current} of {total}",
   "@showcaseStepIndicator": {
