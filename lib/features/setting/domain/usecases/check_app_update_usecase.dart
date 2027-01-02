@@ -8,7 +8,15 @@ class CheckAppUpdateUseCase {
 
   CheckAppUpdateUseCase(this.repository);
 
-  Future<Either<Failure, AppUpdateInfo>> call({String? currentVersion}) {
-    return repository.checkForUpdate(currentVersion: currentVersion);
+  Future<Either<Failure, AppUpdateInfo>> call({
+    String? currentVersion,
+    List<String> supportedAbis = const [],
+    bool forceRefresh = false,
+  }) {
+    return repository.checkForUpdate(
+      currentVersion: currentVersion,
+      supportedAbis: supportedAbis,
+      forceRefresh: forceRefresh,
+    );
   }
 }
